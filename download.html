@@ -56,6 +56,8 @@
 
   /* top bar */
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
+  .brand { font-size: 14.5px; color: var(--ink-soft); letter-spacing: .01em; }
+  .brand-en { font-family: 'Fredoka', system-ui, sans-serif; font-size: 12px; letter-spacing: .06em; color: #a795b0; }
   .lang { display: inline-flex; background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 3px; box-shadow: 0 3px 0 #f4e3cd; }
   .lang button {
     font: inherit; font-size: 14px; letter-spacing: .02em; color: var(--ink-soft);
@@ -191,9 +193,7 @@
 <div class="wrap">
 
   <div class="topbar">
-    <a href="./" aria-label="Privacy" style="text-decoration:none;font-size:14px;color:var(--ink-soft);">
-      <span data-i18n="nav.home">과일 팡! 안내</span>
-    </a>
+    <span class="brand">과일 팡! <span class="brand-en">FRUIT DROP</span></span>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-lang="ko" class="on">한국어</button>
       <button type="button" data-lang="en">English</button>
