@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>뽀글뽀글 워터 링 토스 내려받기 · Bubble Water Ring Toss</title>
+<meta name="description" content="뽀글뽀글 워터 링 토스(Bubble Water Ring Toss)를 아이폰·안드로이드폰에 내려받는 안내 페이지입니다. Download Bubble Water Ring Toss for iPhone and Android.">
+<meta name="theme-color" content="#4ea6e0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238fd3f7'/%3E%3Ccircle cx='32' cy='38' r='15' fill='none' stroke='%23ff79b0' stroke-width='7'/%3E%3Crect x='28' y='14' width='8' height='30' rx='4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='16' r='6' fill='%23ffd23f'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#1d4368; --ink-soft:#5b7f9f; --paper:#fffdf6; --line:#cfe6f7;
+    --sea:#3f9fdd; --sea-deep:#2a7cba; --pink:#ff79b0; --pink-deep:#d34f8a;
+    --gold:#ffbf3c; --shadow:0 10px 26px rgba(20,70,120,.14);
+    color-scheme: light;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Jua","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    color:var(--ink); word-break:keep-all; -webkit-text-size-adjust:100%;
+    background:
+      radial-gradient(820px 480px at 12% -6%, #e8fbff 0%, rgba(232,251,255,0) 62%),
+      radial-gradient(720px 440px at 92% 2%, #ffe4f1 0%, rgba(255,228,241,0) 60%),
+      linear-gradient(180deg,#f2fbff 0%,#e2f4ff 46%,#d6efff 100%);
+    background-attachment:fixed; min-height:100vh;
+  }
+  .wrap{max-width:740px;margin:0 auto;padding:24px 20px calc(44px + env(safe-area-inset-bottom))}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+  .brand{font-size:15px;color:var(--ink-soft)}
+  .brand b{color:var(--sea-deep);font-weight:400}
+  .lang{display:inline-flex;background:#fff;border:2px solid var(--line);border-radius:999px;padding:3px}
+  .lang button{font:inherit;font-size:14px;color:var(--ink-soft);background:none;border:0;border-radius:999px;padding:7px 13px;cursor:pointer}
+  .lang button.on{background:var(--gold);color:#5a3200}
+  .hero{text-align:center}
+  .icon{width:112px;height:112px;border-radius:28px;display:block;margin:0 auto 16px;box-shadow:var(--shadow);background:#8fd3f7}
+  h1{font-size:clamp(28px,7.6vw,40px);line-height:1.16;margin:0 0 8px;color:var(--pink);font-weight:400}
+  h1 span{display:block;color:var(--sea);font-size:.62em;margin-top:4px}
+  .sub{font-size:17px;color:var(--ink-soft);margin:0 auto;max-width:30em;line-height:1.55}
+  .card{margin-top:26px;background:var(--paper);border-radius:26px;padding:22px 22px 24px;box-shadow:var(--shadow);border:3px solid #fff}
+  .eyebrow{display:inline-block;font-size:13.5px;color:#7b93ad;background:#eaf7ff;border-radius:999px;padding:5px 12px;margin-bottom:10px}
+  .card h2{font-size:21px;margin:0 0 8px;color:var(--sea-deep);font-weight:400}
+  .card p{margin:0 0 16px;font-size:15.5px;color:var(--ink-soft);line-height:1.6}
+  .btn{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;border-radius:18px;padding:14px 18px;font-size:18px;
+       background:var(--sea);box-shadow:0 6px 0 var(--sea-deep);margin:10px 0}
+  .btn:active{transform:translateY(2px);box-shadow:0 3px 0 var(--sea-deep)}
+  .btn svg{width:28px;height:28px;flex:none}
+  .btn small{display:block;font-size:12.5px;opacity:.85}
+  .btn.play{background:#fff;color:#1f1f1f;box-shadow:0 6px 0 #dcdcdc,inset 0 0 0 2px #d7d7d7}
+  .btn.play:active{box-shadow:0 3px 0 #dcdcdc,inset 0 0 0 2px #d7d7d7}
+  .btn.soon{background:#c9dcea;color:#5b7f9f;box-shadow:0 6px 0 #a9c4d8;cursor:default}
+  .btn.apple{background:#111;box-shadow:0 6px 0 #000}
+  .stores{display:grid;gap:10px;margin-top:16px}
+  .store{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px}
+  .store.recommend{border-color:var(--gold);box-shadow:0 4px 0 #ffe0a0}
+  .store .glyph{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#eaf7ff;flex:none}
+  .store .glyph svg{width:22px;height:22px}
+  .store b{display:block;font-weight:400;font-size:16.5px}
+  .store span{font-size:13px;color:var(--ink-soft)}
+  .pick{display:inline-block;background:var(--pink);color:#fff;font-size:12px;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+  .steps{margin:26px 0 0;padding:0;list-style:none}
+  .steps li{position:relative;padding:0 0 0 34px;margin:0 0 12px;font-size:15px;color:var(--ink-soft);line-height:1.6}
+  .steps li::before{content:"";position:absolute;left:8px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px #fff3d0}
+  h3{font-size:16px;margin:26px 0 8px;color:var(--ink-soft);font-weight:400}
+  footer{margin-top:30px;text-align:center;font-size:13.5px;color:#8fa6bb;line-height:1.9}
+  footer a{color:var(--sea-deep)}
+  .note{margin-top:12px;text-align:center;font-size:12.5px;color:#9db4c8}
+  .sea{position:relative;height:80px;margin-top:24px;overflow:hidden;border-radius:20px;background:linear-gradient(180deg,#bff0ff,#7fd6f7 55%,#3fa6e6);}
+  .sea i{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid rgba(255,255,255,.8)}
+  @media (prefers-color-scheme: dark){
+    :root{--ink:#e8f4ff;--ink-soft:#a9c6de;--paper:#10283c;--line:#24445f}
+    body{background:linear-gradient(180deg,#081826 0%,#0b2133 55%,#0e2a40 100%)}
+    .card{border-color:#1c3b55}
+    .store{background:#123049}
+    .btn.play{background:#f4f4f4}
+    .eyebrow{background:#123049;color:#9db9ce}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span class="brand"><b>뽀글뽀글 워터 링 토스</b> · Bubble Water Ring Toss</span>
+    <span class="lang"><button type="button" data-lang="ko">한국어</button><button type="button" data-lang="en">English</button></span>
+  </div>
+
+  <div class="hero">
+    <svg class="icon" viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#8fd3f7"/>
+      <rect x="6" y="20" width="52" height="38" rx="8" fill="#4ea6e0" opacity=".55"/>
+      <circle cx="32" cy="42" r="14" fill="none" stroke="#ff79b0" stroke-width="7"/>
+      <rect x="28" y="14" width="8" height="30" rx="4" fill="#ffffff"/>
+      <circle cx="32" cy="16" r="6" fill="#ffd23f"/>
+      <circle cx="16" cy="30" r="3.2" fill="#ffffff" opacity=".9"/>
+      <circle cx="47" cy="26" r="2.4" fill="#ffffff" opacity=".9"/>
+    </svg>
+    <h1>뽀글뽀글 워터 링 토스<span>Bubble Water Ring Toss</span></h1>
+    <p class="sub" id="heroSub">거품을 뿜어 링을 기둥에 쏙! 바다 친구들과 함께하는 물놀이 장난감 게임. 아이폰과 안드로이드폰에서 만나요.</p>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow" id="eyebrow">아이폰으로 오셨네요</span>
+    <h2 id="devTitle">App Store에서 바로 내려받으세요</h2>
+    <p id="devText">아래 버튼을 누르면 스토어가 열리고, 설치를 누르면 끝나요.</p>
+
+    <a class="btn apple" id="btnApple" href="#" hidden>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.36 12.9c.02 2.3 2.02 3.07 2.04 3.08-.02.05-.32 1.1-1.06 2.17-.64.93-1.3 1.85-2.35 1.87-1.03.02-1.36-.61-2.53-.61-1.17 0-1.54.59-2.51.63-1.01.04-1.78-1-2.43-1.93-1.32-1.9-2.32-5.37-.97-7.71.67-1.16 1.87-1.9 3.17-1.92 1-.02 1.93.67 2.54.67.61 0 1.75-.83 2.95-.71.5.02 1.91.2 2.81 1.52-.07.05-1.68.98-1.66 2.94zm-2.02-5.4c.55-.67.92-1.6.82-2.53-.79.03-1.76.53-2.33 1.2-.51.59-.96 1.54-.84 2.45.88.07 1.79-.45 2.35-1.12z"/></svg>
+      <span><b id="lblApple">App Store에서 받기</b><small>App Store · iPhone · iPad</small></span>
+    </a>
+    <a class="btn play" id="btnPlay" href="#">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00c853" d="M3.6 2.3 13.4 12 3.6 21.7c-.3-.2-.5-.6-.5-1.1V3.4c0-.5.2-.9.5-1.1z"/><path fill="#ffd600" d="m14.7 11.1 2.4-2.4 3.5 2c.7.4.7 1.5 0 1.9l-3.5 2-2.4-2.4-.4-.6z"/><path fill="#ff3d00" d="M3.6 21.7c.2.1.4.1.6.1.3 0 .6-.1.9-.3l11-6.3-2.7-2.7-9.8 9.2z"/><path fill="#2979ff" d="M3.6 2.3 13.4 12l2.7-2.7-11-6.3c-.3-.2-.6-.3-.9-.3-.2 0-.4 0-.6.1z"/></svg>
+      <span><b id="lblPlay">Google Play에서 받기</b><small>Google Play · Android</small></span>
+    </a>
+    <a class="btn soon" id="btnSoon" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3.1 1.9"/></svg>
+      <span><b id="lblSoon">Google Play 출시 준비 중</b><small id="lblSoonSub">올라오면 이 버튼이 바로 열려요</small></span>
+    </a>
+
+    <div class="sea" aria-hidden="true"><i style="left:12%;top:26%;width:16px;height:16px"></i><i style="left:40%;top:54%;width:10px;height:10px"></i><i style="left:66%;top:30%;width:13px;height:13px"></i><i style="left:84%;top:62%;width:8px;height:8px"></i></div>
+  </div>
+
+  <h3 id="storesTitle">두 곳에서 모두 받을 수 있어요</h3>
+  <div class="stores">
+    <a class="store" id="storeIos" href="#">
+      <span class="glyph"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.36 12.9c.02 2.3 2.02 3.07 2.04 3.08-.02.05-.32 1.1-1.06 2.17-.64.93-1.3 1.85-2.35 1.87-1.03.02-1.36-.61-2.53-.61-1.17 0-1.54.59-2.51.63-1.01.04-1.78-1-2.43-1.93-1.32-1.9-2.32-5.37-.97-7.71.67-1.16 1.87-1.9 3.17-1.92 1-.02 1.93.67 2.54.67.61 0 1.75-.83 2.95-.71.5.02 1.91.2 2.81 1.52-.07.05-1.68.98-1.66 2.94zm-2.02-5.4c.55-.67.92-1.6.82-2.53-.79.03-1.76.53-2.33 1.2-.51.59-.96 1.54-.84 2.45.88.07 1.79-.45 2.35-1.12z"/></svg></span>
+      <span class="txt"><b>App Store<span class="pick" id="pickIos" hidden>여기!</span></b><span id="storeIosSub">iPhone · iPad</span></span>
+    </a>
+    <a class="store" id="storeAnd" href="#">
+      <span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00c853" d="M3.6 2.3 13.4 12 3.6 21.7c-.3-.2-.5-.6-.5-1.1V3.4c0-.5.2-.9.5-1.1z"/><path fill="#ffd600" d="m14.7 11.1 2.4-2.4 3.5 2c.7.4.7 1.5 0 1.9l-3.5 2-2.4-2.4-.4-.6z"/><path fill="#ff3d00" d="M3.6 21.7c.2.1.4.1.6.1.3 0 .6-.1.9-.3l11-6.3-2.7-2.7-9.8 9.2z"/><path fill="#2979ff" d="M3.6 2.3 13.4 12l2.7-2.7-11-6.3c-.3-.2-.6-.3-.9-.3-.2 0-.4 0-.6.1z"/></svg></span>
+      <span class="txt"><b>Google Play<span class="pick" id="pickAnd" hidden>여기!</span></b><span id="storeAndSub">Android</span></span>
+    </a>
+  </div>
+
+  <h3 id="stepsTitle">내려받는 방법</h3>
+  <ul class="steps">
+    <li id="step1">아이폰·아이패드는 ‘App Store에서 받기’를 누르면 App Store가 열립니다.</li>
+    <li id="step2">안드로이드폰은 ‘Google Play에서 받기’를 누르면 Play 스토어가 열립니다.</li>
+    <li id="step3">잘못된 스토어가 열리면, 이 페이지를 다시 열어 기기에 맞는 버튼을 눌러 주세요.</li>
+    <li id="step4">설치 뒤에는 인터넷이 없어도 게임을 즐길 수 있어요. 순위표만 인터넷이 필요합니다.</li>
+  </ul>
+
+  <footer>
+    <a href="water-ring-toss-privacy.html" id="footPrivacy">개인정보처리방침</a> ·
+    <a href="mailto:daeil.chang@gmail.com" id="footContact">문의하기</a>
+    <div id="footDev">만든 사람 · 장대일 (Daeil Chang)</div>
+    <div class="note" id="footNote">버전 1.0.0 · 아이폰과 안드로이드에서 함께 즐기는 물놀이 게임</div>
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+   스토어 주소 — 출시하면 아래 두 줄만 채우면 된다.
+   PLAY_URL 이 비어 있으면 Google Play 버튼은 '준비 중'으로 보인다.
+   ============================================================ */
+var APP_STORE_URL = '';                 // 예: 'https://apps.apple.com/app/id0000000000'
+var PLAY_PACKAGE  = 'com.daeilsattic.waterringtoss';
+var PLAY_URL = PLAY_PACKAGE ? ('https://play.google.com/store/apps/details?id=' + PLAY_PACKAGE) : '';
+
+var T = {
+  ko: {
+    heroSub: '거품을 뿜어 링을 기둥에 쏙! 바다 친구들과 함께하는 물놀이 장난감 게임. 아이폰과 안드로이드폰에서 만나요.',
+    eyebrowIos: '아이폰으로 오셨네요', eyebrowAnd: '안드로이드폰으로 오셨네요', eyebrowAny: '아이폰과 안드로이드폰에서',
+    iosTitle: 'App Store에서 바로 내려받으세요', andTitle: 'Google Play에서 바로 내려받으세요', anyTitle: '두 스토어에서 만나요',
+    iosText: '아래 버튼을 누르면 App Store가 열리고, 설치를 누르면 끝나요.',
+    andText: '아래 버튼을 누르면 Play 스토어가 열리고, 설치를 누르면 끝나요.',
+    soonTitle: '출시를 준비하고 있어요', soonText: 'Google Play에 올라오면 이 자리의 버튼이 열려요. 조금만 기다려 주세요.',
+    lblApple: 'App Store에서 받기', lblPlay: 'Google Play에서 받기', lblSoon: 'Google Play 출시 준비 중', lblSoonSub: '올라오면 이 버튼이 바로 열려요',
+    storesTitle: '두 곳에서 모두 받을 수 있어요', pick: '여기!',
+    storeIosSub: 'iPhone · iPad', storeAndSub: 'Android', storeAndSoon: '출시 준비 중 · Android',
+    stepsTitle: '내려받는 방법',
+    step1: '아이폰·아이패드는 ‘App Store에서 받기’를 누르면 App Store가 열립니다.',
+    step2: '안드로이드폰은 ‘Google Play에서 받기’를 누르면 Play 스토어가 열립니다.',
+    step3: '잘못된 스토어가 열리면, 이 페이지를 다시 열어 기기에 맞는 버튼을 눌러 주세요.',
+    step4: '설치 뒤에는 인터넷이 없어도 게임을 즐길 수 있어요. 순위표만 인터넷이 필요합니다.',
+    footPrivacy: '개인정보처리방침', footContact: '문의하기', footDev: '만든 사람 · 장대일 (Daeil Chang)',
+    footNote: '버전 1.0.0 · 아이폰과 안드로이드에서 함께 즐기는 물놀이 게임',
+    title: '뽀글뽀글 워터 링 토스 내려받기 · Bubble Water Ring Toss'
+  },
+  en: {
+    heroSub: 'Puff bubbles and slip the rings onto the pegs — a bubbly water-toy game with sea friends. Meet it on iPhone and Android.',
+    eyebrowIos: 'You are on an iPhone', eyebrowAnd: 'You are on an Android phone', eyebrowAny: 'On iPhone and Android',
+    iosTitle: 'Get it on the App Store', andTitle: 'Get it on Google Play', anyTitle: 'Find it in both stores',
+    iosText: 'Tap the button below and the App Store opens. Tap Install and you are done.',
+    andText: 'Tap the button below and the Play Store opens. Tap Install and you are done.',
+    soonTitle: 'Getting ready for launch', soonText: 'The button here opens as soon as it is up on Google Play. Please check back soon.',
+    lblApple: 'Download on the App Store', lblPlay: 'Get it on Google Play', lblSoon: 'Coming soon to Google Play', lblSoonSub: 'This button opens on launch day',
+    storesTitle: 'Available in both stores', pick: 'Here!',
+    storeIosSub: 'iPhone · iPad', storeAndSub: 'Android', storeAndSoon: 'Coming soon · Android',
+    stepsTitle: 'How to download',
+    step1: 'On iPhone or iPad, tap “Download on the App Store”.',
+    step2: 'On Android, tap “Get it on Google Play”.',
+    step3: 'If the wrong store opens, come back to this page and tap the button for your device.',
+    step4: 'Once installed, the game works offline. Only the ranking needs internet.',
+    footPrivacy: 'Privacy policy', footContact: 'Contact', footDev: 'Made by Daeil Chang',
+    footNote: 'Version 1.0.0 · a water-toy game for iPhone and Android',
+    title: 'Download Bubble Water Ring Toss'
+  }
+};
+var lang = 'ko';
+try { var s = localStorage.getItem('wrt_dl_lang'); if (s === 'en' || s === 'ko') lang = s; } catch (e) {}
+var ua = navigator.userAgent || '';
+var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var isAND = /Android/i.test(ua);
+
+function set(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; }
+function apply() {
+  var d = T[lang];
+  set('heroSub', d.heroSub);
+  set('storesTitle', d.storesTitle); set('stepsTitle', d.stepsTitle);
+  set('step1', d.step1); set('step2', d.step2); set('step3', d.step3); set('step4', d.step4);
+  set('lblApple', d.lblApple); set('lblPlay', d.lblPlay); set('lblSoon', d.lblSoon); set('lblSoonSub', d.lblSoonSub);
+  set('footPrivacy', d.footPrivacy); set('footContact', d.footContact); set('footDev', d.footDev); set('footNote', d.footNote);
+  set('storeAndSub', PLAY_URL ? d.storeAndSub : d.storeAndSoon);
+  document.title = d.title;
+  document.documentElement.lang = lang;
+
+  var eyebrow = isIOS ? d.eyebrowIos : isAND ? d.eyebrowAnd : d.eyebrowAny;
+  var title = isIOS ? d.iosTitle : (PLAY_URL ? d.andTitle : d.soonTitle);
+  var text = isIOS ? d.iosText : (PLAY_URL ? d.andText : d.soonText);
+  set('eyebrow', eyebrow); set('devTitle', title); set('devText', text);
+
+  var btnApple = document.getElementById('btnApple');
+  var btnPlay = document.getElementById('btnPlay');
+  var btnSoon = document.getElementById('btnSoon');
+  btnApple.hidden = !(APP_STORE_URL);
+  if (APP_STORE_URL) btnApple.href = APP_STORE_URL;
+  btnPlay.hidden = !PLAY_URL;
+  if (PLAY_URL) btnPlay.href = PLAY_URL;
+  btnSoon.hidden = !!PLAY_URL;
+
+  var sIos = document.getElementById('storeIos');
+  var sAnd = document.getElementById('storeAnd');
+  if (APP_STORE_URL) sIos.href = APP_STORE_URL;
+  if (PLAY_URL) sAnd.href = PLAY_URL; else sAnd.removeAttribute('href');
+  sIos.classList.toggle('recommend', isIOS && !!APP_STORE_URL);
+  sAnd.classList.toggle('recommend', isAND && !!PLAY_URL);
+  document.getElementById('pickIos').hidden = !(isIOS && APP_STORE_URL);
+  document.getElementById('pickAnd').hidden = !(isAND && PLAY_URL);
+  document.getElementById('pickIos').textContent = d.pick;
+  document.getElementById('pickAnd').textContent = d.pick;
+  document.querySelectorAll('.lang button').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
+}
+document.querySelectorAll('.lang button').forEach(function (b) {
+  b.addEventListener('click', function () { lang = b.dataset.lang; try { localStorage.setItem('wrt_dl_lang', lang); } catch (e) {} apply(); });
+});
+apply();
+</script>
+</body>
+</html>
