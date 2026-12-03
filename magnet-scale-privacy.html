@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자석 저울 대작전 — 개인정보처리방침 / Privacy Policy</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin:0; padding:0 18px 60px; font:16px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", "Malgun Gothic", sans-serif;
+         color:#232a38; background:#f6f7fa; }
+  .wrap { max-width: 830px; margin: 0 auto; }
+  header { padding: 34px 0 10px; border-bottom: 1px solid #dfe3ea; margin-bottom: 22px; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.02em; color:#1b2231; }
+  .meta { color:#5a6172; font-size: 13.5px; }
+  h2 { font-size: 19px; margin: 34px 0 8px; color:#1b2231; }
+  h3 { font-size: 16.5px; margin: 22px 0 6px; color:#2b3550; }
+  p, li { margin: 6px 0; }
+  ul { padding-left: 20px; }
+  .box { background:#fdf0ee; border:1px solid #f3cfc9; border-radius:12px; padding:14px 16px; margin:14px 0; }
+  table { border-collapse: collapse; width:100%; margin:10px 0; font-size:14.5px; }
+  th, td { border:1px solid #dfe3ea; padding:8px 10px; text-align:left; vertical-align: top; }
+  th { background:#eef1f6; }
+  a { color:#b8352c; }
+  .lang { margin-top:56px; padding-top:26px; border-top:1px solid #dfe3ea; }
+  @media (prefers-color-scheme: dark) {
+    body { background:#12161e; color:#dfe4ec; }
+    header, .lang { border-color:#2b3446; }
+    .meta { color:#9aa6b8; }
+    .box { background:#2a1c1b; border-color:#4a302d; }
+    th, td { border-color:#2b3446; }
+    th { background:#1b2231; }
+    a { color:#f08a7e; }
+    h1, h2, h3 { color:#f2f5fa; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>자석 저울 대작전 개인정보처리방침</h1>
+  <div class="meta">앱 이름: 자석 저울 대작전 (Magnet Scale Mission) · 패키지: com.daeilsattic.magnetscale · 시행일: 2026년 12월 3일</div>
+</header>
+
+<div class="box">
+  <b>요약</b> — 이 앱은 회원가입이 없고, 이름·전화번호·주소·위치·연락처를 묻지 않습니다.
+  게임 진행과 설정(언어·효과음 크기·진동)은 기기 안에만 저장됩니다.
+  다만 <b>글로벌 순위</b>를 쓰면 <b>닉네임·국기·점수</b>가, <b>온라인 대전</b>을 하면 <b>닉네임·국기·방 코드·대전 진행 상태</b>가
+  서버로 전송되어 상대 또는 다른 이용자에게 보입니다(원하지 않으면 순위표를 열지 않고 온라인 대전을 하지 않아도 되며, 삭제를 요청할 수 있습니다).
+  광고는 Google AdMob으로 나가며, 어린이도 보는 앱이라 <b>맞춤형이 아닌 전체이용가 광고</b>만 요청합니다.
+  이 앱에는 <b>인앱 결제가 없습니다</b>.
+</div>
+
+<h2>1. 누가 이 방침을 적용받나요</h2>
+<p>이 방침은 자석 저울 대작전(이하 “앱”)을 설치해 이용하는 모든 분에게 적용됩니다.
+앱을 제공하는 개발자는 개인 개발자 <b>장대일</b>이며, 문의는 아래 10항의 연락처로 받습니다.</p>
+
+<h2>2. 앱이 기기 안에만 저장하는 정보</h2>
+<p>다음 정보는 기기의 앱 저장소(localStorage)에만 남고, 개발자의 서버로 보내지 않습니다.</p>
+<ul>
+  <li>게임 기록: 레벨별 별, 열린 레벨, 행성별 최고 별, 0.0 g 퍼펙트 횟수, 흔들어 털어낸 횟수, 자석·쇠붙이 도감</li>
+  <li>설정: 선택한 언어, 효과음 크기(처음 20%), 진동 켜짐·꺼짐, 글자 크기, 마지막에 고른 행성, 첫 판 안내를 봤는지</li>
+  <li>순위표·대전 프로필: 닉네임, 국기(국가 코드), 기기에서 만든 무작위 식별자(12자리)</li>
+</ul>
+<p>이 값들은 앱을 지우면 함께 지워집니다. 개발자는 이 값들을 열람할 수 없습니다.</p>
+
+<h2>3. 글로벌 순위 — 서버로 전송되는 정보</h2>
+<p>앱에는 전 세계 이용자와 겨루는 <b>글로벌 순위</b>가 있습니다. 한 판(3라운드)이 끝나면 다음 정보가 순위표 서버로 <b>한 번</b> 전송됩니다.</p>
+<table>
+  <tr><th>보내는 항목</th><th>설명</th></tr>
+  <tr><td>닉네임</td><td>이용자가 정한 이름(최대 12자). 비워 두면 앱이 만든 기본 이름이 쓰입니다.</td></tr>
+  <tr><td>국기(국가 코드)</td><td>언어 설정에 맞춰 자동으로 골라지며, 순위표에서 직접 바꿀 수 있습니다. 실제 위치나 GPS는 쓰지 않습니다.</td></tr>
+  <tr><td>점수·레벨·모드</td><td>그 판의 합계 점수, 도전한 레벨, 혼자/NPC/대전 구분</td></tr>
+  <tr><td>기기 식별자</td><td>앱이 기기 안에서 만든 무작위 12자리 값. 같은 사람의 오늘 기록과 최고 기록을 이어 붙이는 데만 쓰며, 계정·전화번호·광고 ID와 무관합니다.</td></tr>
+</table>
+<p>이 정보는 순위표(오늘 순위·전체 순위, 전체 국가·내 국가)에 <b>닉네임·국기·점수 형태로 다른 이용자에게 공개</b>됩니다.</p>
+
+<h2>4. 온라인 대전 — 상대에게 보이는 정보</h2>
+<p>온라인 대전은 인터넷으로 다른 이용자 한 명과 1:1로 겨루는 기능입니다. 대전을 시작하면 다음 정보가 대전 서버로 전송되며,
+<b>대전 중인 상대에게만</b> 보입니다. 관전자나 다른 이용자에게는 보이지 않습니다.</p>
+<table>
+  <tr><th>보내는 항목</th><th>설명</th></tr>
+  <tr><td>닉네임·국기</td><td>대전 화면에 상대의 이름과 국기로 표시됩니다.</td></tr>
+  <tr><td>방 코드</td><td>빠른 매칭이거나 직접 만든 6자리 코드. 같은 방에 들어오는 데만 쓰입니다.</td></tr>
+  <tr><td>대전 진행 상태</td><td>현재 라운드, 지금까지의 점수, 자석에 붙은 무게, 연결이 살아 있는지 여부. 상대 화면에 실시간으로 표시됩니다.</td></tr>
+  <tr><td>기기 식별자</td><td>내 쪽 자리(호스트/게스트)를 구분하는 데만 쓰는 위의 무작위 값</td></tr>
+  <tr><td>대전 판 설정</td><td>행성·레벨·자석·목표 무게를 양쪽에 똑같이 맞추기 위한 난수 시드</td></tr>
+</table>
+<p>채팅·음성·사진·연락처는 주고받지 않습니다. 대전 방은 대전이 끝나거나 상대가 나가면 닫히고,
+만들어진 지 하루가 지난 방은 서버에서 자동으로 지워집니다. 대전을 하지 않으면 이 정보는 전송되지 않습니다.</p>
+
+<h2>5. 서버</h2>
+<p>순위표와 대전 기록은 <b>Supabase(PostgreSQL)</b>에 저장되며 데이터는 호주(시드니) 리전에 있습니다.
+서버에는 위 3·4항의 항목만 저장하고, 이름·이메일·전화번호·주소·연락처·사진·위치·결제 정보는 저장하지 않습니다.
+앱은 계정을 만들지 않으며, 비밀번호를 받지 않습니다.</p>
+
+<h2>6. 광고</h2>
+<p>앱은 Google AdMob의 전면 광고를 사용합니다(자리표시자 상태이며 실제 광고는 발급 뒤 시작됩니다).</p>
+<ul>
+  <li>어린이도 이용하는 앱이므로 <b>아동 대상(child-directed)</b>으로 표시하고 <b>전체이용가(G)</b> 광고만 요청합니다.</li>
+  <li>맞춤형 광고를 위한 <b>광고 ID(AD_ID)</b>를 쓰지 않으며, 앱 추적(App Tracking Transparency)도 요청하지 않습니다.</li>
+  <li>광고를 본 대가로 게임 점수나 아이템을 주지 않습니다.</li>
+</ul>
+<p>광고 제공 과정에서 Google이 기기 종류·대략적 지역·앱 사용 정보를 처리할 수 있습니다. 자세한 내용은
+<a href="https://policies.google.com/technologies/ads?hl=ko" target="_blank" rel="noopener">Google 광고 정책</a>을 참고해 주세요.</p>
+
+<h2>7. 진동·소리</h2>
+<p>진동은 기기의 진동 기능을 잠깐 울리는 데만 쓰며, 어떤 정보도 수집하지 않습니다. 설정에서 언제든 끌 수 있습니다.
+효과음 크기와 진동 설정은 기기 안에만 저장됩니다.</p>
+
+<h2>8. 어린이</h2>
+<p>이 앱은 만 13세 미만 어린이도 이용할 수 있습니다. 어린이의 개인정보를 따로 수집하지 않으며,
+닉네임에 실제 이름·전화번호·주소를 넣지 않도록 안내합니다. 보호자가 순위표 기록 삭제를 원하면 아래 연락처로 알려 주세요.</p>
+
+<h2>9. 보관과 삭제, 이용자의 선택</h2>
+<ul>
+  <li>닉네임과 국기는 앱 안에서 언제든 바꿀 수 있습니다.</li>
+  <li>순위표를 열지 않아도 혼자 하기·NPC 대결·한 기기 대결은 모두 즐길 수 있습니다.</li>
+  <li>앱을 지우면 기기 안의 기록·설정이 함께 지워집니다.</li>
+  <li>서버에 남은 순위표 기록의 삭제를 원하면 닉네임(또는 기기 식별자)과 함께 아래 연락처로 요청해 주세요. 확인 뒤 지체 없이 삭제합니다.</li>
+</ul>
+
+<h2>10. 문의</h2>
+<p>개발자: 장대일 (Daeil Chang) · 이메일: <a href="mailto:daeil.chang@gmail.com">daeil.chang@gmail.com</a></p>
+<p>방침이 바뀌면 이 페이지에 새 시행일과 함께 올립니다.</p>
+
+<div class="lang" lang="en">
+<h1>Magnet Scale Mission — Privacy Policy</h1>
+<div class="meta">App: Magnet Scale Mission · Package: com.daeilsattic.magnetscale · Effective: December 3, 2026</div>
+
+<div class="box">
+  <b>Summary</b> — No account, and we never ask for your name, phone number, address, location or contacts.
+  Progress and settings (language, sound volume, vibration) stay on your device.
+  If you use the <b>global ranking</b>, your <b>nickname, country flag and score</b> are sent to the ranking server and shown to other players.
+  If you play an <b>online duel</b>, your <b>nickname, flag, room code and duel progress</b> are sent so your opponent can see them live.
+  Ads are served by Google AdMob as <b>non-personalized, general-audience</b> ads. There are <b>no in-app purchases</b>.
+</div>
+
+<h2>1. Stored only on your device</h2>
+<p>Level stars, unlocked levels, per-planet best stars, perfect (0.0 g) count, collection notes, language, sound volume (20% by default),
+vibration on/off, text size, selected planet, and your ranking profile (nickname, country code, a random 12-character device id) are kept in the app's localStorage.
+Deleting the app deletes them. The developer cannot read them.</p>
+
+<h2>2. Global ranking (sent to the server)</h2>
+<p>When a 3-round game ends, the following is sent once: nickname (up to 12 characters), country code chosen from your language setting (no GPS),
+score/level/mode, and the random device id used only to link your own records. This appears publicly on the ranking board as nickname, flag and score.</p>
+
+<h2>3. Online duel (sent to the server)</h2>
+<p>An online duel is a 1:1 match with one other player. During the match the server receives your nickname, country code, room code,
+round, score so far, current attached weight, connection heartbeat, the random device id, and the match settings (planet, level, magnet, target seed).
+This is shown <b>only to your opponent</b>. There is no chat, voice, photo or contact exchange. Rooms close when the match ends,
+and rooms older than one day are deleted automatically. Nothing from this section is sent if you never play online.</p>
+
+<h2>4. Server</h2>
+<p>Ranking and duel data are stored on Supabase (PostgreSQL) in the Sydney, Australia region. No name, email, phone, address, contacts, photos, location or payment data is stored. The app has no accounts or passwords.</p>
+
+<h2>5. Ads</h2>
+<p>Interstitial ads come from Google AdMob (currently placeholder units). The app is flagged as child-directed, requests only general-audience (G) ads,
+does not use the advertising ID (AD_ID), and does not request App Tracking Transparency. Watching an ad never grants game progress.</p>
+
+<h2>6. Vibration and sound</h2>
+<p>Vibration only triggers the device's haptic engine and collects nothing. It can be turned off in settings.</p>
+
+<h2>7. Children</h2>
+<p>The app is suitable for children under 13. We do not knowingly collect children's personal information and ask players not to use real names, phone numbers or addresses as nicknames. Parents may contact us to delete a ranking record.</p>
+
+<h2>8. Your choices and deletion</h2>
+<p>You can change your nickname and flag in the app, play every offline mode without opening the ranking, and delete local data by removing the app.
+To delete a ranking record from the server, email us with the nickname (or device id) and we will delete it promptly.</p>
+
+<h2>9. Contact</h2>
+<p>Developer: Daeil Chang · <a href="mailto:daeil.chang@gmail.com">daeil.chang@gmail.com</a></p>
+</div>
+
+</div>
+</body>
+</html>
