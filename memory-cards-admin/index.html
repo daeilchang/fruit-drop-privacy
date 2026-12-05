@@ -111,8 +111,8 @@ header .pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 편집 폼 */
 .section{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px;background:#FFFBF1}
 .section h3{font-size:.95rem;margin:0 0 8px;color:#6E4F2E;display:flex;align-items:center;gap:8px}
-.medialist{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 8px}
-.media-item{position:relative;width:88px;height:88px;border-radius:14px;overflow:hidden;background:#F1E1C6;border:1.5px solid var(--line)}
+.medialist{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:6px 0 8px;max-height:268px;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+.media-item{position:relative;width:auto;height:auto;aspect-ratio:1 / 1;min-width:0;border-radius:14px;overflow:hidden;background:#F1E1C6;border:1.5px solid var(--line)}
 .media-item img,.media-item video{width:100%;height:100%;object-fit:cover}
 .media-item .num{position:absolute;left:4px;top:4px;background:rgba(51,40,31,.78);color:#fff;font-size:.7rem;font-weight:800;border-radius:99px;padding:2px 7px}
 .media-item .del{position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.94);font-size:.8rem;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.2)}
@@ -120,6 +120,11 @@ header .pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .media-item .mv button{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.94);font-size:.75rem;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .addbtns{display:flex;gap:8px;flex-wrap:wrap}
 .addbtn{padding:10px 14px;border-radius:12px;background:#FFF;border:1.5px dashed #DCC49E;font-size:.88rem;font-weight:800;color:#8A5B2C}
+.addbtn:disabled{opacity:.55}
+.mediaprog{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.82rem;font-weight:800;color:#8A5B2C}
+.mediaprog .bar{flex:1;height:6px;border-radius:99px;background:#EFE0C9;overflow:hidden}
+.mediaprog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#E2A93F,#BC5F3B);transition:width .2s ease}
+.mediaprog.ok{color:#3E7A4E}
 .field{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
 .field label{font-size:.88rem;font-weight:800;color:#6E4F2E;display:flex;justify-content:space-between;gap:8px}
 .field label em{font-style:normal;font-weight:700;color:#A38B72;font-size:.78rem}
@@ -392,10 +397,11 @@ html.host-preview .sheet{padding-bottom:calc(80px + env(safe-area-inset-bottom))
     <h3>📷 사진 · 동영상</h3>
     <div class="medialist" id="mediaList"></div>
     <div class="addbtns">
-      <button class="addbtn" id="btnAddPhoto">＋ 사진 추가 (최대 4장)</button>
+      <button class="addbtn" id="btnAddPhoto">＋ 사진 추가 (최대 20장)</button>
       <button class="addbtn" id="btnAddVideo">＋ 짧은 동영상</button>
       <button class="addbtn" id="btnClearMedia">비우기</button>
     </div>
+    <div class="mediaprog hidden" id="mediaProg"><div class="bar"><i id="mediaProgFill"></i></div><span id="mediaProgText"></span></div>
     <p class="note">정면이 잘 보이고 배경이 단순한 사진이 기억에 오래 남습니다. 이야기 카드는 사진을 여러 장 순서대로 올리면 맥락을 떠올리는 데 도움이 됩니다. 동영상은 <b>10~15초 이내</b>로 천천히 또렷하게 말씀하신 영상이 좋아요.</p>
     <div class="warn hidden" id="mediaWarn"></div>
     <input type="file" id="filePhoto" accept="image/*" multiple hidden>
@@ -1784,6 +1790,7 @@ function setup() {
   var TPL = window.MC_TEMPLATES || { folders: [], cards: [] };
   var DEFAULT_BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbzhn7REN9RKGB84QFOx_cj79BImvexBPhRoKx8QPVgw4fXS3cieqdHpdFxEgEZW8fQBLw/exec';   // 빌드할 때 실제 주소로 바뀝니다.
   if (/^__/.test(DEFAULT_BRIDGE_URL)) DEFAULT_BRIDGE_URL = '';
+  var MAX_PHOTOS = 20;   // 카드 한 장에 넣을 수 있는 사진 수(동영상은 따로 1개)
 
   /* ───────── 저장소 (IndexedDB) ───────── */
   var DB = {
@@ -2166,23 +2173,26 @@ function setup() {
     S.busy = true;
     setSync('busy', '동기화 중…');
     try {
-      // 1) 새 사진·동영상 올리기
-      for (var i = 0; i < S.cards.length; i++) {
-        var c = S.cards[i];
-        for (var j = 0; j < (c.media || []).length; j++) {
-          var m = c.media[j];
-          if (!m.localId || m.fileId) continue;
-          var blob = await DB.get('files', m.localId);
-          if (!blob) continue;
-          var b64 = await blobToB64(blob);
-          var up = await bridgePost({
-            action: 'upload', cardId: c.id, name: m.name || (c.id + '.' + (m.kind === 'video' ? 'mp4' : 'jpg')),
-            mime: m.mime || blob.type || 'application/octet-stream', b64: b64, oldFileId: m.fileId || ''
-          });
-          if (!up || !up.ok) throw new Error((up && up.error) || '사진을 올리지 못했어요');
-          m.fileId = up.fileId;
-          m.size = up.size;
-        }
+      // 1) 새 사진·동영상 올리기 (한 장씩 차례로 — 진행 상황을 보여 줍니다)
+      var todo = [];
+      S.cards.forEach(function (c) {
+        (c.media || []).forEach(function (m) { if (m.localId && !m.fileId) todo.push({ c: c, m: m }); });
+      });
+      var sent = 0;
+      for (var i = 0; i < todo.length; i++) {
+        var c = todo[i].c, m = todo[i].m;
+        setSync('busy', (m.kind === 'video' ? '동영상' : '사진') + ' ' + (sent + 1) + ' / ' + todo.length + ' 올리는 중…');
+        var blob = await DB.get('files', m.localId);
+        if (!blob) { sent++; continue; }
+        var b64 = await blobToB64(blob);
+        var up = await bridgePost({
+          action: 'upload', cardId: c.id, name: m.name || (c.id + '.' + (m.kind === 'video' ? 'mp4' : 'jpg')),
+          mime: m.mime || blob.type || 'application/octet-stream', b64: b64, oldFileId: m.fileId || ''
+        });
+        if (!up || !up.ok) throw new Error((up && up.error) || '사진을 올리지 못했어요');
+        m.fileId = up.fileId;
+        m.size = up.size;
+        sent++;
       }
       // 2) cards.json 저장
       var payloadCards = S.cards.map(function (c) {
@@ -2625,6 +2635,8 @@ function setup() {
     $('fName').placeholder = card && card.template && card.relation ? '예: ' + card.relation + ' 이름' : '예: 민정';
     $('btnDelete').classList.toggle('hidden', !card);
     $('mediaWarn').classList.add('hidden');
+    photoJob = { busy: false, done: 0, total: 0 };
+    paintPhotoProgress();
     renderEditorMedia();
     renderPreview();
     showSheet('editor');
@@ -2689,23 +2701,59 @@ function setup() {
     }
   }
 
+  /* 사진 넣는 진행 표시 (여러 장을 한 번에 고를 때도 하나씩 차례로 저장합니다) */
+  var photoJob = { busy: false, done: 0, total: 0 };
+
+  function paintPhotoProgress() {
+    var box = $('mediaProg');
+    if (!box) return;
+    var show = photoJob.busy || (photoJob.total > 0 && photoJob.done >= photoJob.total);
+    box.classList.toggle('hidden', !show);
+    if (!show) return;
+    box.classList.toggle('ok', !photoJob.busy);
+    var t = $('mediaProgText');
+    if (t) t.textContent = photoJob.busy
+      ? '사진 ' + photoJob.done + ' / ' + photoJob.total + ' 넣는 중…'
+      : '사진 ' + photoJob.total + '장을 넣었어요';
+    var f = $('mediaProgFill');
+    if (f) f.style.width = (photoJob.total ? Math.round((photoJob.done / photoJob.total) * 100) : 0) + '%';
+  }
+
   async function addPhotos(files) {
+    if (photoJob.busy) { toast('사진을 넣는 중이에요. 조금만 기다려 주세요'); return; }
     var imgs = Array.prototype.filter.call(files, function (f) { return /^image\//.test(f.type); });
     if ((S.ed.media || []).some(function (m) { return m.kind === 'video'; })) {
       S.ed.media = [];
     }
-    var room = 4 - S.ed.media.filter(function (m) { return m.kind === 'image'; }).length;
-    if (room <= 0) { toast('사진은 최대 4장까지 넣을 수 있어요'); return; }
+    var have = S.ed.media.filter(function (m) { return m.kind === 'image'; }).length;
+    var room = MAX_PHOTOS - have;
+    if (room <= 0) { toast('사진은 최대 ' + MAX_PHOTOS + '장까지 넣을 수 있어요'); return; }
+    var over = imgs.length > room;
     imgs = imgs.slice(0, room);
-    for (var i = 0; i < imgs.length; i++) {
-      var blob = await resizeImage(imgs[i]);
-      var localId = uid('m_');
-      await DB.put('files', localId, blob);
-      S.ed.media.push({ kind: 'image', localId: localId, fileId: '', mime: 'image/jpeg', name: (imgs[i].name || 'photo').replace(/\.[^.]+$/, '') + '.jpg' });
+    if (!imgs.length) return;
+
+    photoJob = { busy: true, done: 0, total: imgs.length };
+    var addBtn = $('btnAddPhoto');
+    if (addBtn) { addBtn.disabled = true; addBtn.setAttribute('aria-busy', 'true'); }
+    paintPhotoProgress();
+    try {
+      for (var i = 0; i < imgs.length; i++) {
+        var blob = await resizeImage(imgs[i]);
+        var localId = uid('m_');
+        await DB.put('files', localId, blob);
+        S.ed.media.push({ kind: 'image', localId: localId, fileId: '', mime: 'image/jpeg', name: (imgs[i].name || 'photo').replace(/\.[^.]+$/, '') + '.jpg' });
+        photoJob.done = i + 1;
+        paintPhotoProgress();
+        renderEditorMedia();
+      }
+      renderEditorMedia();
+      renderPreview();
+    } finally {
+      photoJob.busy = false;
+      if (addBtn) { addBtn.disabled = false; addBtn.removeAttribute('aria-busy'); }
+      paintPhotoProgress();
     }
-    renderEditorMedia();
-    renderPreview();
-    if (files.length > imgs.length) toast('사진은 최대 4장까지예요');
+    if (over) toast('사진은 최대 ' + MAX_PHOTOS + '장까지 넣을 수 있어요');
   }
 
   function resizeImage(file) {
