@@ -145,28 +145,34 @@ img,video{display:block;max-width:100%}
 
 /* ───────── 연습 화면 ───────── */
 /* 사파리 주소창이 떠 있는 가장 작은 화면(svh)을 기준으로 삼아, 이전·다음 버튼까지
-   스크롤 없이 한 화면에 들어오게 합니다. */
+   스크롤 없이 한 화면에 들어오게 합니다. 주소창이 사라진 화면(dvh)도 함께 받습니다. */
 .practice{display:flex;flex-direction:column;height:100vh;height:100svh;max-height:100svh;overflow:hidden;padding-bottom:var(--host-gap,0px)}
-.pbar{padding:calc(6px + env(safe-area-inset-top)) 12px 4px;display:flex;align-items:center;gap:10px}
-.pbar .where{flex:1;text-align:center;font-size:1rem;color:var(--ink-soft);font-weight:600}
-.pbar .icon-btn{width:2.6rem;height:2.6rem;font-size:1.15rem}
-.progress-track{height:5px;margin:0 14px 2px;border-radius:99px;background:#EBD9C2;overflow:hidden}
+@supports (height:100dvh){.practice{height:100dvh;max-height:100dvh}}
+/* 바깥 여백은 최소로 — 화면을 사진과 글씨에 내줍니다. */
+.pbar{padding:calc(3px + env(safe-area-inset-top)) 8px 1px;display:flex;align-items:center;gap:6px}
+.pbar .where{flex:1;text-align:center;font-size:1rem;color:var(--ink-soft);font-weight:700;line-height:1.2}
+.pbar .icon-btn{width:2.6rem;height:2.6rem;font-size:1.1rem;border-radius:.85rem;flex:0 0 auto}
+.progress-track{height:4px;margin:0 8px 0;border-radius:99px;background:#EBD9C2;overflow:hidden}
 .progress-fill{height:100%;width:0;background:linear-gradient(90deg,#E2A93F,#BC5F3B);border-radius:99px;transition:width .35s ease}
 
 /* 카드 한 장: 사진 → 이름·관계·이야기 → 버튼 순서로 위에서 아래로 쌓고,
    화면이 모자라면 이 영역만 자연스럽게 아래로 스크롤됩니다(사진은 찌그러지지 않음). */
 .stage{
   flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden;
-  overscroll-behavior:contain;padding:4px 12px 0;max-width:980px;margin:0 auto;width:100%
+  overscroll-behavior:contain;padding:2px 6px 0;max-width:980px;margin:0 auto;width:100%
 }
-.card-wrap{flex:1 1 auto;display:flex;flex-direction:column;gap:8px;min-height:0;animation:cardIn .28s ease both;padding-bottom:0}
+.card-wrap{flex:1 1 auto;display:flex;flex-direction:column;gap:6px;min-height:0;animation:cardIn .28s ease both;padding-bottom:0}
 @keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
 /* 사진 영역: 카드에서 사진이 가장 크게 보이도록 남는 높이를 모두 사진에 줍니다.
    사진은 절대 잘리지 않고(object-fit:contain) 세로·가로 모두 전체가 보입니다. */
 .media{
-  position:relative;flex:1 1 auto;width:100%;min-height:8rem;
-  border-radius:22px;overflow:hidden;background:#F1E1C6;display:grid;place-items:center;box-shadow:var(--shadow)
+  position:relative;flex:1 1 auto;width:100%;min-height:5rem;
+  border-radius:16px;overflow:hidden;background:#F1E1C6;display:grid;place-items:center;box-shadow:0 6px 18px rgba(120,84,48,.12)
 }
+/* 아주 긴 이야기처럼 내용이 한 화면을 넘을 때만: 사진을 더 줄이고 내용 칸이 스크롤됩니다.
+   (보통 길이에서는 이 클래스가 붙지 않아 이름·내용이 절대 잘리지 않습니다.) */
+.card-wrap.tight .media{min-height:1.6rem;border-radius:12px}
+.card-wrap.tight .info{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .media img,.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .media img{background:#F7EBD8}
 /* 사진 두 겹: 새 사진이 서서히 나타나고 앞 사진이 서서히 사라집니다(1초마다). */
@@ -202,38 +208,41 @@ img,video{display:block;max-width:100%}
 .info-item p{margin:.25rem 0 0;font-size:.92rem;line-height:1.6;color:var(--ink-soft)}
 .mini-btn{background:rgba(255,252,245,.94);border-radius:99px;padding:9px 14px;font-size:.9rem;font-weight:600;color:var(--ink);box-shadow:0 3px 10px rgba(0,0,0,.16)}
 
-.info{padding:0 2px 2px;min-height:0;flex:0 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.name-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.name{font-family:'Jua','Pretendard',sans-serif;font-size:2rem;line-height:1.15;color:var(--ink);letter-spacing:-.02em}
+/* 이름·관계·이야기 — 자연스러운 높이를 그대로 차지해 잘리지 않습니다. */
+.info{padding:0 1px;min-height:0;flex:0 0 auto;overflow:visible}
+.name-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.name{font-family:'Jua','Pretendard',sans-serif;font-size:2.1rem;line-height:1.12;color:var(--ink);letter-spacing:-.02em;word-break:keep-all}
 .name.masked{color:#B9A283;letter-spacing:.06em}
 .relation{
-  display:inline-flex;align-items:center;gap:6px;padding:7px 15px;border-radius:99px;
-  background:#FBE6CE;color:#8E4A28;font-size:1.05rem;font-weight:700
+  display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:99px;
+  background:#FBE6CE;color:#8E4A28;font-size:1.1rem;font-weight:800;line-height:1.25;white-space:nowrap
 }
-.cue{margin:.35rem 0 0;font-size:1.35rem;font-weight:800;color:#8A5A2B;letter-spacing:.04em}
-.feature{margin:.3rem 0 0;font-size:1rem;color:#8B6B45;background:#FBF0DC;border-left:5px solid #E7C88E;border-radius:10px;padding:10px 14px}
-.story{margin:.35rem 0 0;font-size:1.12rem;line-height:1.5;color:#3C2F24;white-space:pre-wrap}
-.story.empty{color:#A08A70;font-size:1.05rem}
-.tts-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.cue{margin:.25rem 0 0;font-size:1.3rem;font-weight:800;color:#8A5A2B;letter-spacing:.04em}
+.feature{margin:.25rem 0 0;font-size:1.06rem;line-height:1.4;color:#8B6B45;background:#FBF0DC;border-left:5px solid #E7C88E;border-radius:10px;padding:7px 12px;word-break:keep-all;overflow-wrap:break-word}
+.story{margin:.3rem 0 0;font-size:1.22rem;line-height:1.45;color:#3C2F24;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word}
+.story.empty{color:#A08A70;font-size:1.14rem}
+.tts-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tts-row:empty{display:none}
 .tts-btn{
-  display:inline-flex;align-items:center;gap:10px;min-height:3.2rem;padding:12px 20px;
-  border-radius:99px;background:#FFF6E4;border:2px solid #EBCF9E;color:#7A531F;font-size:1.05rem;font-weight:700
+  display:inline-flex;align-items:center;gap:8px;min-height:2.9rem;padding:8px 16px;
+  border-radius:99px;background:#FFF6E4;border:2px solid #EBCF9E;color:#7A531F;font-size:1.04rem;font-weight:700
 }
 .tts-btn:active{transform:scale(.98)}
 .tts-btn.playing{background:#F8E1B4}
 
 .hearts{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:0 0 auto;
-  padding:6px 4px 4px
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:0 0 auto;
+  padding:2px 0 0
 }
 .heart{
-  min-height:4.4rem;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  background:var(--paper);border:2px solid var(--line);box-shadow:0 6px 16px rgba(120,84,48,.12);
+  min-height:3.5rem;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  padding:4px 2px;
+  background:var(--paper);border:2px solid var(--line);box-shadow:0 4px 12px rgba(120,84,48,.1);
   transition:transform .12s ease, background .12s ease, border-color .12s ease
 }
-.heart .e{font-size:1.5rem;line-height:1}
-.heart .l{font-size:1rem;font-weight:800}
-.heart .s{font-size:.68rem;color:var(--ink-soft)}
+.heart .e{font-size:1.32rem;line-height:1.1}
+.heart .l{font-size:1rem;font-weight:800;line-height:1.2;white-space:nowrap;word-break:keep-all;letter-spacing:-.01em}
+.heart .s{max-width:100%;font-size:.62rem;line-height:1.25;color:var(--ink-soft);white-space:nowrap;word-break:keep-all;overflow:hidden;text-overflow:ellipsis}
 .heart:active{transform:scale(.97)}
 .heart.red{border-color:#F0C9C6}
 .heart.red .l{color:var(--heart-red)}
@@ -244,11 +253,11 @@ img,video{display:block;max-width:100%}
 .heart.picked{animation:picked .4s ease}
 @keyframes picked{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
 
-.nav-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:0 0 auto;padding:4px 4px calc(6px + env(safe-area-inset-bottom))}
+.nav-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:0 0 auto;padding:2px 0 calc(3px + env(safe-area-inset-bottom))}
 .nav-btn{
-  min-height:3.4rem;border-radius:16px;background:var(--paper);border:2px solid var(--line);
-  font-size:1.1rem;font-weight:800;color:#5B4735;display:flex;align-items:center;justify-content:center;gap:8px;
-  box-shadow:0 4px 12px rgba(120,84,48,.1)
+  min-height:2.9rem;border-radius:14px;background:var(--paper);border:2px solid var(--line);
+  font-size:1.06rem;font-weight:800;color:#5B4735;display:flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:0 3px 10px rgba(120,84,48,.1)
 }
 .nav-btn:active{transform:scale(.98)}
 .nav-btn[disabled]{opacity:.45}
@@ -364,7 +373,7 @@ img,video{display:block;max-width:100%}
 }
 .homestats b{color:var(--terra-deep);font-size:.98rem}
 .praise{
-  position:fixed;left:50%;bottom:calc(198px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  position:fixed;left:50%;bottom:calc(168px + env(safe-area-inset-bottom));transform:translateX(-50%);
   z-index:30;display:flex;align-items:center;gap:10px;width:max-content;max-width:min(92vw,27rem);
   padding:13px 18px;border-radius:20px;background:#FFF8E8;border:2px solid #F0D8A6;
   box-shadow:0 12px 30px rgba(120,84,48,.2);color:#6B4A22;font-size:.98rem;font-weight:700;
@@ -384,13 +393,13 @@ img,video{display:block;max-width:100%}
 @media (prefers-reduced-motion:reduce){.praise,.petals i{animation:none}}
 
 
-/* 카드 아래 버튼 줄: 듣기 + (전화번호가 있으면) 전화·문자 */
-.action-row{display:grid;grid-template-columns:4.8rem 1fr 1fr;gap:6px;margin:6px 4px 0;flex:0 0 auto}
+/* 카드 아래 버튼 줄: 듣기 + (전화번호가 있으면) 전화·문자 — 아이콘과 글자를 가로 한 줄로 */
+.action-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 0;flex:0 0 auto}
 .action-row.solo{grid-template-columns:1fr}
 .action-btn{
-  min-height:3.1rem;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:1px;padding:3px 2px;font-size:.9rem;line-height:1.15;font-weight:800;text-decoration:none;
-  border:2px solid var(--line);background:var(--paper);color:#5B4735;box-shadow:0 4px 12px rgba(120,84,48,.1)
+  min-height:2.8rem;border-radius:14px;display:flex;flex-direction:row;align-items:center;justify-content:center;
+  gap:5px;padding:4px 6px;font-size:1.02rem;line-height:1.1;font-weight:800;text-decoration:none;
+  white-space:nowrap;border:2px solid var(--line);background:var(--paper);color:#5B4735;box-shadow:0 3px 10px rgba(120,84,48,.1)
 }
 .action-btn span{white-space:nowrap}
 .action-btn:active{transform:scale(.98)}
@@ -398,7 +407,7 @@ img,video{display:block;max-width:100%}
 .action-btn.call{background:#E8F4E9;color:#25603A;border-color:#BEDFC5}
 .action-btn.sms{background:#EAF1FB;color:#274B76;border-color:#C4D7EE}
 .action-btn.playing{background:#F8E1B4}
-@media (min-width:820px){.action-row{width:100%;max-width:36rem;margin:10px auto 0}}
+@media (min-width:820px){.action-row{width:100%;max-width:36rem;margin:8px auto 0}}
 
 
 /* 좁은 화면: 글자 크기·장수 고르기는 설명 아래에 크게 */
@@ -719,20 +728,20 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
 
       <!-- 카드 아래 늘 보이는 버튼: 소리로 듣기 + (전화번호가 있으면) 전화·문자 -->
       <div class="action-row solo" id="actionRow">
-        <button class="action-btn listen" id="btnTTS">🔊 <span>듣기</span></button>
-        <a class="action-btn call hidden" id="btnCall" href="#">📞 <span>전화 걸기</span></a>
-        <a class="action-btn sms hidden" id="btnSms" href="#">💬 <span>문자 보내기</span></a>
+        <button class="action-btn listen" id="btnTTS" aria-label="소리로 듣기">🔊 <span>듣기</span></button>
+        <a class="action-btn call hidden" id="btnCall" href="#" aria-label="전화 걸기">📞 <span>전화</span></a>
+        <a class="action-btn sms hidden" id="btnSms" href="#" aria-label="문자 보내기">💬 <span>문자</span></a>
       </div>
 
       <div class="hearts" id="hearts">
-        <button class="heart red" data-r="red">
-          <span class="e">❤️</span><span class="l">기억 남</span><span class="s">다음에 천천히</span>
+        <button class="heart red" data-r="red" aria-label="기억 남 · 다음에 천천히">
+          <span class="e">❤️</span><span class="l">기억 남</span><span class="s">천천히</span>
         </button>
-        <button class="heart green" data-r="green">
+        <button class="heart green" data-r="green" aria-label="가물가물 · 내일 다시">
           <span class="e">💚</span><span class="l">가물가물</span><span class="s">내일 다시</span>
         </button>
-        <button class="heart yellow" data-r="yellow">
-          <span class="e">💛</span><span class="l">기억할게</span><span class="s">자주 보여 주기</span>
+        <button class="heart yellow" data-r="yellow" aria-label="기억할게 · 자주 보여 주기">
+          <span class="e">💛</span><span class="l">기억할게</span><span class="s">자주 보기</span>
         </button>
       </div>
 
@@ -2263,7 +2272,37 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     $('btnPrev').disabled = s.idx === 0;
     $('btnNext').textContent = (s.idx === s.queue.length - 1) ? '마치기 ›' : '다음 ›';
 
+    fitCardSoon();
     if (S.settings.autoRead && !hide) speak(card); else stopSpeak();
+  }
+
+  /* ───────── 한 화면에 다 들어오게 ─────────
+     이름·관계·이야기는 제 높이를 그대로 쓰고(잘림 없음), 남는 높이는 사진이 차지합니다.
+     아주 긴 이야기처럼 그래도 넘칠 때만 사진을 더 줄이고 내용 칸을 스크롤합니다. */
+  var fitRaf = null;
+  function fitCardBox(release) {
+    var wrap = $('cardWrap'), stage = $('stage'), info = document.querySelector('.info');
+    if (!wrap || !stage || !info || wrap.classList.contains('hidden')) return;
+    // 카드가 바뀌거나 글씨 크기가 바뀔 때만 풀어 보고, 그 외에는 넘칠 때만 조입니다.
+    if (release && wrap.classList.contains('tight')) wrap.classList.remove('tight');
+    if (wrap.classList.contains('tight')) return;
+    if (wrap.scrollHeight - wrap.clientHeight > 1 || stage.scrollHeight - stage.clientHeight > 1) {
+      wrap.classList.add('tight');
+    }
+  }
+  function fitCardSoon() {
+    if (fitRaf) cancelAnimationFrame(fitRaf);
+    fitRaf = requestAnimationFrame(function () { fitRaf = null; fitCardBox(true); });
+  }
+  /* 글씨가 늘거나 줄어 내용 칸 높이가 달라지면(이야기가 아주 길 때) 바로 다시 맞춥니다. */
+  var fitObs = null;
+  function watchFitBox() {
+    if (fitObs || typeof ResizeObserver !== 'function') return;
+    var info = document.querySelector('.info'), stage = $('stage');
+    if (!info || !stage) return;
+    fitObs = new ResizeObserver(function () { fitCardBox(false); });
+    fitObs.observe(info);
+    fitObs.observe(stage);
   }
 
   /* ───────── 사진이 2장 이상이면 1초마다 부드럽게 바뀝니다 ─────────
@@ -2811,7 +2850,7 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     $('scrim').classList.add('hidden');
     $('sheet').classList.add('hidden');
   }
-  function saveSettings() { LS.set('mc.settings', S.settings); applyScale(); }
+  function saveSettings() { LS.set('mc.settings', S.settings); applyScale(); fitCardSoon(); }
 
   /* ───────── 내가 직접 기억 남기기 (편집기) ───────── */
   var MAX_PHOTOS = 20;   // 카드 한 장에 넣을 수 있는 사진 수(관리자용 앱과 같습니다)
@@ -3336,12 +3375,21 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     applyHostGap();
     window.addEventListener('resize', applyHostGap);
     window.addEventListener('orientationchange', applyHostGap);
+    window.addEventListener('resize', fitCardSoon);
+    window.addEventListener('orientationchange', fitCardSoon);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', fitCardSoon);
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { fitCardSoon(); });
+    }
     setInterval(applyHostGap, 1200);
   }
 
   function boot() {
     applyScale();
     watchHostBadge();
+    watchFitBox();
     usageWatchActive();
     if (/\.ship\.place$/i.test(location.hostname)) document.documentElement.classList.add('host-preview');
     bind();
