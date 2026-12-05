@@ -2,7 +2,7 @@
    · 앱 화면(앱 셸)만 캐시해 두어 두 번째부터 빠르게 뜨고, 인터넷이 약해도 화면이 열립니다.
    · 구글 드라이브(Apps Script, script.google.com) 요청은 절대 가로채지 않고 그대로 네트워크로 보냅니다.
      (카드·사진·이용 기록은 늘 최신 드라이브 값이어야 합니다.) */
-var CACHE = 'memory-cards-user-v1';
+var CACHE = 'memory-cards-user-v2';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
