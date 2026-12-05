@@ -3393,6 +3393,17 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     var home = document.getElementById('installHome');
     var set = document.getElementById('installSettings');
 
+    // 미리보기(단일 파일) 판에는 매니페스트·서비스 워커가 함께 배포되지 않습니다.
+    // 앱 설치는 GitHub Pages 판에서만 되므로, 여기서는 안내만 남깁니다.
+    if (!PWA) {
+      fill(gate, '');
+      fill(home, '');
+      fill(set, '<h3 style="margin-top:18px">📲 홈 화면에 앱 설치</h3>' +
+        '<p class="hint">지금은 미리보기 주소예요. 가족에게 받은 <b>GitHub Pages 주소</b>로 열면 「홈 화면에 앱 설치」 안내가 나타나요.</p>');
+      document.documentElement.setAttribute('data-install-state', 'preview');
+      return;
+    }
+
     var gateHTML = '';
     if (st === 'prompt') gateHTML = btnHTML(true);
     else if (st === 'inapp') gateHTML = inAppHTML(true);
