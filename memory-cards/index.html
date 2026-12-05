@@ -169,6 +169,11 @@ img,video{display:block;max-width:100%}
 }
 .media img,.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .media img{background:#F7EBD8}
+/* 사진 두 겹: 새 사진이 서서히 나타나고 앞 사진이 서서히 사라집니다(1초마다). */
+.photo-frame{position:absolute;inset:0;z-index:0}
+.photo-layer{position:absolute;inset:0;opacity:0;transition:opacity .38s ease;will-change:opacity}
+.photo-layer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.photo-loading{position:absolute;inset:0;justify-content:center;background:rgba(247,235,216,.72);z-index:1}
 .media video{background:#231a13}
 .media .noimg{display:flex;flex-direction:column;align-items:center;gap:8px;color:#A98B5F;font-size:.95rem}
 .media .noimg .e{font-size:3rem}
@@ -186,6 +191,10 @@ img,video{display:block;max-width:100%}
 .photo-dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:7px;pointer-events:none;z-index:2}
 .photo-dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .photo-dots i.on{background:#fff;width:26px;border-radius:99px}
+/* 사진이 많을 때(20장)는 점을 작게 해 한 줄에 다 보이게 합니다. */
+.photo-dots.many{gap:4px}
+.photo-dots.many i{width:6px;height:6px}
+.photo-dots.many i.on{width:16px}
 .photo-strip{display:flex;gap:8px;justify-content:center;padding:2px 0 0}
 .photo-strip button{min-height:2.4rem;padding:0 14px;border-radius:99px;background:#F6E7D0;border:1.5px solid #E6D0AE;font-size:.9rem;font-weight:800;color:#7A531F}
 .info-list{display:flex;flex-direction:column;gap:14px}
@@ -885,7 +894,7 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     <label class="ed-lab" for="edPhone">전화번호 (선택)</label>
     <input class="ed-input" id="edPhone" type="tel" inputmode="tel" placeholder="010-1234-5678" autocomplete="off">
 
-    <div class="ed-lab">사진 (선택 · 4장까지)</div>
+    <div class="ed-lab">사진 (선택 · 20장까지)</div>
     <div class="ed-photos" id="edPhotos"></div>
     <div class="ed-photo-btns">
       <button type="button" class="ed-photo-btn" id="edBtnCamera">📷 사진 찍기</button>
@@ -2257,7 +2266,88 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     if (S.settings.autoRead && !hide) speak(card); else stopSpeak();
   }
 
+  /* ───────── 사진이 2장 이상이면 1초마다 부드럽게 바뀝니다 ─────────
+     · 1,000ms마다 다음 사진으로 넘어가고, 두 겹의 사진판이 380ms 동안
+       opacity 로 서로 비치며 바뀝니다(크로스페이드).
+     · 사진은 잘리지 않게(object-fit:contain) 그대로 두고, 「사진 1 / N」·점 표시·
+       좌우 눌러 넘기기·크게 보기 모두 함께 움직입니다.
+     · 카드를 넘기거나 홈으로 나가면 타이머를 곧바로 정리합니다. */
+  var PHOTO_MS = 1000, PHOTO_FADE_MS = 380;
+  var PV = { cardId: '', timer: null, layers: [], active: 0, imgs: [], index: 0, src: [], head: null, dots: [] };
+
+  function stopPhotoTimer() {
+    if (PV.timer) { clearInterval(PV.timer); PV.timer = null; }
+  }
+
+  // 카드를 떠날 때는 타이머와 사진판 정보를 함께 비웁니다.
+  function resetPhotoView() {
+    stopPhotoTimer();
+    PV.cardId = ''; PV.imgs = []; PV.layers = []; PV.dots = []; PV.head = null;
+    PV.index = 0; PV.active = 0; PV.src = [];
+  }
+
+  function canAutoPhoto() {
+    return !!(S.session && PV.imgs.length > 1 && !zoom.open &&
+      !document.hidden && !$('practiceScreen').classList.contains('hidden'));
+  }
+
+  function startPhotoTimer() {
+    stopPhotoTimer();
+    if (!canAutoPhoto()) return;
+    PV.timer = setInterval(function () {
+      if (!canAutoPhoto() || !cardById(PV.cardId)) { stopPhotoTimer(); return; }
+      paintPhotoIndex((PV.index + 1) % PV.imgs.length, true);
+    }, PHOTO_MS);
+  }
+
+  // 사진 한 장의 화면 주소를 미리 받아 둡니다(다음 사진을 미리 준비해 끊김 없이 바꿉니다).
+  function photoSrc(i, cb) {
+    var imgs = PV.imgs;
+    if (i < 0 || i >= imgs.length) return;
+    if (PV.src[i]) { cb(PV.src[i]); return; }
+    resolveMedia(imgs[i]).then(function (u) {
+      if (!u) return;
+      PV.src[i] = u;
+      try { var warm = new Image(); warm.src = u; } catch (e) {}
+      cb(u);
+    });
+  }
+
+  function paintPhotoIndex(i, fade) {
+    var card = cardById(PV.cardId);
+    var n = PV.imgs.length;
+    if (!card || !n || PV.layers.length < 2) return;
+    i = ((i % n) + n) % n;
+    PV.index = i;
+    S.photo[card.id] = i;
+    if (PV.head) PV.head.textContent = '사진 ' + (i + 1) + ' / ' + n;
+    PV.dots.forEach(function (d, k) { d.className = (k === i) ? 'on' : ''; });
+    var token = S.mediaToken;
+    photoSrc(i, function (src) {
+      if (token !== S.mediaToken || PV.cardId !== card.id) return;
+      var from = PV.layers[PV.active];
+      var to = PV.layers[1 - PV.active];
+      if (!from || !to) return;
+      to.img.src = src;
+      to.img.alt = (card.name || '') + ' 사진 ' + (i + 1);
+      if (fade === false) {
+        to.el.style.transition = 'none';
+        from.el.style.transition = 'none';
+        to.el.style.opacity = '1';
+        from.el.style.opacity = '0';
+      } else {
+        to.el.style.transition = 'opacity ' + PHOTO_FADE_MS + 'ms ease';
+        from.el.style.transition = 'opacity ' + PHOTO_FADE_MS + 'ms ease';
+        to.el.style.opacity = '1';
+        from.el.style.opacity = '0';
+      }
+      PV.active = 1 - PV.active;
+      photoSrc((i + 1) % n, function () {});   // 다음 사진 미리 받아 두기
+    });
+  }
+
   function renderMedia(card) {
+    stopPhotoTimer();
     var host = $('media');
     var token = ++S.mediaToken;
     host.innerHTML = '';
@@ -2267,75 +2357,109 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     // 동영상은 사진 아래 버튼 줄에 「동영상 보기」 링크로만 둡니다(기기에 저장하지 않음).
     renderVideos(card, vids);
 
+    PV = { cardId: card.id, timer: null, layers: [], active: 0, imgs: imgs, index: 0, src: [], head: null, dots: [] };
+
     if (!list.length) { placeholder(card); return; }
     if (!imgs.length) { videoPanel(card, vids); return; }
 
     var i = Math.min(S.photo[card.id] || 0, imgs.length - 1);
-    var m = imgs[i];
+    PV.index = i;
 
-    function paint(src) {
-      if (token !== S.mediaToken) return;
-      if (!src) { placeholder(card, '사진을 아직 불러오지 못했어요'); return; }
-      host.innerHTML = '';
+    // 사진 두 겹 — 새 사진이 서서히 나타나고 앞 사진이 서서히 사라집니다.
+    var frame = document.createElement('div');
+    frame.className = 'photo-frame';
+    for (var k = 0; k < 2; k++) {
+      var layer = document.createElement('div');
+      layer.className = 'photo-layer';
+      layer.style.opacity = '0';
       var img = document.createElement('img');
-      img.src = src;
-      img.alt = (card.name || '') + ' 사진 ' + (i + 1);
-      host.appendChild(img);
+      img.alt = (card.name || '') + ' 사진';
+      img.draggable = false;
+      layer.appendChild(img);
+      frame.appendChild(layer);
+      PV.layers.push({ el: layer, img: img });
+    }
+    host.appendChild(frame);
 
-      if (imgs.length > 1) {
-        var head = document.createElement('div');
-        head.className = 'photo-head';
-        head.textContent = '사진 ' + (i + 1) + ' / ' + imgs.length;
-        host.appendChild(head);
+    if (imgs.length > 1) {
+      var head = document.createElement('div');
+      head.className = 'photo-head';
+      head.textContent = '사진 ' + (i + 1) + ' / ' + imgs.length;
+      host.appendChild(head);
+      PV.head = head;
 
-        var left = document.createElement('button');
-        left.className = 'photo-tap l';
-        left.setAttribute('aria-label', '이전 사진');
-        left.addEventListener('click', function () { stepPhoto(card, -1); });
-        var right = document.createElement('button');
-        right.className = 'photo-tap r';
-        right.setAttribute('aria-label', '다음 사진');
-        right.addEventListener('click', function () { stepPhoto(card, 1); });
-        host.appendChild(left);
-        host.appendChild(right);
+      var left = document.createElement('button');
+      left.className = 'photo-tap l';
+      left.setAttribute('aria-label', '이전 사진');
+      left.addEventListener('click', function () { stepPhoto(card, -1); });
+      var right = document.createElement('button');
+      right.className = 'photo-tap r';
+      right.setAttribute('aria-label', '다음 사진');
+      right.addEventListener('click', function () { stepPhoto(card, 1); });
+      host.appendChild(left);
+      host.appendChild(right);
 
-        var dots = document.createElement('div');
-        dots.className = 'photo-dots';
-        imgs.forEach(function (_, k) {
-          var d = document.createElement('i');
-          if (k === i) d.className = 'on';
-          dots.appendChild(d);
-        });
-        host.appendChild(dots);
-      }
+      var dots = document.createElement('div');
+      dots.className = 'photo-dots' + (imgs.length > 10 ? ' many' : '');
+      imgs.forEach(function (_, k) {
+        var d = document.createElement('i');
+        if (k === i) d.className = 'on';
+        dots.appendChild(d);
+      });
+      host.appendChild(dots);
+      PV.dots = Array.prototype.slice.call(dots.children);
+    }
 
-      // 사진을 눌러도 크게 볼 수 있게, 사진 가운데와 오른쪽 위에 「크게 보기」를 둡니다.
-      var opener = document.createElement('button');
-      opener.type = 'button';
-      opener.className = 'photo-open';
-      opener.setAttribute('aria-label', '사진 크게 보기');
-      opener.addEventListener('click', function () { openZoom(card, i); });
-      host.appendChild(opener);
+    // 사진을 눌러도 크게 볼 수 있게, 사진 가운데와 오른쪽 위에 「크게 보기」를 둡니다.
+    var opener = document.createElement('button');
+    opener.type = 'button';
+    opener.className = 'photo-open';
+    opener.setAttribute('aria-label', '사진 크게 보기');
+    opener.addEventListener('click', function () { openZoom(card, PV.index); });
+    host.appendChild(opener);
 
-      var tools = document.createElement('div');
-      tools.className = 'media-tools';
-      var zbtn = document.createElement('button');
-      zbtn.type = 'button';
-      zbtn.className = 'mini-btn';
-      zbtn.textContent = '🔍 크게 보기';
-      zbtn.addEventListener('click', function () { openZoom(card, i); });
-      tools.appendChild(zbtn);
-      host.appendChild(tools);
+    var tools = document.createElement('div');
+    tools.className = 'media-tools';
+    var zbtn = document.createElement('button');
+    zbtn.type = 'button';
+    zbtn.className = 'mini-btn';
+    zbtn.textContent = '🔍 크게 보기';
+    zbtn.addEventListener('click', function () { openZoom(card, PV.index); });
+    tools.appendChild(zbtn);
+    host.appendChild(tools);
+
+    var first = PV.layers[0];
+    var m = imgs[i];
+    var loading = null;
+
+    function show(src) {
+      if (token !== S.mediaToken) return;
+      if (loading && loading.parentNode) { loading.parentNode.removeChild(loading); loading = null; }
+      PV.src[i] = src;
+      first.el.style.transition = 'none';
+      first.img.src = src;
+      first.img.alt = (card.name || '') + ' 사진 ' + (i + 1);
+      first.el.style.opacity = '1';
+      requestAnimationFrame(function () { if (token === S.mediaToken) first.el.style.transition = ''; });
+      photoSrc((i + 1) % imgs.length, function () {});
+      startPhotoTimer();
     }
 
     // 기기에 이미 저장된 사진은 「불러오는 중」 없이 곧바로 그립니다.
-    var ready = m.dataUrl || (m.fileId && urlCache[m.fileId]);
-    if (ready) { paint(ready); return; }
-    if (!(m.fileId && PH.saved[m.fileId])) {
-      host.innerHTML = '<div class="noimg"><span class="e">🖼️</span>' +
-        (PH.running && PH.total ? '사진을 기기에 저장하고 있어요…' : '사진을 불러오는 중이에요…') + '</div>';
+    var ready = m.dataUrl || (m.fileId && urlCache[m.fileId]) || (m.localId && urlCache['local:' + m.localId]);
+    if (ready) { show(ready); return; }
+    if (!(m.fileId && PH.saved[m.fileId]) && !m.localId) {
+      loading = document.createElement('div');
+      loading.className = 'noimg photo-loading';
+      loading.innerHTML = '<span class="e">🖼️</span><span>' +
+        (PH.running && PH.total ? '사진을 기기에 저장하고 있어요…' : '사진을 불러오는 중이에요…') + '</span>';
+      host.appendChild(loading);
     }
-    resolveMedia(m).then(paint);
+    resolveMedia(m).then(function (src) {
+      if (token !== S.mediaToken) return;
+      if (!src) { placeholder(card, '사진을 아직 불러오지 못했어요'); return; }
+      show(src);
+    });
   }
 
   /* ───────── 사진 크게 보기 (화면 가득) ───────── */
@@ -2344,6 +2468,7 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
   function openZoom(card, i) {
     var list = mediaPhotos(card);
     if (!list.length) return;
+    stopPhotoTimer();   // 크게 보는 동안에는 자동으로 넘어가지 않습니다
     zoom.card = card;
     zoom.i = Math.max(0, Math.min(i || 0, list.length - 1));
     zoom.open = true;
@@ -2390,10 +2515,9 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
   function stepPhoto(card, dir) {
     var list = mediaPhotos(card);
     if (list.length < 2) return;
-    var i = Math.min(S.photo[card.id] || 0, list.length - 1);
-    i = (i + dir + list.length) % list.length;
-    S.photo[card.id] = i;
-    renderMedia(card);
+    if (PV.cardId !== card.id || PV.layers.length < 2) { renderMedia(card); return; }
+    paintPhotoIndex(PV.index + dir, true);
+    startPhotoTimer();   // 손으로 넘긴 뒤에도 1초부터 다시 자동으로 넘어가요
   }
 
   function placeholder(card, note) {
@@ -2637,6 +2761,7 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
   }
 
   function showDone() {
+    resetPhotoView();
     $('cardWrap').classList.add('hidden');
     $('actionRow').classList.add('hidden');
     document.querySelector('.hearts').classList.add('hidden');
@@ -2658,6 +2783,7 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
   }
 
   function goHome() {
+    resetPhotoView();
     stopSpeak();
     S.session = null;
     $('practiceScreen').classList.add('hidden');
@@ -2688,6 +2814,7 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
   function saveSettings() { LS.set('mc.settings', S.settings); applyScale(); }
 
   /* ───────── 내가 직접 기억 남기기 (편집기) ───────── */
+  var MAX_PHOTOS = 20;   // 카드 한 장에 넣을 수 있는 사진 수(관리자용 앱과 같습니다)
   var ed = { open: false, editId: '', photos: [], fromPractice: false, busy: false };
   var pendingDelete = null;
   var toastTimer = null;
@@ -2803,8 +2930,8 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     });
     var note = $('edPhotoNote');
     if (note) note.textContent = ed.photos.length
-      ? '사진 ' + ed.photos.length + ' / 4장' + (ed.photos.length >= 4 ? ' · 4장까지 넣을 수 있어요' : '')
-      : '사진은 이 기기에 저장되고, 가족 드라이브와 연결되어 있으면 거기에도 함께 올라가요.';
+      ? '사진 ' + ed.photos.length + ' / ' + MAX_PHOTOS + '장' + (ed.photos.length >= MAX_PHOTOS ? ' · ' + MAX_PHOTOS + '장까지 넣을 수 있어요' : '')
+      : '사진은 이 기기에 저장되고, 가족 드라이브와 연결되어 있으면 거기에도 함께 올라가요. (사진 ' + MAX_PHOTOS + '장까지)';
   }
 
   // 사진을 화면에 보여 주기 좋은 크기(긴 변 1400px)로 줄여 보관합니다.
@@ -2848,15 +2975,18 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
   async function addPhotos(files) {
     var list = Array.prototype.slice.call(files || []);
     if (!list.length) return;
-    if (ed.photos.length >= 4) { $('edMsg').textContent = '사진은 4장까지 넣을 수 있어요.'; return; }
+    if (ed.photos.length >= MAX_PHOTOS) { $('edMsg').textContent = '사진은 ' + MAX_PHOTOS + '장까지 넣을 수 있어요.'; return; }
+    var start = ed.photos.length;
+    var room = Math.min(list.length, MAX_PHOTOS - start);
     $('edMsg').textContent = '사진을 넣고 있어요…';
-    for (var i = 0; i < list.length && ed.photos.length < 4; i++) {
+    for (var i = 0; i < room; i++) {
       var p = await fileToPhoto(list[i]);
       if (p) ed.photos.push(p);
+      $('edMsg').textContent = '사진 ' + (i + 1) + ' / ' + room + ' 넣는 중…';
       paintPhotos();
     }
-    $('edMsg').textContent = list.length + ed.photos.length > 4 && ed.photos.length >= 4
-      ? '사진은 4장까지 넣을 수 있어요.' : '';
+    $('edMsg').textContent = list.length > room && ed.photos.length >= MAX_PHOTOS
+      ? '사진은 ' + MAX_PHOTOS + '장까지 넣을 수 있어요.' : '';
     paintPhotos();
   }
 
@@ -2998,6 +3128,12 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     $('cfOk').addEventListener('click', doDelete);
 
     $('btnHome').addEventListener('click', goHome);
+
+    // 화면이 가려지면 자동 넘김을 멈추고, 다시 보이면 이어 갑니다.
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stopPhotoTimer();
+      else if (S.session && PV.imgs.length > 1) startPhotoTimer();
+    });
     $('btnSettings').addEventListener('click', openSheet);
     $('btnSettings2').addEventListener('click', openSheet);
     $('btnClose').addEventListener('click', closeSheet);
@@ -3238,6 +3374,12 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     renderHome: renderHome,
     photoSave: PH,
     preloadPhotos: preloadPhotos,
+
+    // 사진 1초 자동 넘김 (테스트·진단용)
+    get photoAuto() { return PV; },
+    photoShow: function (i) { paintPhotoIndex(i, true); },
+    startPhotoTimer: startPhotoTimer,
+    stopPhotoTimer: stopPhotoTimer,
     SAMPLE: SAMPLE,
 
     // 이용 현황 (테스트·진단용으로도 씁니다)
