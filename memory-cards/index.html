@@ -211,11 +211,12 @@ img,video{display:block;max-width:100%}
 /* 이름·관계·이야기 — 자연스러운 높이를 그대로 차지해 잘리지 않습니다. */
 .info{padding:0 1px;min-height:0;flex:0 0 auto;overflow:visible}
 .name-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.name{font-family:'Jua','Pretendard',sans-serif;font-size:2.1rem;line-height:1.12;color:var(--ink);letter-spacing:-.02em;word-break:keep-all}
+.name{font-family:'Jua','Pretendard',sans-serif;font-size:2.1rem;line-height:1.12;color:var(--ink);letter-spacing:-.02em;word-break:keep-all;overflow-wrap:break-word}
 .name.masked{color:#B9A283;letter-spacing:.06em}
 .relation{
   display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:99px;
-  background:#FBE6CE;color:#8E4A28;font-size:1.1rem;font-weight:800;line-height:1.25;white-space:nowrap
+  background:#FBE6CE;color:#8E4A28;font-size:1.1rem;font-weight:800;line-height:1.25;
+  word-break:keep-all;overflow-wrap:break-word
 }
 .cue{margin:.25rem 0 0;font-size:1.3rem;font-weight:800;color:#8A5A2B;letter-spacing:.04em}
 .feature{margin:.25rem 0 0;font-size:1.06rem;line-height:1.4;color:#8B6B45;background:#FBF0DC;border-left:5px solid #E7C88E;border-radius:10px;padding:7px 12px;word-break:keep-all;overflow-wrap:break-word}
