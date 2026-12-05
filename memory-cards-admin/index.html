@@ -1,0 +1,3392 @@
+<!DOCTYPE html>
+<html lang="ko" data-pwa="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAF3E6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>기억 카드 관리자</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="기억 카드 관리자">
+<style>/* 기억 카드 — 관리자용 앱 */
+:root{
+  --cream:#FAF3E6;--paper:#FFFDF7;--ink:#33281F;--ink-soft:#7A6653;--line:#E7D7BF;
+  --terra:#BC5F3B;--terra-deep:#96431F;--gold:#D9A441;--green:#3F8F5C;--red:#C4483F;
+  --radius:20px;--shadow:0 10px 26px rgba(120,84,48,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,-apple-system,sans-serif;
+  background:radial-gradient(900px 520px at 10% -10%,#FFF7E8 0%,rgba(255,247,232,0) 60%),var(--cream);
+  color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased
+}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit}
+.hidden{display:none !important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 90px}
+
+/* 헤더 */
+header{padding:calc(16px + env(safe-area-inset-top)) 18px 10px;max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{display:flex;flex-direction:column}
+.logo{flex:0 0 auto}
+.logo b{font-family:'Jua','Pretendard',sans-serif;font-size:1.45rem;color:var(--terra-deep);letter-spacing:-.02em;white-space:nowrap}
+.logo span{font-size:.78rem;color:var(--ink-soft);font-weight:700;letter-spacing:.06em}
+header .sp{flex:1}
+header .pill{min-width:0;overflow:hidden}
+header .pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:99px;
+  background:var(--paper);border:1.5px solid var(--line);font-size:.82rem;font-weight:700;color:var(--ink-soft);white-space:nowrap
+}
+.pill i{width:8px;height:8px;border-radius:50%;background:#C9B79E;display:block}
+.pill.ok i{background:#3FA35F;box-shadow:0 0 0 3px rgba(63,163,95,.18)}
+.pill.err i{background:#C4483F;box-shadow:0 0 0 3px rgba(196,72,63,.16)}
+.pill.busy i{background:#D9A441}
+.icon-btn{width:2.9rem;height:2.9rem;border-radius:14px;display:grid;place-items:center;background:var(--paper);border:1.5px solid var(--line);font-size:1.2rem;box-shadow:0 2px 8px rgba(120,84,48,.08)}
+
+/* 요약·폴더 */
+.summary{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 16px}
+.stat{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;min-width:7.6rem;box-shadow:0 3px 10px rgba(120,84,48,.06)}
+.stat b{display:block;font-family:'Jua','Pretendard',sans-serif;font-size:1.4rem;color:var(--terra-deep)}
+.stat span{font-size:.8rem;color:var(--ink-soft)}
+
+.folderbar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.folderbar::-webkit-scrollbar{display:none}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border-radius:99px;background:var(--paper);
+  border:1.5px solid var(--line);font-size:.95rem;font-weight:700;color:#5E4B39;white-space:nowrap
+}
+.chip b{font-size:.82rem;color:var(--ink-soft);font-weight:800}
+.chip.on{background:linear-gradient(160deg,#D9744B,#B4552F);color:#FFF8EE;border-color:transparent}
+.chip.on b{color:#FFE9D2}
+.chip.add{border-style:dashed;color:var(--terra-deep);font-weight:800}
+
+/* 카드 목록 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:6px}
+.tile{
+  background:var(--paper);border:1.5px solid var(--line);border-radius:18px;overflow:hidden;text-align:left;
+  box-shadow:0 4px 14px rgba(120,84,48,.08);display:flex;flex-direction:column;min-height:11rem
+}
+.tile:active{transform:scale(.99)}
+.tile .thumb{height:7.4rem;background:#F2E4CD;display:grid;place-items:center;font-size:2.4rem;position:relative;overflow:hidden}
+.tile .thumb img{width:100%;height:100%;object-fit:cover}
+.tile .thumb .badge{position:absolute;right:6px;top:6px;background:rgba(51,40,31,.7);color:#fff;font-size:.68rem;font-weight:800;border-radius:99px;padding:3px 8px}
+.tile .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px}
+.tile .nm{font-family:'Jua','Pretendard',sans-serif;font-size:1.12rem}
+.tile .rel{font-size:.78rem;color:#96603A;font-weight:800}
+.tile .st{font-size:.78rem;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:1.9em}
+.tile.new{border-style:dashed;align-items:center;justify-content:center;color:var(--terra-deep);font-weight:800;font-size:.95rem;gap:6px}
+.tile.new .plus{font-size:2rem}
+.empty{
+  grid-column:1/-1;text-align:center;padding:30px 20px;border-radius:20px;background:#FFF8EA;
+  border:1.5px dashed #E6CDA4;color:#7A5A34;font-size:.95rem
+}
+
+/* 하단 고정 버튼 */
+.fab{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));
+  display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:99px;
+  background:linear-gradient(160deg,#D9744B,#B4552F);color:#FFF8EE;font-weight:800;font-size:1.02rem;
+  box-shadow:0 12px 28px rgba(150,67,31,.34);z-index:20
+}
+.fab:active{transform:translateX(-50%) scale(.98)}
+
+/* 시트 공통 */
+.scrim{position:fixed;inset:0;background:rgba(51,40,31,.42);z-index:40;backdrop-filter:blur(2px)}
+.sheet{
+  position:fixed;inset:auto 0 0 0;z-index:41;max-height:94dvh;overflow:auto;background:var(--paper);
+  border-radius:26px 26px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -16px 40px rgba(80,55,30,.24)
+}
+.sheet .grab{width:46px;height:5px;border-radius:99px;background:#E3D2BC;margin:6px auto 12px}
+.sheet h2{font-family:'Jua','Pretendard',sans-serif;font-size:1.35rem;margin:0 0 4px;color:var(--terra-deep)}
+.sheet .sub{margin:0 0 14px;font-size:.88rem;color:var(--ink-soft)}
+@media (min-width:760px){.sheet{left:50%;transform:translateX(-50%);max-width:720px;border-radius:26px;bottom:20px;max-height:90dvh}}
+
+/* 편집 폼 */
+.section{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px;background:#FFFBF1}
+.section h3{font-size:.95rem;margin:0 0 8px;color:#6E4F2E;display:flex;align-items:center;gap:8px}
+.medialist{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 8px}
+.media-item{position:relative;width:88px;height:88px;border-radius:14px;overflow:hidden;background:#F1E1C6;border:1.5px solid var(--line)}
+.media-item img,.media-item video{width:100%;height:100%;object-fit:cover}
+.media-item .num{position:absolute;left:4px;top:4px;background:rgba(51,40,31,.78);color:#fff;font-size:.7rem;font-weight:800;border-radius:99px;padding:2px 7px}
+.media-item .del{position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.94);font-size:.8rem;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.media-item .mv{position:absolute;left:3px;bottom:3px;display:flex;gap:3px}
+.media-item .mv button{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.94);font-size:.75rem;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.addbtns{display:flex;gap:8px;flex-wrap:wrap}
+.addbtn{padding:10px 14px;border-radius:12px;background:#FFF;border:1.5px dashed #DCC49E;font-size:.88rem;font-weight:800;color:#8A5B2C}
+.field{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+.field label{font-size:.88rem;font-weight:800;color:#6E4F2E;display:flex;justify-content:space-between;gap:8px}
+.field label em{font-style:normal;font-weight:700;color:#A38B72;font-size:.78rem}
+.field input,.field textarea{
+  font-size:1rem;padding:12px 14px;border-radius:13px;border:1.5px solid var(--line);background:#FFF;color:var(--ink);width:100%
+}
+.field input:focus,.field textarea:focus{outline:3px solid #F4D3A2;outline-offset:1px}
+.field textarea{min-height:5.4rem;resize:vertical}
+.quickchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.quickchips button{padding:7px 12px;border-radius:99px;background:#F7E9D3;font-size:.8rem;font-weight:800;color:#8A5B2C}
+.note{font-size:.8rem;color:#8B7358;background:#FFF4DF;border-left:4px solid #E9C88E;border-radius:8px;padding:9px 11px;margin:6px 0 0;line-height:1.55}
+.warn{font-size:.82rem;color:#9C3A32;background:#FCEBE8;border-radius:10px;padding:9px 11px;margin-top:8px}
+
+/* 미리보기 카드 */
+.preview{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:#FBF2E3;margin-top:4px}
+.preview .pmedia{position:relative;width:100%;aspect-ratio:4 / 3;max-height:340px;background:#F1E1C6;display:grid;place-items:center;font-size:2.2rem;overflow:hidden}
+.preview .pmedia img,.preview .pmedia video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#F7EBD8}
+.preview .pbody{padding:10px 12px 12px}
+.preview .pname{font-family:'Jua','Pretendard',sans-serif;font-size:1.3rem}
+.preview .prel{display:inline-block;background:#FBE6CE;color:#8E4A28;border-radius:99px;padding:3px 10px;font-size:.78rem;font-weight:800;margin-left:6px}
+.preview .pfeat{font-size:.8rem;color:#8B6B45;margin-top:4px}
+.preview .pstory{font-size:.9rem;margin-top:5px;color:#3C2F24}
+.preview .phearts{display:flex;gap:6px;margin-top:10px}
+.preview .phearts span{flex:1;text-align:center;font-size:.72rem;font-weight:800;padding:7px 2px;border-radius:10px;background:#FFFDF7;border:1.5px solid var(--line);color:#7A6653}
+
+/* 설정·안내 */
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #F1E5D3}
+.row:last-child{border-bottom:0}
+.row .lab{flex:1}
+.row .lab b{display:block;font-size:.98rem}
+.row .lab span{display:block;font-size:.8rem;color:var(--ink-soft);margin-top:2px}
+.btn{padding:12px 16px;border-radius:13px;font-weight:800;font-size:.95rem;background:#F4E7D3;color:#5E4B39}
+.btn.primary{background:var(--terra);color:#FFF8EE}
+.btn.danger{background:#FCEBE8;color:#9C3A32}
+.btn.ghost{background:#FFF;border:1.5px solid var(--line)}
+.btn:disabled{opacity:.5}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.codebox{
+  font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.72rem;line-height:1.5;background:#2E241C;color:#F5E6C8;
+  border-radius:12px;padding:12px;max-height:12rem;overflow:auto;white-space:pre;margin:8px 0
+}
+.steps{counter-reset:s;padding:0;margin:8px 0 0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.steps li{position:relative;padding-left:34px;font-size:.9rem;color:#54402D}
+.steps li::before{
+  counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;
+  background:var(--terra);color:#fff;font-size:.78rem;font-weight:800;display:grid;place-items:center
+}
+.steps b{color:var(--terra-deep)}
+.connbox{font-size:.9rem;padding:10px 12px;border-radius:12px;margin-top:8px}
+.connbox.ok{background:#E8F3E6;color:#2C6A3B}
+.connbox.err{background:#FBE7E4;color:#9C3A32}
+.connbox.wait{background:#FBF1DC;color:#7A531F}
+.linkbox{font-size:.78rem;word-break:break-all;background:#F7EFE0;border-radius:10px;padding:10px;margin-top:6px;color:#5E4B39}
+.toast{
+  position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:#33281F;color:#FFF6E4;padding:11px 18px;border-radius:99px;font-size:.88rem;font-weight:700;
+  z-index:60;box-shadow:0 8px 20px rgba(0,0,0,.24);opacity:0;pointer-events:none;transition:opacity .2s
+}
+.toast.show{opacity:1}
+@media (prefers-color-scheme:dark){
+  :root{--cream:#211A14;--paper:#2C231B;--ink:#F6E9D8;--ink-soft:#C6B29A;--line:#48392C;--terra:#D9885F;--terra-deep:#F0B993}
+  body{background:radial-gradient(900px 520px at 10% -10%,#2E241B 0%,rgba(46,36,27,0) 60%),var(--cream)}
+  .section,.preview,.tile,.empty{background:#33291F}
+  .field input,.field textarea,.media-item,.btn.ghost{background:#3A2E23;color:var(--ink)}
+  .note{background:#3A2C1E;border-color:#5A4326;color:#EFD3AA}
+}
+
+/* ship.place 미리보기 배지 여백 */
+html.host-preview .wrap{padding-bottom:150px}
+html.host-preview .fab{bottom:calc(74px + env(safe-area-inset-bottom))}
+html.host-preview .sheet{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+
+/* ───────── 관리자 비밀번호 잠금 ───────── */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.gate{
+  position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:22px;
+  background:radial-gradient(700px 420px at 50% -10%,#FFF7E8 0%,rgba(255,247,232,0) 60%),#F6ECDB
+}
+.gate-card{
+  width:100%;max-width:390px;background:var(--paper);border:1.5px solid var(--line);border-radius:26px;
+  padding:26px 22px 20px;text-align:center;box-shadow:0 20px 50px rgba(96,60,30,.16)
+}
+.gate-emblem{font-size:3rem;line-height:1;margin-bottom:6px}
+.gate-card h1{font-family:'Jua','Pretendard',sans-serif;font-size:1.5rem;margin:0 0 6px;color:var(--terra-deep)}
+.gate-sub{margin:0 0 18px;font-size:.9rem;color:var(--ink-soft);line-height:1.55}
+.gate-input{
+  width:100%;font-size:1.5rem;letter-spacing:.35em;text-align:center;padding:14px 10px;border-radius:16px;
+  border:2px solid var(--line);background:#FFF;color:var(--ink)
+}
+.gate-input:focus{outline:3px solid #F4D3A2;outline-offset:1px}
+.gate-remember{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:14px 0 2px;font-size:.9rem;font-weight:700;color:#6E4F2E}
+.gate-remember .switch-dot{width:42px;height:24px;border-radius:99px;background:#E2D2BC;position:relative;transition:background .16s;flex:0 0 auto}
+.gate-remember .switch-dot::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .16s}
+.gate-remember.on .switch-dot{background:var(--terra)}
+.gate-remember.on .switch-dot::after{transform:translateX(18px)}
+.gate-go{width:100%;margin-top:12px;min-height:3.2rem;font-size:1.05rem;border-radius:16px}
+.gate-msg{min-height:1.3rem;margin:10px 0 0;font-size:.88rem;font-weight:700;color:#9C3A32}
+.gate-link{display:block;margin:8px auto 0;font-size:.82rem;font-weight:700;color:#8A6A46;text-decoration:underline}
+.adv{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;background:#FFFBF1}
+.adv summary{cursor:pointer;padding:13px 0;font-weight:800;color:#6E4F2E;font-size:.92rem;list-style:none}
+.adv summary::marker{content:''}
+.adv summary::-webkit-details-marker{display:none}
+.adv summary::before{content:'▸ ';color:#B98A55}
+.adv[open] summary::before{content:'▾ '}
+.adv .field{margin-top:8px}
+@media (prefers-color-scheme:dark){
+  .gate{background:radial-gradient(700px 420px at 50% -10%,#2E241B 0%,rgba(46,36,27,0) 60%),#211A14}
+  .gate-input{background:#3A2E23;color:var(--ink)}
+  .adv{background:#33291F}
+}
+
+/* 전화번호 */
+.tile .body .ph{font-size:.8rem;font-weight:800;color:#357F52;letter-spacing:.01em}
+.preview .pphone{font-size:.88rem;font-weight:800;color:#2F7A4C;margin-top:4px}
+
+/* 📊 이용 현황 */
+.usage-btn{
+  display:flex;align-items:center;gap:12px;width:100%;margin:0 0 16px;padding:14px 16px;border-radius:18px;text-align:left;
+  background:linear-gradient(160deg,#FFF8EA,#FBE9CE);border:1.5px solid #E7C48E;box-shadow:0 6px 16px rgba(120,84,48,.10)
+}
+.usage-btn:active{transform:scale(.995)}
+.usage-btn .ue{font-size:1.55rem;line-height:1}
+.usage-btn .ut{flex:1;display:flex;flex-direction:column;gap:2px}
+.usage-btn .ut b{font-family:'Jua','Pretendard',sans-serif;font-size:1.12rem;color:var(--terra-deep)}
+.usage-btn .ut small{font-size:.8rem;color:#8A6A46;font-weight:700}
+.usage-btn .ugo{font-size:1.35rem;color:#B98A55}
+.uhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.uhead h2{margin:0}
+.btn.small{padding:9px 13px;font-size:.86rem;border-radius:11px}
+.uh2{font-family:'Jua','Pretendard',sans-serif;font-size:1.02rem;color:var(--terra-deep);margin:18px 0 6px;display:flex;align-items:baseline;gap:8px}
+.uh2 .ucount{font-size:.78rem;color:var(--ink-soft);font-family:'Pretendard',sans-serif;font-weight:800}
+.uhint{margin:0 0 8px;font-size:.78rem;color:#8B7358}
+.usecard{background:#FFFBF1;border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.uheadline{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-size:.82rem;color:#8A6A46;font-weight:700}
+.uheadline b{font-family:'Jua','Pretendard',sans-serif;font-size:1.05rem;color:var(--terra-deep)}
+.ugrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 8px}
+.ugrid>div{background:#FFF;border:1.5px solid var(--line);border-radius:12px;padding:9px 6px;text-align:center;overflow:hidden}
+.ugrid b{display:block;font-family:'Jua','Pretendard',sans-serif;font-size:1.12rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ugrid span{font-size:.74rem;color:var(--ink-soft);font-weight:800}
+.uline{font-size:.88rem;color:#54402D;margin-top:5px}
+.uline b{color:var(--terra-deep)}
+.uhearts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.uhearts span{flex:1;min-width:5.6rem;text-align:center;font-size:.74rem;font-weight:800;padding:8px 4px;border-radius:11px;background:#FFF;border:1.5px solid var(--line);color:#6E4F2E;line-height:1.35}
+.uhearts b.big{font-family:'Jua','Pretendard',sans-serif;font-size:1.05rem;color:var(--terra-deep)}
+.uhearts i{font-style:normal;font-weight:700;color:var(--ink-soft);font-size:.72rem}
+.ubar{display:flex;height:9px;border-radius:99px;overflow:hidden;margin-top:9px;background:#F0E1CA}
+.ubar i{display:block;height:100%}
+.ubar .r{background:#D4564C}
+.ubar .g{background:#5AA26F}
+.ubar .y{background:#E5B44A}
+.uday{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:#FFFBF1;border:1.5px solid var(--line);margin-bottom:7px}
+.uday.today{border-color:#D9A441;background:#FFF3DA}
+.uday .dl{min-width:0}
+.uday .dl b{display:block;font-size:.9rem}
+.uday .dl span{font-size:.76rem;color:var(--ink-soft)}
+.uday .dh{display:flex;gap:7px;font-size:.78rem;font-weight:800;white-space:nowrap}
+.ucard{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:#FFFBF1;border:1.5px solid var(--line);margin-bottom:7px}
+.ucard.top{border-color:#E0B96A;background:#FFF5E1}
+.ucard .ucl{min-width:0}
+.ucard .ucl b{display:block;font-size:.92rem}
+.ucard .ucl span{font-size:.75rem;color:var(--ink-soft)}
+.ucard .ucr{text-align:right;white-space:nowrap}
+.ucard .uv{display:block;font-size:.74rem;color:var(--ink-soft);font-weight:800}
+.ucard .uh3{font-size:.8rem;font-weight:800}
+.ubadge{display:inline-block;margin-top:3px;font-size:.68rem;font-weight:800;padding:2px 7px;border-radius:99px;background:#FBE6CE;color:#8E4A28}
+.ubadge.g{background:#E4F0E1;color:#2C6A3B}
+.ubadge.r{background:#F0E7DA;color:#7A6653}
+.unote{display:flex;gap:10px;align-items:flex-start;background:#FFF8EA;border:1.5px dashed #E6CDA4;border-radius:14px;padding:16px;color:#7A5A34;font-size:.9rem;line-height:1.6}
+.unote .e{font-size:1.5rem;line-height:1}
+@media (prefers-color-scheme:dark){
+  .usage-btn{background:linear-gradient(160deg,#3A2C1E,#33261A);border-color:#5A4326}
+  .usecard,.uday,.ucard{background:#33291F}
+  .ugrid>div,.uhearts span{background:#3A2E23}
+  .ubar{background:#4A392A}
+  .unote{background:#3A2C1E;border-color:#5A4326;color:#EFD3AA}
+}
+
+/* ───────── 홈 화면에 앱 설치 (PWA) ───────── */
+.install-slot{display:block}
+.gate-card .install-slot{margin:0 0 10px}
+.wrap .install-slot{margin:6px 0 14px}
+.install-btn{
+  display:flex;align-items:center;gap:13px;width:100%;min-height:3.9rem;padding:12px 16px;border-radius:16px;
+  background:linear-gradient(160deg,#D9744B 0%,#BC5F3B 60%,#A64C2D 100%);color:#FFF8EE;text-align:left;
+  box-shadow:0 8px 20px rgba(156,72,40,.22)
+}
+.install-btn:active{transform:translateY(1px) scale(.995)}
+.install-btn.compact{min-height:3.3rem;padding:10px 15px}
+.install-btn.compact .install-emoji{font-size:1.35rem}
+.install-btn.compact .install-txt b{font-size:.94rem}
+.install-emoji{font-size:1.5rem;line-height:1;flex:0 0 auto}
+.install-txt{flex:1;display:flex;flex-direction:column;gap:1px}
+.install-txt b{font-size:.98rem;font-weight:800}
+.install-txt small{font-size:.76rem;opacity:.92}
+.install-go{font-size:1.4rem;opacity:.85;flex:0 0 auto}
+.install-hint{
+  background:#FFF7E7;border:2px dashed #E4C89B;border-radius:14px;padding:11px 14px;
+  font-size:.84rem;color:#6B4A22;line-height:1.5
+}
+.install-hint b{color:var(--terra-deep)}
+.install-hint em{font-style:normal;font-weight:800}
+.install-actions{margin-top:8px}
+.install-open{
+  display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;
+  border-radius:11px;background:#2F7D45;color:#fff;font-weight:800;font-size:.88rem;text-decoration:none
+}
+.install-alt{display:block;margin-top:6px;font-size:.78rem;color:#8A6A46}
+.install-hint.compact{display:block;padding:9px 13px;font-size:.8rem}
+.install-hint.compact .install-open{margin-left:6px;padding:6px 11px;font-size:.8rem;vertical-align:middle}
+</style>
+</head>
+<body>
+<!-- ───── 관리자 비밀번호 ───── -->
+<div class="gate" id="lockGate" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="gate-card">
+    <!-- 홈 화면에 앱 설치 (안드로이드 크롬 설치 창이 준비되면 큰 버튼이 여기 뜹니다) -->
+    <div class="install-slot hidden" id="installGate"></div>
+    <div class="gate-emblem" aria-hidden="true">🔐</div>
+    <h1 id="lockTitle">관리자 비밀번호 입력</h1>
+    <p class="gate-sub">가족의 사진과 기억을 지키는 비밀번호예요.<br>관리자만 들어올 수 있어요.</p>
+    <label class="sr" for="lockPin">관리자 비밀번호</label>
+    <input class="gate-input" id="lockPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="비밀번호">
+    <button class="gate-remember" id="lockRemember" role="switch" aria-checked="true">
+      <span class="switch-dot"></span><span>이 기기에서 기억하기</span>
+    </button>
+    <button class="btn primary gate-go" id="lockGo">확인</button>
+    <p class="gate-msg" id="lockMsg" aria-live="polite"></p>
+    <button class="gate-link hidden" id="lockOffline">드라이브 없이 이 기기에서만 열기</button>
+  </div>
+</div>
+
+<header>
+  <div class="logo"><b>기억 카드</b><span>관리자</span></div>
+  <div class="sp"></div>
+  <button class="pill" id="syncPill"><i></i><span id="syncText">로컬 저장</span></button>
+  <button class="icon-btn" id="btnLock" aria-label="잠그기" title="잠그기">🔒</button>
+  <button class="icon-btn" id="btnSettings" aria-label="설정">⚙️</button>
+</header>
+
+<div class="wrap">
+  <!-- 홈 화면에 앱 설치 안내 -->
+  <div class="install-slot hidden" id="installHome"></div>
+  <div class="summary">
+    <div class="stat"><b id="statCards">0</b><span>만든 카드</span></div>
+    <div class="stat"><b id="statTodo">0</b><span>채울 추천 카드</span></div>
+    <div class="stat"><b id="statMedia">0</b><span>사진·동영상</span></div>
+  </div>
+
+  <button class="usage-btn" id="btnUsage" aria-label="이용 현황 보기">
+    <span class="ue" aria-hidden="true">📊</span>
+    <span class="ut"><b>이용 현황</b><small>가족이 앱을 얼마나 이용했는지 모아 봐요</small></span>
+    <span class="ugo" aria-hidden="true">›</span>
+  </button>
+
+  <div class="folderbar" id="folderbar"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<button class="fab" id="btnNew">＋ 새 카드 만들기</button>
+<div class="toast" id="toast"></div>
+
+<!-- ───── 카드 편집 ───── -->
+<div class="scrim hidden" id="scrim"></div>
+<div class="sheet hidden" id="editor" role="dialog" aria-label="카드 편집">
+  <div class="grab"></div>
+  <h2 id="edTitle">새 카드</h2>
+  <p class="sub" id="edFolder">가족</p>
+
+  <div class="section">
+    <h3>📷 사진 · 동영상</h3>
+    <div class="medialist" id="mediaList"></div>
+    <div class="addbtns">
+      <button class="addbtn" id="btnAddPhoto">＋ 사진 추가 (최대 4장)</button>
+      <button class="addbtn" id="btnAddVideo">＋ 짧은 동영상</button>
+      <button class="addbtn" id="btnClearMedia">비우기</button>
+    </div>
+    <p class="note">정면이 잘 보이고 배경이 단순한 사진이 기억에 오래 남습니다. 이야기 카드는 사진을 여러 장 순서대로 올리면 맥락을 떠올리는 데 도움이 됩니다. 동영상은 <b>10~15초 이내</b>로 천천히 또렷하게 말씀하신 영상이 좋아요.</p>
+    <div class="warn hidden" id="mediaWarn"></div>
+    <input type="file" id="filePhoto" accept="image/*" multiple hidden>
+    <input type="file" id="fileVideo" accept="video/*" hidden>
+  </div>
+
+  <div class="field">
+    <label for="fName">이름 · 제목 <em>사람이면 이름</em></label>
+    <input id="fName" placeholder="예: 민정" autocomplete="off">
+    <p class="note hidden" id="nameHint"></p>
+  </div>
+  <div class="field">
+    <label for="fRelation">관계 <em>예: 큰아들, 며느리, 친구</em></label>
+    <input id="fRelation" placeholder="예: 큰아들" autocomplete="off">
+    <div class="quickchips" id="relChips"></div>
+  </div>
+  <div class="field">
+    <label for="fFeature">기억을 이어 주는 특징 <em>한 줄</em></label>
+    <input id="fFeature" placeholder="예: 손을 꼭 잡고 걷는 사람" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="fPhone">전화번호 <em>선택 · 사용자 앱에서 바로 전화·문자</em></label>
+    <input id="fPhone" type="tel" inputmode="tel" placeholder="예: 010-1234-5678" autocomplete="off">
+    <p class="note">넣어 두면 가족이 카드를 보다가 <b>📞 전화 걸기</b>·<b>💬 문자 보내기</b>를 바로 누를 수 있어요. 비워 두면 버튼이 나오지 않아요.</p>
+  </div>
+  <div class="field">
+    <label for="fStory">최근 있었던 일 · 기억 이야기</label>
+    <textarea id="fStory" placeholder="예: 지난 주말에 같이 산책했어요."></textarea>
+    <p class="note">한두 줄의 짧고 다정한 문장이 좋아요. 길게 쓰기보다 이름과 이어지는 장면 하나를 담아 주세요.</p>
+  </div>
+
+  <div class="section">
+    <h3>👀 사용자 화면 미리보기</h3>
+    <div class="preview">
+      <div class="pmedia" id="pMedia">🌼</div>
+      <div class="pbody">
+        <div><span class="pname" id="pName">이름</span><span class="prel" id="pRel">관계</span></div>
+        <div class="pfeat" id="pFeat"></div>
+        <div class="pphone hidden" id="pPhone"></div>
+        <div class="pstory" id="pStory"></div>
+        <div class="phearts"><span>❤️ 기억 남</span><span>💚 가물가물</span><span>💛 기억할게</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btnrow">
+    <button class="btn primary" id="btnSave">저장</button>
+    <button class="btn ghost" id="btnCancel">취소</button>
+    <button class="btn danger hidden" id="btnDelete">이 카드 지우기</button>
+  </div>
+</div>
+
+<!-- ───── 이용 현황 ───── -->
+<div class="sheet hidden" id="usageSheet" role="dialog" aria-label="이용 현황">
+  <div class="grab"></div>
+  <div class="uhead">
+    <h2>📊 이용 현황</h2>
+    <button class="btn ghost small" id="btnUsageRefresh">🔄 새로고침</button>
+  </div>
+  <p class="sub" id="usageSub">가족이 사용자 앱을 얼마나 이용했는지 보여 드려요.</p>
+  <div id="usageBody"></div>
+  <div class="btnrow"><button class="btn ghost" id="btnUsageClose">닫기</button></div>
+</div>
+
+<!-- ───── 폴더 관리 ───── -->
+<div class="sheet hidden" id="folderSheet" role="dialog" aria-label="폴더 관리">
+  <div class="grab"></div>
+  <h2>폴더 관리</h2>
+  <p class="sub">폴더를 만들고 이름을 바꾸거나 지울 수 있어요.</p>
+  <div id="folderRows"></div>
+  <div class="field" style="margin-top:12px">
+    <label for="newFolder">새 폴더 이름</label>
+    <input id="newFolder" placeholder="예: 손주들">
+  </div>
+  <div class="btnrow">
+    <button class="btn primary" id="btnAddFolder">폴더 추가</button>
+    <button class="btn ghost" id="btnFolderClose">닫기</button>
+  </div>
+</div>
+
+<!-- ───── 설정 ───── -->
+<div class="sheet hidden" id="settings" role="dialog" aria-label="설정">
+  <div class="grab"></div>
+  <h2>설정</h2>
+  <p class="sub">구글 드라이브와 연결하면 가족이 쓰는 사용자 앱으로 카드가 바로 전해져요.</p>
+
+  <div class="row">
+    <div class="lab"><b>연결 상태</b><span id="connSub">아직 연결하지 않았어요.</span></div>
+    <span class="pill" id="connPill"><i></i><span id="connPillText">로컬</span></span>
+  </div>
+
+  <div class="row">
+    <div class="lab"><b>관리자 비밀번호</b><span id="pinState">이 기기에서 기억하고 있어요. 지우면 다음에 열 때 다시 물어요.</span></div>
+    <button class="btn ghost" id="btnForgetPin">비밀번호 지우기</button>
+  </div>
+  <div class="btnrow">
+    <button class="btn primary" id="btnSync">지금 동기화</button>
+    <button class="btn" id="btnPull">드라이브에서 불러오기</button>
+  </div>
+  <div class="connbox hidden" id="connBox"></div>
+
+  <!-- 홈 화면에 앱 설치 (설정 안에서도 늘 안내) -->
+  <div class="install-slot hidden" id="installSettings"></div>
+
+  <h3 style="margin-top:22px;font-family:'Jua',sans-serif;color:var(--terra-deep)">사용자 앱</h3>
+  <p class="note">가족이 쓰는 사용자 앱이에요. 주소를 보내고, 가족이 앱을 열어 <b>처음 한 번</b> 관리자 비밀번호와 같은 번호를 직접 입력하면 카드가 내려갑니다.</p>
+  <div class="field">
+    <label for="inpUserApp">사용자 앱 주소</label>
+    <input id="inpUserApp" type="url" inputmode="url" placeholder="https://.../">
+  </div>
+  <div class="btnrow">
+    <button class="btn" id="btnCopyUserLink">주소 복사</button>
+  </div>
+
+  <details class="adv">
+    <summary>고급 설정 — 드라이브 주소와 비밀번호</summary>
+    <p class="note">보통은 손대지 않아도 돼요. 드라이브 연결이 바뀌었을 때만 고쳐 주세요.</p>
+    <div class="field">
+      <label for="inpUrl">Apps Script 웹 앱 URL</label>
+      <input id="inpUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec">
+    </div>
+    <div class="field">
+      <label for="inpPin">관리자 PIN <em>Code.gs의 ADMIN_PIN과 같아야 해요</em></label>
+      <input id="inpPin" type="text" inputmode="numeric" placeholder="숫자 비밀번호">
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" id="btnConnect">연결 확인</button>
+    </div>
+  </details>
+
+  <details class="adv">
+    <summary>처음 설치 안내 — Code.gs와 드라이브 연결</summary>
+    <ol class="steps">
+      <li><b>Code.gs 준비</b> — 아래 코드를 복사해 <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a>의 새 프로젝트에 붙여 넣고, 맨 위 <b>ADMIN_PIN</b>을 정한 비밀번호로 바꿔 주세요.</li>
+      <li><b>웹 앱으로 배포</b> — 「배포」 → 「새 배포」 → 유형 「웹 앱」, 실행은 <b>나</b>, 액세스는 <b>모든 사용자</b>로 두고 배포한 뒤 <b>…/exec</b> 주소를 복사해요.</li>
+      <li><b>연결</b> — 그 주소를 위 「고급 설정」에 넣고 「연결 확인」을 누르면, 드라이브의 <b>기억 카드</b> 폴더에 카드가 저장돼요.</li>
+    </ol>
+    <div class="btnrow">
+      <button class="btn" id="btnCopyCode">Code.gs 전체 복사</button>
+      <button class="btn ghost" id="btnShowCode">코드 보기</button>
+    </div>
+    <pre class="codebox hidden" id="codeBox"></pre>
+  </details>
+
+  <h3 style="margin-top:22px;font-family:'Jua',sans-serif;color:var(--terra-deep)">보관 · 안내</h3>
+  <div class="btnrow">
+    <button class="btn" id="btnExport">JSON으로 내보내기</button>
+    <button class="btn ghost" id="btnImport">JSON 불러오기</button>
+    <input type="file" id="fileJson" accept="application/json,.json" hidden>
+    <button class="btn ghost" id="btnGuide">재활 원리·추천 카드</button>
+    <button class="btn ghost" id="btnCloseSettings">닫기</button>
+  </div>
+  <p class="note" style="margin-top:12px">가족의 사진·이야기는 드라이브의 비공개 폴더에만 두고, 앱 소스 코드만 GitHub 비공개 저장소에 두는 것을 권해요.</p>
+</div>
+
+<!-- ───── 재활 원리 · 추천 목록 ───── -->
+<div class="sheet hidden" id="guideSheet" role="dialog" aria-label="재활 원리와 추천 카드">
+  <div class="grab"></div>
+  <h2>재활 원리와 추천 카드</h2>
+  <p class="sub">사용자용 앱에 담긴 원리와, 폴더별로 미리 만들어 둔 카드 틀입니다.</p>
+  <div class="section">
+    <h3>🧠 앱에 담은 원리</h3>
+    <p class="note"><b>무오류 학습</b> — 처음부터 이름·관계·이야기를 함께 보여 주어 틀린 기억이 굳지 않게 합니다.<br>
+    <b>시간차 회상</b> — ❤️를 3번 연속 받으면 간격을 1일 → 3일 → 7일 → 14일 → 30일로 넓히고, 💚·💛가 나오면 한 단계 되돌립니다.<br>
+    <b>사이를 채운 간격</b> — 💛는 두 장 뒤, 💚는 네댓 장 뒤에 다른 카드들 사이로 다시 냅니다.<br>
+    <b>의미 연상·연속 장면</b> — '기억을 이어 주는 특징' 한 줄과 사진 여러 장(순서대로)으로 맥락을 살립니다.<br>
+    <b>짧은 세션</b> — 한 번에 5~8장, 점수·타이머·오답 표시 없이 격려로 끝냅니다.</p>
+    <p class="note">참고: Brush &amp; Camp (1998) · Powell et al. (2011) · Bourgeois et al. (2007) · Haslam et al. (2011) · Thoene &amp; Glisky (1995) · Khachatoorian et al. (2021). 진료를 대신하지 않는 참고 자료입니다.</p>
+  </div>
+  <div id="guideList"></div>
+  <div class="btnrow"><button class="btn ghost" id="btnGuideClose">닫기</button></div>
+</div>
+
+<script type="text/plain" id="codeSrc">/**
+ * 기억 카드 — 구글 드라이브 연결 브리지 (Google Apps Script)
+ * ------------------------------------------------------------
+ * 관리자 앱에서 만든 폴더·카드·사진·동영상을 내 구글 드라이브의 「기억 카드」 폴더에
+ * 저장하고, 사용자 앱이 그 내용을 내려받아 보여 줄 수 있게 해 주는 작은 서버입니다.
+ *
+ * 설치 방법 (3단계)
+ *  1) https://script.google.com  →  새 프로젝트  →  이 파일 내용을 전부 붙여 넣습니다.
+ *     맨 위 ADMIN_PIN 을 관리자 앱에서 정한 번호와 똑같이 바꿉니다.
+ *  2) 오른쪽 위 「배포」 → 「새 배포」 → 유형 「웹 앱」
+ *       - 설명: 기억 카드
+ *       - 다음 사용자 권한으로 실행: 나
+ *       - 액세스 권한이 있는 사용자: 모든 사용자
+ *     → 「배포」 → 나온 웹 앱 URL(…/exec)을 복사합니다.
+ *  3) 관리자 앱 「구글 드라이브 연결」에 그 URL과 PIN 을 넣고 「연결 확인」을 누릅니다.
+ *
+ * 이 스크립트는 내 드라이브에만 쓰고, 파일을 외부에 공개하지 않습니다.
+ *   - 사진은 지금처럼 나만 볼 수 있는 비공개로 저장합니다.
+ *   - 동영상은 「링크가 있는 사람」이 보기만 할 수 있게 자동으로 공유합니다.
+ *     (사용자 앱이 구글 로그인 없이 동영상 링크를 열 수 있게 하기 위해서입니다.)
+ *   - 이용 현황(접속 횟수·이용 시간·본 카드·하트)은 같은 폴더의 usage.json 에 날짜별·카드별로
+ *     모읍니다. 관리자 앱의 「📊 이용 현황」이 이 파일을 읽어 보여 줍니다.
+ */
+
+var ADMIN_PIN = '';              // ← 관리자 앱에서 정한 번호와 같게 바꾸세요 (4~12자리)
+var ROOT_FOLDER_NAME = '기억 카드';   // 드라이브에 이미 만들어 둔 폴더 이름
+var FILES_FOLDER_NAME = '_files';     // 사진·동영상이 들어갈 하위 폴더
+var DATA_FILE_NAME = 'cards.json';    // 폴더·카드 목록이 들어갈 파일
+var USAGE_FILE_NAME = 'usage.json';   // 이용 현황(접속·이용 시간·본 카드·하트)이 들어갈 파일
+var USAGE_KEEP_DAYS = 400;            // usage.json 에 남겨 둘 날짜별 기록 기간(일)
+var USAGE_BATCH_KEEP_DAYS = 30;       // 같은 기록을 두 번 더하지 않도록 기억하는 기간(일)
+var BRIDGE_VERSION = 3;
+var VIDEO_EXTENSIONS = ['.mp4', '.mov', '.webm', '.m4v', '.avi', '.mkv', '.3gp', '.3g2', '.ogv', '.wmv', '.flv', '.mpeg', '.mpg', '.ts'];
+var DEFAULT_FOLDERS = ['가족', '이야기', '친척', '좋아하는 것', '우리 집·생활 안전', '나의 소중한 삶'];
+
+/* ───────────────────────── 웹 앱 진입점 ───────────────────────── */
+
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  var out;
+  try {
+    checkPin_(p.pin);
+    var action = p.action || 'ping';
+    if (action === 'ping') {
+      var root = rootFolder_();
+      out = {
+        ok: true,
+        app: '기억 카드 브리지',
+        version: BRIDGE_VERSION,
+        root: root.getName(),
+        rootUrl: root.getUrl(),
+        now: new Date().toISOString()
+      };
+    } else if (action === 'data') {
+      out = { ok: true, data: readData_(), now: new Date().toISOString() };
+    } else if (action === 'file') {
+      out = readFile_(p.id);
+    } else if (action === 'usage') {
+      // 이용 현황은 읽기만 합니다(파일이 없으면 빈 기록을 돌려주고, 파일을 만들지는 않습니다).
+      out = { ok: true, usage: readUsage_(), now: new Date().toISOString() };
+    } else {
+      out = { ok: false, error: 'unknown_action' };
+    }
+  } catch (err) {
+    out = { ok: false, error: String((err && err.message) || err) };
+  }
+  return respond_(out, p.callback);
+}
+
+function doPost(e) {
+  var out;
+  var p = {};
+  try {
+    p = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    checkPin_(p.pin);
+    var action = p.action || '';
+    if (action === 'save') {
+      out = saveData_(p);
+    } else if (action === 'upload') {
+      out = uploadFile_(p);
+    } else if (action === 'shareVideos') {
+      out = shareExistingVideos_();
+    } else if (action === 'deleteFile') {
+      out = deleteFile_(p);
+    } else if (action === 'load') {
+      out = { ok: true, data: readData_(), now: new Date().toISOString() };
+    } else if (action === 'saveUsage') {
+      out = saveUsage_(p);
+    } else if (action === 'ping') {
+      out = { ok: true, app: '기억 카드 브리지', version: BRIDGE_VERSION, now: new Date().toISOString() };
+    } else {
+      out = { ok: false, error: 'unknown_action' };
+    }
+  } catch (err) {
+    out = { ok: false, error: String((err && err.message) || err) };
+  }
+  return respond_(out, p.callback);
+}
+
+/* ───────────────────────── 응답 ───────────────────────── */
+
+function respond_(obj, callback) {
+  var body = JSON.stringify(obj);
+  if (callback) {
+    // JSONP: 사용자 앱이 브라우저에서 바로 부를 때 씁니다.
+    return ContentService.createTextOutput(callback + '(' + body + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
+}
+
+function checkPin_(pin) {
+  if (String(pin == null ? '' : pin) !== String(ADMIN_PIN)) {
+    throw new Error('PIN 이 맞지 않습니다.');
+  }
+}
+
+/* ───────────────────────── 드라이브 읽기·쓰기 ───────────────────────── */
+
+function rootFolder_() {
+  var it = DriveApp.getFoldersByName(ROOT_FOLDER_NAME);
+  var folder = it.hasNext() ? it.next() : DriveApp.createFolder(ROOT_FOLDER_NAME);
+  return folder;
+}
+
+function filesFolder_() {
+  var root = rootFolder_();
+  var it = root.getFoldersByName(FILES_FOLDER_NAME);
+  var folder = it.hasNext() ? it.next() : root.createFolder(FILES_FOLDER_NAME);
+  return folder;
+}
+
+function dataFile_(create) {
+  var root = rootFolder_();
+  var it = root.getFilesByName(DATA_FILE_NAME);
+  if (it.hasNext()) return it.next();
+  if (!create) return null;
+  return root.createFile(DATA_FILE_NAME, JSON.stringify(defaultData_()), MimeType.PLAIN_TEXT);
+}
+
+function defaultData_() {
+  var now = new Date().toISOString();
+  var folders = DEFAULT_FOLDERS.map(function (name, i) {
+    return { id: 'f_' + (i + 1), name: name, order: i + 1 };
+  });
+  return { version: 1, updatedAt: now, folders: folders, cards: [] };
+}
+
+function readData_() {
+  var file = dataFile_(false);
+  if (!file) return defaultData_();
+  var text = file.getBlob().getDataAsString('UTF-8');
+  var data;
+  try {
+    data = JSON.parse(text);
+  } catch (err) {
+    data = defaultData_();
+  }
+  if (!data || typeof data !== 'object') data = defaultData_();
+  if (!data.folders) data.folders = defaultData_().folders;
+  if (!data.cards) data.cards = [];
+  return data;
+}
+
+function saveData_(p) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var data = {
+      version: 1,
+      updatedAt: new Date().toISOString(),
+      folders: p.folders || [],
+      cards: p.cards || []
+    };
+    var file = dataFile_(true);
+    file.setContent(JSON.stringify(data, null, 1));
+
+    // 지워진 사진·동영상 정리 (요청에 온 것만)
+    var removed = p.deletedFileIds || [];
+    for (var i = 0; i < removed.length; i++) {
+      try {
+        var f = DriveApp.getFileById(String(removed[i]));
+        if (f.getParents().hasNext()) {
+          var parents = f.getParents();
+          var par = parents.next();
+          if (par.getName() === FILES_FOLDER_NAME) f.setTrashed(true);
+        }
+      } catch (err) { /* 이미 지워진 파일은 넘어갑니다. */ }
+    }
+    return { ok: true, savedAt: data.updatedAt, folders: data.folders.length, cards: data.cards.length, removed: removed.length };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function uploadFile_(p) {
+  if (!p.b64) throw new Error('파일 내용이 없습니다.');
+  var folder = filesFolder_();
+  var name = String(p.name || 'file');
+  var mime = String(p.mime || 'application/octet-stream');
+  var ext = name.indexOf('.') >= 0 ? name.slice(name.lastIndexOf('.')) : '';
+  var base = name.slice(0, name.length - ext.length).replace(/[\\\/:*?"<>|]/g, '_').slice(0, 60) || 'file';
+  var oldId = p.oldFileId ? String(p.oldFileId) : '';
+  if (oldId) {
+    try { DriveApp.getFileById(oldId).setTrashed(true); } catch (err) {}
+  }
+  var fileName = base + '_' + String(p.cardId || 'card') + '_' + Date.now() + ext;
+  var bytes = Utilities.base64Decode(p.b64);
+  var blob = Utilities.newBlob(bytes, mime, fileName);
+  var file = folder.createFile(blob);
+
+  // 동영상은 「링크가 있는 사람 보기」로 공유해, 사용자 앱이 로그인 없이 링크로 열 수 있게 합니다.
+  // 사진은 손대지 않아 지금처럼 비공개(나만 보기)로 남습니다.
+  var video = isVideo_(fileName, mime);
+  var shared = 'private';
+  if (video) {
+    try {
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      shared = 'anyone_with_link';
+    } catch (err) {
+      shared = 'private:' + String((err && err.message) || err);
+    }
+  }
+  return { ok: true, fileId: file.getId(), name: fileName, size: bytes.length, mime: mime, video: video, shared: shared };
+}
+
+/** 올린 파일이 동영상인지 봅니다 (mimeType 이 video/ 로 시작하거나 동영상 확장자). */
+function isVideo_(name, mime) {
+  var m = String(mime || '').toLowerCase();
+  if (m.indexOf('video/') === 0) return true;
+  var n = String(name || '').toLowerCase();
+  var dot = n.lastIndexOf('.');
+  if (dot < 0) return false;
+  return VIDEO_EXTENSIONS.indexOf(n.slice(dot)) >= 0;
+}
+
+/**
+ * _files 폴더에 이미 있는 동영상에도 「링크가 있는 사람 보기」를 적용합니다. (사진은 건드리지 않음)
+ * 앱 편집기에서 한 번 실행하거나, action=shareVideos 로 부를 수 있습니다.
+ */
+function shareExistingVideos() {
+  return shareExistingVideos_();
+}
+
+function shareExistingVideos_() {
+  var folder = filesFolder_();
+  var it = folder.getFiles();
+  var checked = 0, shared = 0, failed = 0;
+  while (it.hasNext()) {
+    var f = it.next();
+    var mime = '';
+    try { mime = f.getMimeType(); } catch (err) { mime = ''; }
+    if (!isVideo_(f.getName(), mime)) continue;
+    checked++;
+    try {
+      f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      shared++;
+    } catch (err) {
+      failed++;
+    }
+  }
+  return { ok: true, videos: checked, shared: shared, failed: failed };
+}
+
+/* ───────────────────────── 이용 현황 (usage.json) ───────────────────────── */
+/*
+ * 사용자 앱이 앱을 여는 동안 모은 기록을 조금씩(날짜별·카드별) 보내면,
+ * 여기서 usage.json 에 날짜와 카드별로 합칩니다. 같은 묶음(batchId)을 두 번 보내도
+ * 한 번만 더합니다(응답을 받지 못해 다시 보낸 경우 숫자가 부풀지 않도록).
+ *
+ *   { version: 1, updatedAt, daily: { 'YYYY-MM-DD': {opens, seconds, views, hearts:{red,green,yellow}, lastAt} },
+ *     cards: { cardId: {views, lastHeart, red, green, yellow, lastAt} }, batches: { batchId: ISO } }
+ */
+
+function emptyUsage_() {
+  return { version: 1, updatedAt: '', daily: {}, cards: {}, batches: {} };
+}
+
+function usageFile_(create) {
+  var root = rootFolder_();
+  var it = root.getFilesByName(USAGE_FILE_NAME);
+  if (it.hasNext()) return it.next();
+  if (!create) return null;
+  return root.createFile(USAGE_FILE_NAME, JSON.stringify(emptyUsage_()), MimeType.PLAIN_TEXT);
+}
+
+function readUsage_() {
+  var out = emptyUsage_();
+  var file = usageFile_(false);
+  if (!file) return out;
+  var data = null;
+  try {
+    data = JSON.parse(file.getBlob().getDataAsString('UTF-8'));
+  } catch (err) {
+    data = null;
+  }
+  if (!data || typeof data !== 'object') return out;
+  out.daily = (data.daily && typeof data.daily === 'object') ? data.daily : {};
+  out.cards = (data.cards && typeof data.cards === 'object') ? data.cards : {};
+  out.batches = (data.batches && typeof data.batches === 'object') ? data.batches : {};
+  out.updatedAt = data.updatedAt || '';
+  out.version = Number(data.version) || 1;
+  return out;
+}
+
+/** 들어온 수치를 0 이상의 정수로 다듬습니다(이상한 값이 기록을 망치지 않도록). */
+function usageCount_(v) {
+  var n = Math.floor(Number(v));
+  if (!isFinite(n) || n < 0) return 0;
+  return Math.min(n, 10000000);
+}
+
+function laterAt_(a, b) {
+  var x = String(a || ''), y = String(b || '');
+  if (!x) return y;
+  if (!y) return x;
+  return (y > x) ? y : x;
+}
+
+function usageHeartKind_(v) {
+  var k = String(v || '');
+  return (k === 'red' || k === 'green' || k === 'yellow') ? k : '';
+}
+
+function mergeUsage_(usage, daily, cards) {
+  var addedDays = 0, addedCards = 0;
+  Object.keys(daily || {}).forEach(function (day) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+    var s = daily[day] || {};
+    var t = usage.daily[day];
+    if (!t || typeof t !== 'object') {
+      t = { opens: 0, seconds: 0, views: 0, hearts: { red: 0, green: 0, yellow: 0 }, lastAt: '' };
+      addedDays++;
+    }
+    if (!t.hearts || typeof t.hearts !== 'object') t.hearts = { red: 0, green: 0, yellow: 0 };
+    var sh = s.hearts || {};
+    t.opens += usageCount_(s.opens);
+    t.seconds += usageCount_(s.seconds);
+    t.views += usageCount_(s.views);
+    t.hearts.red += usageCount_(sh.red);
+    t.hearts.green += usageCount_(sh.green);
+    t.hearts.yellow += usageCount_(sh.yellow);
+    t.lastAt = laterAt_(t.lastAt, s.lastAt);
+    usage.daily[day] = t;
+  });
+  Object.keys(cards || {}).forEach(function (id) {
+    if (!id) return;
+    var s = cards[id] || {};
+    var t = usage.cards[id];
+    if (!t || typeof t !== 'object') {
+      t = { views: 0, lastHeart: '', red: 0, green: 0, yellow: 0, lastAt: '' };
+      addedCards++;
+    }
+    t.views += usageCount_(s.views);
+    t.red += usageCount_(s.red);
+    t.green += usageCount_(s.green);
+    t.yellow += usageCount_(s.yellow);
+    var kind = usageHeartKind_(s.lastHeart);
+    if (kind) {
+      // 마지막 하트는 더 나중에 본 기록의 것을 남깁니다.
+      var at = String(s.lastAt || '');
+      if (!t.lastHeart || (at && at >= String(t.lastHeartAt || ''))) {
+        t.lastHeart = kind;
+        t.lastHeartAt = at || t.lastHeartAt || '';
+      }
+    }
+    t.lastAt = laterAt_(t.lastAt, s.lastAt);
+    usage.cards[id] = t;
+  });
+  return { days: addedDays, cards: addedCards };
+}
+
+/** 오래된 날짜 기록과 지난 묶음 번호를 정리해 파일이 계속 커지지 않게 합니다. */
+function pruneUsage_(usage) {
+  var now = new Date();
+  var cutoff = new Date(now.getTime() - USAGE_KEEP_DAYS * 86400000);
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var minDay = cutoff.getFullYear() + '-' + pad(cutoff.getMonth() + 1) + '-' + pad(cutoff.getDate());
+  Object.keys(usage.daily).forEach(function (day) {
+    if (day < minDay) delete usage.daily[day];
+  });
+  var batchCut = now.getTime() - USAGE_BATCH_KEEP_DAYS * 86400000;
+  var kept = [];
+  Object.keys(usage.batches).forEach(function (id) {
+    var t = Date.parse(usage.batches[id]);
+    if (isFinite(t) && t >= batchCut) kept.push({ id: id, t: t });
+    else delete usage.batches[id];
+  });
+  if (kept.length > 400) {
+    kept.sort(function (a, b) { return b.t - a.t; });
+    for (var i = 400; i < kept.length; i++) delete usage.batches[kept[i].id];
+  }
+  return usage;
+}
+
+function saveUsage_(p) {
+  var daily = (p.daily && typeof p.daily === 'object') ? p.daily : {};
+  var cards = (p.cards && typeof p.cards === 'object') ? p.cards : {};
+  var batchId = String(p.batchId || '').replace(/[^0-9A-Za-z_-]/g, '').slice(0, 48);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var usage = readUsage_();
+    if (batchId && usage.batches[batchId]) {
+      return { ok: true, duplicate: true, savedAt: usage.updatedAt,
+               days: Object.keys(usage.daily).length, cards: Object.keys(usage.cards).length };
+    }
+    var added = mergeUsage_(usage, daily, cards);
+    if (batchId) usage.batches[batchId] = new Date().toISOString();
+    usage.updatedAt = new Date().toISOString();
+    usage = pruneUsage_(usage);
+    var file = usageFile_(true);
+    file.setContent(JSON.stringify(usage));
+    return { ok: true, savedAt: usage.updatedAt, days: Object.keys(usage.daily).length,
+             cards: Object.keys(usage.cards).length, addedDays: added.days, addedCards: added.cards };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function readFile_(id) {
+  if (!id) throw new Error('파일 id 가 없습니다.');
+  var file = DriveApp.getFileById(String(id));
+  var blob = file.getBlob();
+  var bytes = blob.getBytes();
+  return {
+    ok: true,
+    id: file.getId(),
+    name: file.getName(),
+    mime: blob.getContentType(),
+    size: bytes.length,
+    b64: Utilities.base64Encode(bytes)
+  };
+}
+
+function deleteFile_(p) {
+  if (!p.id) throw new Error('파일 id 가 없습니다.');
+  try { DriveApp.getFileById(String(p.id)).setTrashed(true); } catch (err) {}
+  return { ok: true };
+}
+
+/* ───────────────────────── 관리자용: 처음 한 번 실행 ───────────────────────── */
+
+/**
+ * 앱 편집기에서 이 함수를 한 번 실행하면 「기억 카드」 폴더와 기본 폴더,
+ * cards.json 이 드라이브에 만들어집니다. (첫 배포 전에 한 번만 실행)
+ */
+function setup() {
+  var root = rootFolder_();
+  var names = DEFAULT_FOLDERS;
+  var existing = {};
+  var it = root.getFolders();
+  while (it.hasNext()) existing[it.next().getName()] = true;
+  for (var i = 0; i < names.length; i++) {
+    if (!existing[names[i]]) root.createFolder(names[i]);
+  }
+  filesFolder_();
+  var file = dataFile_(false);
+  if (!file) dataFile_(true);
+  Logger.log('기억 카드 폴더: ' + root.getName() + ' / ' + root.getUrl());
+  Logger.log('cards.json: ' + (dataFile_(false) ? '있음' : '없음'));
+}
+</script>
+<script>window.MC_TEMPLATES = {
+ "folders": [
+  {
+   "id": "f_family",
+   "name": "가족",
+   "order": 1,
+   "driveId": "1wZIN5xmLlYcgXgYao7AZG4cTy2LBnxCB"
+  },
+  {
+   "id": "f_story",
+   "name": "이야기",
+   "order": 2,
+   "driveId": "1FneTWcejWDyDqMOXJk504FVeB98itKxv"
+  },
+  {
+   "id": "f_relatives",
+   "name": "친척",
+   "order": 3,
+   "driveId": "1rHLVaUBfy3lBCVmXqu7Hy5GzUy6NOY_9"
+  },
+  {
+   "id": "f_likes",
+   "name": "좋아하는 것",
+   "order": 4,
+   "driveId": "11npMoq2nC4AOITd1jTeDH6cwJqiidMCq"
+  },
+  {
+   "id": "f_safety",
+   "name": "우리 집·생활 안전",
+   "order": 5,
+   "driveId": "1XBvGtCYGP6KM-IJFg_Y2Eb9p86RfzRwg"
+  },
+  {
+   "id": "f_life",
+   "name": "나의 소중한 삶",
+   "order": 6,
+   "driveId": "1DHtH0zKJqOTj2l5_GAm3sj9BRPwh8rEW"
+  }
+ ],
+ "cards": [
+  {
+   "id": "t_01",
+   "folderId": "f_family",
+   "name": "",
+   "relation": "배우자",
+   "feature": "",
+   "story": "",
+   "prompt": "이름을 적어 주세요",
+   "hint": "예: 민정 · 늘 함께 있는 사람",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_02",
+   "folderId": "f_family",
+   "name": "",
+   "relation": "첫째 아들",
+   "feature": "",
+   "story": "",
+   "prompt": "이름과 한마디를 적어 주세요",
+   "hint": "예: 준호 · 주말마다 찾아와요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_03",
+   "folderId": "f_family",
+   "name": "",
+   "relation": "둘째 아들",
+   "feature": "",
+   "story": "",
+   "prompt": "이름과 한마디를 적어 주세요",
+   "hint": "예: 성호 · 목소리가 큼직해요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_04",
+   "folderId": "f_family",
+   "name": "",
+   "relation": "딸",
+   "feature": "",
+   "story": "",
+   "prompt": "이름과 한마디를 적어 주세요",
+   "hint": "예: 서연 · 목요일마다 전화해요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_05",
+   "folderId": "f_family",
+   "name": "",
+   "relation": "며느리",
+   "feature": "",
+   "story": "",
+   "prompt": "이름을 적어 주세요",
+   "hint": "예: 지영 · 반찬을 자주 가져와요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_06",
+   "folderId": "f_family",
+   "name": "",
+   "relation": "사위",
+   "feature": "",
+   "story": "",
+   "prompt": "이름을 적어 주세요",
+   "hint": "예: 현수 · 장인이랑 바둑을 둬요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_07",
+   "folderId": "f_family",
+   "name": "",
+   "relation": "손자",
+   "feature": "",
+   "story": "",
+   "prompt": "이름을 적어 주세요",
+   "hint": "예: 하준 · 이제 막 걸음마",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_08",
+   "folderId": "f_family",
+   "name": "",
+   "relation": "손녀",
+   "feature": "",
+   "story": "",
+   "prompt": "이름을 적어 주세요",
+   "hint": "예: 수아 · 노래를 잘 불러요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_09",
+   "folderId": "f_family",
+   "name": "",
+   "relation": "형·오빠",
+   "feature": "",
+   "story": "",
+   "prompt": "이름을 적어 주세요",
+   "hint": "예: 종욱 · 늘 안부를 물어요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_10",
+   "folderId": "f_family",
+   "name": "",
+   "relation": "함께 사는 사람",
+   "feature": "",
+   "story": "",
+   "prompt": "사람이나 반려동물을 적어 주세요",
+   "hint": "예: 강아지 콩이 · 저녁에 산책해요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_11",
+   "folderId": "f_story",
+   "name": "",
+   "relation": "내가 다니던 직장",
+   "feature": "",
+   "story": "",
+   "prompt": "어디서 무슨 일을 하셨는지",
+   "hint": "예: ○○전자 · 30년을 다녔어요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_12",
+   "folderId": "f_story",
+   "name": "",
+   "relation": "즐겨 하던 취미",
+   "feature": "",
+   "story": "",
+   "prompt": "무엇을 좋아하셨는지",
+   "hint": "예: 낚시 · 새벽에 자주 나갔어요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_13",
+   "folderId": "f_story",
+   "name": "",
+   "relation": "첫 여행",
+   "feature": "",
+   "story": "",
+   "prompt": "어디로 가셨는지",
+   "hint": "예: 제주도 · 신혼여행",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_14",
+   "folderId": "f_story",
+   "name": "",
+   "relation": "아이들과 보낸 주말",
+   "feature": "",
+   "story": "",
+   "prompt": "무엇을 하며 지내셨는지",
+   "hint": "예: 한강 나들이 · 자전거",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_15",
+   "folderId": "f_story",
+   "name": "",
+   "relation": "명절에 하던 일",
+   "feature": "",
+   "story": "",
+   "prompt": "가족과 함께 하던 일",
+   "hint": "예: 온 가족이 모여 송편을 빚었어요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_16",
+   "folderId": "f_story",
+   "name": "",
+   "relation": "이사 온 우리 집",
+   "feature": "",
+   "story": "",
+   "prompt": "언제 이사 오셨는지",
+   "hint": "예: 20년 전 봄 · 마당이 있는 집",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_17",
+   "folderId": "f_story",
+   "name": "",
+   "relation": "옛 친구와의 추억",
+   "feature": "",
+   "story": "",
+   "prompt": "누구와의 기억인지",
+   "hint": "예: 영수 · 고등학교 단짝",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_18",
+   "folderId": "f_story",
+   "name": "",
+   "relation": "해마다 하던 일",
+   "feature": "",
+   "story": "",
+   "prompt": "해마다 반복하던 일",
+   "hint": "예: 겨울 김장 · 가족이 다 모였어요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_19",
+   "folderId": "f_story",
+   "name": "",
+   "relation": "가장 기뻤던 날",
+   "feature": "",
+   "story": "",
+   "prompt": "어떤 날이었는지",
+   "hint": "예: 첫 손주가 태어난 날",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_20",
+   "folderId": "f_relatives",
+   "name": "",
+   "relation": "큰형·작은형",
+   "feature": "",
+   "story": "",
+   "prompt": "이름을 적어 주세요",
+   "hint": "예: 종욱 · 안부 전화를 주세요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_21",
+   "folderId": "f_relatives",
+   "name": "",
+   "relation": "누나·여동생",
+   "feature": "",
+   "story": "",
+   "prompt": "이름을 적어 주세요",
+   "hint": "예: 미숙 · 김치를 맛있게 담가요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_22",
+   "folderId": "f_relatives",
+   "name": "",
+   "relation": "조카",
+   "feature": "",
+   "story": "",
+   "prompt": "이름을 적어 주세요",
+   "hint": "예: 지훈 · 올해 대학생",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_23",
+   "folderId": "f_relatives",
+   "name": "",
+   "relation": "매형·처남",
+   "feature": "",
+   "story": "",
+   "prompt": "이름을 적어 주세요",
+   "hint": "예: 상철 · 명절마다 만나요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_24",
+   "folderId": "f_relatives",
+   "name": "",
+   "relation": "고모·이모",
+   "feature": "",
+   "story": "",
+   "prompt": "이름을 적어 주세요",
+   "hint": "예: 순자 이모 · 어릴 적 챙겨 주셨어요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_25",
+   "folderId": "f_relatives",
+   "name": "",
+   "relation": "사촌",
+   "feature": "",
+   "story": "",
+   "prompt": "이름을 적어 주세요",
+   "hint": "예: 동수 · 어릴 때 함께 컸어요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_26",
+   "folderId": "f_relatives",
+   "name": "",
+   "relation": "처가·시댁 어른",
+   "feature": "",
+   "story": "",
+   "prompt": "어른을 적어 주세요",
+   "hint": "예: 장모님 · 설날에 뵈었어요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_27",
+   "folderId": "f_relatives",
+   "name": "",
+   "relation": "경조사에서 만나는 사람",
+   "feature": "",
+   "story": "",
+   "prompt": "누구인지 적어 주세요",
+   "hint": "예: 큰외삼촌 · 문상 때 만났어요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_28",
+   "folderId": "f_likes",
+   "name": "",
+   "relation": "좋아하는 음식",
+   "feature": "",
+   "story": "",
+   "prompt": "무엇을 좋아하시는지",
+   "hint": "예: 된장찌개 · 매일 드셔도 좋아요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_29",
+   "folderId": "f_likes",
+   "name": "",
+   "relation": "싫어하는 음식",
+   "feature": "",
+   "story": "",
+   "prompt": "무엇을 어려워하시는지",
+   "hint": "예: 오이 · 씹기 어려워요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_30",
+   "folderId": "f_likes",
+   "name": "",
+   "relation": "좋아하는 노래",
+   "feature": "",
+   "story": "",
+   "prompt": "누구의 어떤 노래인지",
+   "hint": "예: 나훈아 · 「잡초」",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_31",
+   "folderId": "f_likes",
+   "name": "",
+   "relation": "즐겨 보는 방송",
+   "feature": "",
+   "story": "",
+   "prompt": "무엇을 보시는지",
+   "hint": "예: 9시 뉴스 · 아침마다 틀어요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_32",
+   "folderId": "f_likes",
+   "name": "",
+   "relation": "산책 코스",
+   "feature": "",
+   "story": "",
+   "prompt": "어디를 걷는지",
+   "hint": "예: 앞 공원 한 바퀴 · 벤치에서 쉬어요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_33",
+   "folderId": "f_likes",
+   "name": "",
+   "relation": "좋아하는 계절",
+   "feature": "",
+   "story": "",
+   "prompt": "어떤 계절인지",
+   "hint": "예: 가을 · 창밖 단풍",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_34",
+   "folderId": "f_likes",
+   "name": "",
+   "relation": "편한 옷",
+   "feature": "",
+   "story": "",
+   "prompt": "무엇이 편하신지",
+   "hint": "예: 회색 추리닝 · 목이 편해요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_35",
+   "folderId": "f_likes",
+   "name": "",
+   "relation": "나를 웃게 하는 것",
+   "feature": "",
+   "story": "",
+   "prompt": "무엇인지",
+   "hint": "예: 손주 웃음소리",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_36",
+   "folderId": "f_safety",
+   "name": "우리 집 주소",
+   "relation": "생활 안전",
+   "feature": "",
+   "story": "",
+   "prompt": "집 주소를 적어 주세요",
+   "hint": "예: ○○시 ○○구 ○○로 00, 000동 000호",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_37",
+   "folderId": "f_safety",
+   "name": "우리 동네",
+   "relation": "생활 안전",
+   "feature": "",
+   "story": "",
+   "prompt": "집 주변을 알려 주세요",
+   "hint": "예: 집 앞에 공원, 걸어서 5분에 약국",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_38",
+   "folderId": "f_safety",
+   "name": "보호자 비상 연락처",
+   "relation": "생활 안전",
+   "feature": "",
+   "story": "",
+   "prompt": "이름과 전화번호를 적어 주세요",
+   "hint": "예: 큰아들 준호 010-1234-5678",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_39",
+   "folderId": "f_safety",
+   "name": "아침 약",
+   "relation": "매일 먹는 약",
+   "feature": "",
+   "story": "",
+   "prompt": "무슨 약인지, 언제 먹는지",
+   "hint": "예: 아침 식사 후 · 혈압약 한 알",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_40",
+   "folderId": "f_safety",
+   "name": "저녁 약",
+   "relation": "매일 먹는 약",
+   "feature": "",
+   "story": "",
+   "prompt": "무슨 약인지, 언제 먹는지",
+   "hint": "예: 저녁 식사 후 · 콜레스테롤약 한 알",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_41",
+   "folderId": "f_safety",
+   "name": "자주 가는 병원",
+   "relation": "생활 안전",
+   "feature": "",
+   "story": "",
+   "prompt": "병원 이름과 위치",
+   "hint": "예: ○○병원 · 집에서 차로 10분",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_42",
+   "folderId": "f_safety",
+   "name": "진료과·주치의",
+   "relation": "생활 안전",
+   "feature": "",
+   "story": "",
+   "prompt": "어느 과에 다니시는지",
+   "hint": "예: 재활의학과 · 김○○ 선생님",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_43",
+   "folderId": "f_safety",
+   "name": "집 안 안전 수칙",
+   "relation": "생활 안전",
+   "feature": "",
+   "story": "",
+   "prompt": "조심하셔야 할 것",
+   "hint": "예: 가스 불 끄기, 문단속, 욕실 미끄럼 주의",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_44",
+   "folderId": "f_safety",
+   "name": "외출할 때 챙길 것",
+   "relation": "생활 안전",
+   "feature": "",
+   "story": "",
+   "prompt": "무엇을 챙기는지",
+   "hint": "예: 지갑, 열쇠, 휴대폰, 약",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_45",
+   "folderId": "f_safety",
+   "name": "급할 때",
+   "relation": "생활 안전",
+   "feature": "",
+   "story": "",
+   "prompt": "급하면 어떻게 해야 하는지",
+   "hint": "예: 119에 전화, 보호자에게 먼저 알리기",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_46",
+   "folderId": "f_life",
+   "name": "내 이름",
+   "relation": "나",
+   "feature": "",
+   "story": "",
+   "prompt": "이름과 함께 부르는 말",
+   "hint": "예: 김영수 · 집에서는 아빠",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_47",
+   "folderId": "f_life",
+   "name": "내 생일",
+   "relation": "나",
+   "feature": "",
+   "story": "",
+   "prompt": "생일을 적어 주세요",
+   "hint": "예: 12월 25일 · 가족이 케이크를 사 와요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_48",
+   "folderId": "f_life",
+   "name": "내 고향",
+   "relation": "나",
+   "feature": "",
+   "story": "",
+   "prompt": "어디에서 나고 자랐는지",
+   "hint": "예: 전라도 ○○ · 마당에 감나무",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_49",
+   "folderId": "f_life",
+   "name": "젊은 날의 직업",
+   "relation": "나",
+   "feature": "",
+   "story": "",
+   "prompt": "무슨 일을 하셨는지",
+   "hint": "예: 기술자 · 손으로 만드는 일",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_50",
+   "folderId": "f_life",
+   "name": "자랑스러웠던 일",
+   "relation": "나",
+   "feature": "",
+   "story": "",
+   "prompt": "가장 뿌듯했던 일",
+   "hint": "예: 어려운 현장을 끝까지 해냈어요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_51",
+   "folderId": "f_life",
+   "name": "결혼기념일",
+   "relation": "나",
+   "feature": "",
+   "story": "",
+   "prompt": "언제인지",
+   "hint": "예: ○월 ○일 · 매년 가족이 모여요",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_52",
+   "folderId": "f_life",
+   "name": "배우자와 처음 만난 날",
+   "relation": "나",
+   "feature": "",
+   "story": "",
+   "prompt": "어떻게 만났는지",
+   "hint": "예: 친구 소개로 만난 봄날",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_53",
+   "folderId": "f_life",
+   "name": "내가 잘하는 것",
+   "relation": "나",
+   "feature": "",
+   "story": "",
+   "prompt": "무엇을 잘하시는지",
+   "hint": "예: 손이 야무져요 · 고치는 일",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  },
+  {
+   "id": "t_54",
+   "folderId": "f_life",
+   "name": "요즘의 다짐",
+   "relation": "나",
+   "feature": "",
+   "story": "",
+   "prompt": "요즘 마음먹은 것",
+   "hint": "예: 하루 한 번은 꼭 걸어 보기",
+   "mediaType": "none",
+   "media": [],
+   "template": true
+  }
+ ]
+};
+</script>
+<script>/* 기억 카드 — 관리자용 앱 */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var TPL = window.MC_TEMPLATES || { folders: [], cards: [] };
+  var DEFAULT_BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbzhn7REN9RKGB84QFOx_cj79BImvexBPhRoKx8QPVgw4fXS3cieqdHpdFxEgEZW8fQBLw/exec';   // 빌드할 때 실제 주소로 바뀝니다.
+  if (/^__/.test(DEFAULT_BRIDGE_URL)) DEFAULT_BRIDGE_URL = '';
+
+  /* ───────── 저장소 (IndexedDB) ───────── */
+  var DB = {
+    db: null,
+    open: function () {
+      var self = this;
+      if (self.db) return Promise.resolve(self.db);
+      return new Promise(function (res) {
+        try {
+          var req = indexedDB.open('memory-cards-admin', 1);
+          req.onupgradeneeded = function () {
+            var db = req.result;
+            if (!db.objectStoreNames.contains('state')) db.createObjectStore('state');
+            if (!db.objectStoreNames.contains('files')) db.createObjectStore('files');
+          };
+          req.onsuccess = function () { self.db = req.result; res(self.db); };
+          req.onerror = function () { res(null); };
+        } catch (e) { res(null); }
+      });
+    },
+    get: function (store, key) {
+      return this.open().then(function (db) {
+        if (!db) return null;
+        return new Promise(function (res) {
+          try {
+            var r = db.transaction(store, 'readonly').objectStore(store).get(key);
+            r.onsuccess = function () { res(r.result == null ? null : r.result); };
+            r.onerror = function () { res(null); };
+          } catch (e) { res(null); }
+        });
+      });
+    },
+    put: function (store, key, val) {
+      return this.open().then(function (db) {
+        if (!db) return;
+        return new Promise(function (res) {
+          try {
+            var tx = db.transaction(store, 'readwrite');
+            tx.objectStore(store).put(val, key);
+            tx.oncomplete = function () { res(true); };
+            tx.onerror = function () { res(false); };
+          } catch (e) { res(false); }
+        });
+      });
+    },
+    del: function (store, key) {
+      return this.open().then(function (db) {
+        if (!db) return;
+        try { db.transaction(store, 'readwrite').objectStore(store).delete(key); } catch (e) {}
+      });
+    }
+  };
+
+  var S = {
+    folders: [], cards: [], deletedFileIds: [],
+    settings: { bridgeUrl: DEFAULT_BRIDGE_URL, pin: '', userAppUrl: '', rememberPin: true },
+    curFolder: null, ed: null, lastSync: '', busy: false
+  };
+
+  var LS = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  var EMPTY_MEDIA = { kind: '', localId: '', fileId: '', mime: '', name: '' };
+
+  /* ───────── 유틸 ───────── */
+  function uid(prefix) { return (prefix || 'c_') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function timeHM(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+  function bytes(n) {
+    if (n > 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + 'MB';
+    return Math.round(n / 1024) + 'KB';
+  }
+  function blobToB64(blob) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { res(String(fr.result).split(',')[1] || ''); };
+      fr.onerror = rej;
+      fr.readAsDataURL(blob);
+    });
+  }
+  function b64ToBlob(b64, mime) {
+    var bin = atob(b64);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime || 'application/octet-stream' });
+  }
+
+  /* ───────── 처음 상태 ───────── */
+  function seedState() {
+    S.folders = TPL.folders.map(function (f) { return { id: f.id, name: f.name, order: f.order }; });
+    S.cards = TPL.cards.map(function (c) { return Object.assign({}, c, { media: [], mediaType: 'none' }); });
+    S.curFolder = S.folders.length ? S.folders[0].id : null;
+  }
+
+  async function loadState() {
+    var saved = await DB.get('state', 'data');
+    var settings = LS.get('mc.admin.settings', null);
+    if (settings) S.settings = Object.assign(S.settings, settings);
+    if (!S.settings.bridgeUrl) S.settings.bridgeUrl = DEFAULT_BRIDGE_URL;
+    if (S.settings.rememberPin == null) S.settings.rememberPin = true;
+    if (saved && saved.folders && saved.folders.length) {
+      S.folders = saved.folders;
+      S.cards = saved.cards || [];
+      S.deletedFileIds = saved.deletedFileIds || [];
+      S.lastSync = saved.lastSync || '';
+      S.curFolder = (LS.get('mc.admin.folder', null)) || (S.folders[0] && S.folders[0].id);
+    } else {
+      seedState();
+      await persist();
+    }
+  }
+
+  var persistTimer = null;
+  function persist() {
+    return DB.put('state', 'data', {
+      folders: S.folders, cards: S.cards, deletedFileIds: S.deletedFileIds, lastSync: S.lastSync
+    });
+  }
+  function persistSoon() {
+    clearTimeout(persistTimer);
+    persistTimer = setTimeout(persist, 150);
+  }
+  function saveSettings() {
+    var toSave = Object.assign({}, S.settings);
+    if (!toSave.rememberPin || !toSave.pin) delete toSave.pin;   // 기억하지 않거나 비어 있으면 남기지 않습니다.
+    LS.set('mc.admin.settings', toSave);
+    if (S.curFolder) LS.set('mc.admin.folder', S.curFolder);
+  }
+
+  /* ───────── 카드 미디어 URL ───────── */
+  var urlCache = {};
+  function mediaUrl(item) {
+    if (!item) return Promise.resolve(null);
+    if (item.dataUrl) return Promise.resolve(item.dataUrl);
+    if (item.localId) {
+      if (urlCache[item.localId]) return Promise.resolve(urlCache[item.localId]);
+      return DB.get('files', item.localId).then(function (blob) {
+        if (!blob) return null;
+        var u = URL.createObjectURL(blob);
+        urlCache[item.localId] = u;
+        return u;
+      });
+    }
+    if (item.fileId) {
+      var key = 'r:' + item.fileId;
+      if (urlCache[key]) return Promise.resolve(urlCache[key]);
+      return DB.get('files', key).then(function (blob) {
+        if (blob) { var u0 = URL.createObjectURL(blob); urlCache[key] = u0; return u0; }
+        if (!S.settings.bridgeUrl) return null;
+        return bridgeGet('file', { id: item.fileId }).then(function (res) {
+          if (!res || !res.ok || !res.b64) return null;
+          var b = b64ToBlob(res.b64, res.mime || item.mime);
+          DB.put('files', key, b);
+          var u = URL.createObjectURL(b);
+          urlCache[key] = u;
+          return u;
+        }).catch(function () { return null; });
+      });
+    }
+    return Promise.resolve(null);
+  }
+
+  /* ───────── 연결 ───────── */
+  function bridgeGet(action, extra, pin) {
+    var url = (S.settings.bridgeUrl || '').trim();
+    if (!url) return Promise.reject(new Error('no_bridge'));
+    var p = new URLSearchParams();
+    p.set('action', action);
+    p.set('pin', pin != null ? pin : (S.settings.pin || ''));
+    if (extra) Object.keys(extra).forEach(function (k) { p.set(k, extra[k]); });
+    var full = url + (url.indexOf('?') >= 0 ? '&' : '?') + p.toString();
+    if (/script\.google(usercontent)?\.com/.test(url)) return jsonp(url, p);
+    return fetch(full, { method: 'GET', redirect: 'follow', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return jsonp(url, p); });
+  }
+
+  function jsonp(url, params, timeoutMs) {
+    return new Promise(function (res, rej) {
+      var cb = 'mcCb' + Math.random().toString(36).slice(2);
+      var s = document.createElement('script');
+      var done = false;
+      var timer = setTimeout(function () { fin(null); }, timeoutMs || 25000);
+      function fin(v) {
+        if (done) return; done = true;
+        clearTimeout(timer);
+        try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+        if (s.parentNode) s.parentNode.removeChild(s);
+        v ? res(v) : rej(new Error('연결에 응답이 없어요'));
+      }
+      window[cb] = function (d) { fin(d); };
+      var extra = new URLSearchParams(params);
+      extra.set('callback', cb);
+      s.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + extra.toString();
+      s.onerror = function () { fin(null); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function bridgePost(payload, pin) {
+    var url = (S.settings.bridgeUrl || '').trim();
+    if (!url) return Promise.reject(new Error('연결 주소가 없어요'));
+    var body = Object.assign({ pin: pin != null ? pin : (S.settings.pin || '') }, payload);
+    return fetch(url, {
+      method: 'POST',
+      redirect: 'follow',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.text(); }).then(function (t) {
+      try { return JSON.parse(t); } catch (e) { return null; }
+    }).then(async function (parsed) {
+      if (parsed) return parsed;
+      // 응답 본문을 읽지 못한 경우(브라우저 보안 설정): 실제로 반영되었는지 확인
+      if (payload.action === 'save' || payload.action === 'ping') {
+        try {
+          var chk = await bridgeGet('data');   // fetch → JSONP 로 자동 대체
+          if (chk && chk.ok) return { ok: true, verified: true, data: chk.data, app: '기억 카드 브리지' };
+        } catch (e2) {}
+      }
+      throw new Error('응답을 읽지 못했어요. 배포 설정(액세스: 모든 사용자)을 확인해 주세요.');
+    });
+  }
+
+  function setSync(kind, text) {
+    var pill = $('syncPill');
+    pill.className = 'pill ' + (kind === 'local' ? '' : kind);
+    $('syncText').textContent = text;
+  }
+
+  function connUI(kind, text) {
+    var box = $('connBox');
+    box.className = 'connbox ' + kind;
+    box.textContent = text;
+    box.classList.remove('hidden');
+    $('connSub').textContent = text;
+    var pill = $('connPill');
+    pill.className = 'pill ' + (kind === 'ok' ? 'ok' : kind === 'err' ? 'err' : '');
+    $('connPillText').textContent = kind === 'ok' ? '연결됨' : kind === 'err' ? '오류' : '로컬';
+  }
+
+  /* ───────── 관리자 비밀번호 잠금 ───────── */
+  var gateEl, gateInput, gateMsgEl, gateGoEl, gateRememberEl;
+
+  function gateShown() { return !!(gateEl && !gateEl.classList.contains('hidden')); }
+
+  function paintRemember() {
+    if (!gateRememberEl) return;
+    gateRememberEl.classList.toggle('on', !!S.settings.rememberPin);
+    gateRememberEl.setAttribute('aria-checked', S.settings.rememberPin ? 'true' : 'false');
+  }
+
+  function setGateMsg(msg) {
+    if (!gateMsgEl) return;
+    gateMsgEl.textContent = msg || '';
+    gateMsgEl.classList.toggle('hidden', !msg);
+  }
+
+  function showGate(msg) {
+    if (!gateEl) return;
+    hideSheets();
+    gateEl.classList.remove('hidden');
+    gateEl.setAttribute('aria-hidden', 'false');
+    paintRemember();
+    setGateMsg(msg || '');
+    gateInput.value = '';
+    gateGoEl.disabled = false;
+    gateGoEl.textContent = '확인';
+    $('lockOffline').classList.add('hidden');
+    setTimeout(function () { try { gateInput.focus(); } catch (e) {} }, 80);
+  }
+
+  function hideGate() {
+    if (!gateEl) return;
+    gateEl.classList.add('hidden');
+    gateEl.setAttribute('aria-hidden', 'true');
+  }
+
+  // 비밀번호는 소스에 넣지 않고, 입력받은 값을 브리지 ping 으로 확인합니다.
+  function verifyPin(pin) {
+    return bridgeGet('ping', null, pin).then(function (res) {
+      if (!res) throw new Error('연결에 응답이 없어요');
+      if (!res.ok) {
+        var msg = String(res.error || '비밀번호가 맞지 않습니다');
+        var err = new Error(msg);
+        err.auth = /PIN|비밀번호/i.test(msg);
+        throw err;
+      }
+      return res;
+    });
+  }
+
+  async function submitGate() {
+    if (!gateEl || gateGoEl.disabled) return;
+    var pin = (gateInput.value || '').replace(/\s+/g, '');
+    if (!/^\d{3,12}$/.test(pin)) { setGateMsg('숫자 비밀번호를 입력해 주세요.'); gateInput.focus(); return; }
+    gateGoEl.disabled = true;
+    gateGoEl.textContent = '확인하는 중…';
+    setGateMsg('');
+    try {
+      await verifyPin(pin);
+      S.settings.pin = pin;
+      saveSettings();
+      hideGate();
+      await afterUnlock();
+    } catch (e) {
+      gateInput.value = '';
+      if (e && e.auth) {
+        setGateMsg('비밀번호가 맞지 않습니다. 다시 입력해 주세요.');
+      } else {
+        setGateMsg('드라이브에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.');
+        $('lockOffline').classList.remove('hidden');
+      }
+    } finally {
+      gateGoEl.disabled = false;
+      gateGoEl.textContent = '확인';
+      if (gateShown()) { try { gateInput.focus(); } catch (e) {} }
+    }
+  }
+
+  function applyDriveData(d) {
+    S.folders = (d.folders || []).map(function (f, i) { return { id: f.id, name: f.name, order: f.order || i + 1 }; });
+    S.cards = (d.cards || []).map(function (c) {
+      return Object.assign({}, c, { media: (c.media || []).map(function (m) { return Object.assign({}, m, { fileId: m.fileId || '' }); }) });
+    });
+    S.deletedFileIds = [];
+    if (!S.curFolder || !S.folders.some(function (f) { return f.id === S.curFolder; })) {
+      S.curFolder = (S.folders[0] && S.folders[0].id) || null;
+    }
+  }
+
+  // 비밀번호가 맞으면 바로 드라이브와 연결합니다.
+  //  · 드라이브에 카드가 있으면 드라이브 내용을 불러옵니다(가족이 함께 보는 기준).
+  //  · 드라이브가 비었거나 이 기기에만 있는 사진이 아직 올라가지 않았으면 이 기기 내용을 저장합니다.
+  async function afterUnlock() {
+    if (!(S.settings.bridgeUrl || '').trim()) { setSync('local', '로컬 저장'); return; }
+    if (S.busy) return;
+    setSync('busy', '드라이브 확인 중…');
+    try {
+      var res = await bridgeGet('data');
+      if (!res || !res.ok) throw new Error((res && res.error) || '불러오지 못했어요');
+      var d = res.data || {};
+      var driveCards = d.cards || [];
+      var hasUnsyncedMedia = S.cards.some(function (c) {
+        return (c.media || []).some(function (m) { return m.localId && !m.fileId; });
+      });
+      if (driveCards.length && !hasUnsyncedMedia) {
+        applyDriveData(d);
+        S.lastSync = res.now || new Date().toISOString();
+        await persist();
+        renderAll();
+        setSync('ok', '연결됨 · ' + timeHM(S.lastSync));
+        connUI('ok', '드라이브에서 ' + S.cards.length + '장을 불러왔어요');
+      } else {
+        await syncNow(true);
+      }
+    } catch (e) {
+      setSync('err', '연결 실패');
+      connUI('err', '드라이브에 연결하지 못했어요: ' + (e.message || e));
+    }
+  }
+
+  async function syncNow(silent) {
+    if (!(S.settings.bridgeUrl || '').trim()) { if (!silent) toast('먼저 구글 드라이브를 연결해 주세요'); return false; }
+    if (S.busy) return false;
+    S.busy = true;
+    setSync('busy', '동기화 중…');
+    try {
+      // 1) 새 사진·동영상 올리기
+      for (var i = 0; i < S.cards.length; i++) {
+        var c = S.cards[i];
+        for (var j = 0; j < (c.media || []).length; j++) {
+          var m = c.media[j];
+          if (!m.localId || m.fileId) continue;
+          var blob = await DB.get('files', m.localId);
+          if (!blob) continue;
+          var b64 = await blobToB64(blob);
+          var up = await bridgePost({
+            action: 'upload', cardId: c.id, name: m.name || (c.id + '.' + (m.kind === 'video' ? 'mp4' : 'jpg')),
+            mime: m.mime || blob.type || 'application/octet-stream', b64: b64, oldFileId: m.fileId || ''
+          });
+          if (!up || !up.ok) throw new Error((up && up.error) || '사진을 올리지 못했어요');
+          m.fileId = up.fileId;
+          m.size = up.size;
+        }
+      }
+      // 2) cards.json 저장
+      var payloadCards = S.cards.map(function (c) {
+        return {
+          id: c.id, folderId: c.folderId, name: c.name || '', relation: c.relation || '',
+          feature: c.feature || '', story: c.story || '', phone: c.phone || '', emoji: c.emoji || '',
+          template: !!c.template, prompt: c.prompt || '', hint: c.hint || '',
+          mediaType: (c.media && c.media.length) ? c.media[0].kind : 'none',
+          media: (c.media || []).filter(function (m) { return !!m.fileId; }).map(function (m) {
+            return { kind: m.kind, fileId: m.fileId, mime: m.mime || '', name: m.name || '' };
+          })
+        };
+      });
+      var res = await bridgePost({ action: 'save', folders: S.folders, cards: payloadCards, deletedFileIds: S.deletedFileIds });
+      if (!res || !res.ok) throw new Error((res && res.error) || '저장하지 못했어요');
+      S.deletedFileIds = [];
+      S.lastSync = new Date().toISOString();
+      await persist();
+      setSync('ok', '연결됨 · ' + timeHM(S.lastSync));
+      connUI('ok', '드라이브에 저장했어요 · ' + res.cards + '장');
+      if (!silent) toast('드라이브에 저장했어요');
+      return true;
+    } catch (e) {
+      setSync('err', '동기화 실패');
+      connUI('err', '동기화하지 못했어요: ' + (e.message || e));
+      if (!silent) toast('동기화하지 못했어요');
+      return false;
+    } finally {
+      S.busy = false;
+    }
+  }
+
+  async function pullFromDrive() {
+    if (!(S.settings.bridgeUrl || '').trim()) { toast('먼저 구글 드라이브를 연결해 주세요'); return; }
+    try {
+      var res = await bridgePost({ action: 'load' });
+      if (!res || !res.ok) throw new Error((res && res.error) || '불러오지 못했어요');
+      var d = res.data || {};
+      applyDriveData(d);
+      await persist();
+      renderAll();
+      connUI('ok', '드라이브에서 ' + S.cards.length + '장을 불러왔어요');
+      toast('드라이브에서 불러왔어요');
+    } catch (e) {
+      connUI('err', '불러오지 못했어요: ' + (e.message || e));
+    }
+  }
+
+  /* ───────── 📊 이용 현황 ─────────
+     사용자 앱이 드라이브의 usage.json 에 모아 둔 기록을 읽어 보기 좋게 보여 줍니다.
+     · 오늘 요약 · 최근 7일/전체 · 날짜별 기록 · 카드별 기억 상태
+     · 아직 기록이 없어도 오류 없이 “아직 이용 기록이 없어요”로 보여 줍니다. */
+  var usage = { loading: false, loaded: false, data: null, error: '', at: '' };
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function dayStr(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function unum(v) { var n = Math.floor(Number(v)); return (isFinite(n) && n > 0) ? n : 0; }
+
+  function fmtDur(sec) {
+    sec = unum(sec);
+    if (!sec) return '0초';
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    if (h) return h + '시간' + (m ? ' ' + m + '분' : (s ? ' ' + s + '초' : ''));
+    if (m) return m + '분' + (s ? ' ' + s + '초' : '');
+    return s + '초';
+  }
+  function fmtAt(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    var t = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    var today = dayStr(new Date());
+    var yest = dayStr(new Date(Date.now() - 86400000));
+    var day = dayStr(d);
+    if (day === today) return '오늘 ' + t;
+    if (day === yest) return '어제 ' + t;
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + t;
+  }
+  function dayLabel(day) {
+    var p = String(day || '').split('-');
+    if (p.length !== 3) return day;
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    var names = ['일', '월', '화', '수', '목', '금', '토'];
+    return p[1] + '-' + p[2] + ' (' + names[d.getDay()] + ')';
+  }
+
+  function normUsage(u) {
+    u = (u && typeof u === 'object') ? u : {};
+    var daily = (u.daily && typeof u.daily === 'object') ? u.daily : {};
+    var cards = (u.cards && typeof u.cards === 'object') ? u.cards : {};
+    var days = Object.keys(daily).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort();
+    return { daily: daily, cards: cards, days: days, updatedAt: u.updatedAt || '' };
+  }
+
+  function dayTotals(d) {
+    d = (d && typeof d === 'object') ? d : {};
+    var h = (d.hearts && typeof d.hearts === 'object') ? d.hearts : {};
+    return { opens: unum(d.opens), seconds: unum(d.seconds), views: unum(d.views),
+             red: unum(h.red), green: unum(h.green), yellow: unum(h.yellow), lastAt: String(d.lastAt || '') };
+  }
+  function cardTotals(c) {
+    c = (c && typeof c === 'object') ? c : {};
+    return { views: unum(c.views), red: unum(c.red), green: unum(c.green), yellow: unum(c.yellow),
+             lastHeart: (c.lastHeart === 'red' || c.lastHeart === 'green' || c.lastHeart === 'yellow') ? c.lastHeart : '',
+             lastAt: String(c.lastAt || '') };
+  }
+
+  async function loadUsage(announce) {
+    if (!(S.settings.bridgeUrl || '').trim() || !S.settings.pin) {
+      usage = { loading: false, loaded: false, data: null, error: 'no_pin', at: '' };
+      renderUsage();
+      return false;
+    }
+    if (usage.loading) return false;
+    usage.loading = true;
+    usage.error = '';
+    renderUsage();
+    try {
+      var res = await bridgeGet('usage');
+      if (!res || !res.ok) throw new Error((res && res.error) || '불러오지 못했어요');
+      usage.data = normUsage(res.usage);
+      usage.at = res.now || new Date().toISOString();
+      usage.loaded = true;
+      usage.error = '';
+      if (announce) toast('이용 현황을 새로 불러왔어요');
+      return true;
+    } catch (e) {
+      usage.data = null;
+      usage.error = (e && e.message) || '불러오지 못했어요';
+      if (announce) toast('이용 현황을 불러오지 못했어요');
+      return false;
+    } finally {
+      usage.loading = false;
+      renderUsage();
+    }
+  }
+
+  function openUsage() {
+    showSheet('usageSheet');
+    loadUsage(false);
+  }
+
+  function heartBar(red, green, yellow) {
+    var total = red + green + yellow;
+    if (!total) return '';
+    var r = Math.round(red / total * 100), g = Math.round(green / total * 100);
+    var y = Math.max(0, 100 - r - g);
+    return '<div class="ubar" aria-hidden="true">' +
+      '<i class="r" style="width:' + r + '%"></i>' +
+      '<i class="g" style="width:' + g + '%"></i>' +
+      '<i class="y" style="width:' + y + '%"></i>' +
+      '</div>';
+  }
+
+  function renderUsage() {
+    var body = $('usageBody'), sub = $('usageSub');
+    if (!body || !sub) return;
+    var connected = !!((S.settings.bridgeUrl || '').trim() && S.settings.pin);
+    if (!connected) {
+      sub.textContent = '드라이브와 연결하면 가족이 앱을 얼마나 이용했는지 볼 수 있어요.';
+      body.innerHTML = '<div class="unote"><span class="e">🔐</span><div><b>아직 연결되지 않았어요</b><br>관리자 비밀번호를 누르면 드라이브의 이용 기록을 불러옵니다.</div></div>';
+      return;
+    }
+    if (usage.loading && !usage.loaded) {
+      sub.textContent = '불러오는 중이에요…';
+      body.innerHTML = '<div class="unote"><span class="e">⏳</span><div>이용 기록을 불러오는 중이에요…</div></div>';
+      return;
+    }
+    if (usage.error) {
+      sub.textContent = '이용 기록을 불러오지 못했어요.';
+      body.innerHTML = '<div class="unote"><span class="e">⚠️</span><div><b>불러오지 못했어요</b><br>' +
+        esc(usage.error === 'no_pin' ? '드라이브와 연결되어 있지 않아요.' : usage.error) +
+        '<br>🔄 새로고침을 눌러 다시 시도해 주세요.</div></div>';
+      return;
+    }
+
+    var u = usage.data || normUsage(null);
+    var today = dayStr(new Date());
+    var t = dayTotals(u.daily[today]);
+    var hasAny = u.days.length > 0;
+    var html = '';
+
+    if (!hasAny) {
+      sub.textContent = '아직 이용 기록이 없어요.';
+      body.innerHTML = '<div class="unote"><span class="e">🌱</span><div><b>아직 이용 기록이 없어요</b><br>' +
+        '가족이 사용자 앱을 열어 카드를 보면 여기에 접속 횟수·이용 시간·하트가 쌓입니다.</div></div>' +
+        '<p class="uhint" style="margin-top:12px">마지막 확인 ' + esc(fmtAt(usage.at)) + '</p>';
+      return;
+    }
+
+    // ── 오늘 ──
+    html += '<div class="usecard">' +
+      '<div class="uheadline"><b>오늘</b><span>' + esc(dayLabel(today)) + '</span></div>' +
+      '<div class="ugrid">' +
+      '<div><b>' + t.opens + '</b><span>접속</span></div>' +
+      '<div><b>' + fmtDur(t.seconds) + '</b><span>이용 시간</span></div>' +
+      '<div><b>' + t.views + '</b><span>본 카드</span></div>' +
+      '</div>' +
+      '<div class="uline">마지막 이용 <b>' + esc(fmtAt(t.lastAt)) + '</b></div>' +
+      (t.red + t.green + t.yellow ? '<div class="uline">오늘 하트 ❤️ <b>' + t.red + '</b> · 💚 <b>' + t.green + '</b> · 💛 <b>' + t.yellow + '</b></div>' : '') +
+      ((t.opens === 0 && !t.views) ? '<div class="uline" style="color:var(--ink-soft)">오늘은 아직 이용 기록이 없어요.</div>' : '') +
+      '</div>';
+
+    // ── 최근 7일 / 전체 ──
+    var weekStart = dayStr(new Date(Date.now() - 6 * 86400000));
+    var weekDays = u.days.filter(function (d) { return d >= weekStart; });
+    var weekSec = 0, allSec = 0, allOps = 0, r = 0, g = 0, y = 0, wOps = 0, wViews = 0;
+    u.days.forEach(function (d) {
+      var x = dayTotals(u.daily[d]);
+      allSec += x.seconds; allOps += x.opens; r += x.red; g += x.green; y += x.yellow;
+      if (d >= weekStart) { weekSec += x.seconds; wOps += x.opens; wViews += x.views; }
+    });
+    var total = r + g + y;
+    var pct = function (v) { return total ? Math.round(v / total * 100) : 0; };
+    html += '<div class="usecard">' +
+      '<div class="uheadline"><b>최근 7일 · 전체</b><span>기록 ' + u.days.length + '일</span></div>' +
+      '<div class="uline">최근 7일 중 <b>' + weekDays.length + '일</b> 이용 · 접속 <b>' + wOps + '회</b> · 총 <b>' + fmtDur(weekSec) + '</b></div>' +
+      '<div class="uline">처음 기록 ' + esc(u.days[0]) + ' · 전체 접속 <b>' + allOps + '회</b> · 총 <b>' + fmtDur(allSec) + '</b></div>' +
+      (total
+        ? '<div class="uhearts">' +
+          '<span class="hr">❤️ 기억 남 <b class="big">' + pct(r) + '%</b><br><i>' + r + '번</i></span>' +
+          '<span class="hg">💚 가물가물 <b class="big">' + pct(g) + '%</b><br><i>' + g + '번</i></span>' +
+          '<span class="hy">💛 기억할게 <b class="big">' + pct(y) + '%</b><br><i>' + y + '번</i></span>' +
+          '</div>' + heartBar(r, g, y)
+        : '<div class="uline" style="color:var(--ink-soft)">아직 하트 기록이 없어요.</div>') +
+      '</div>';
+
+    // ── 날짜별 기록 (최근 날짜부터) ──
+    html += '<h3 class="uh2">📅 날짜별 이용 기록</h3>';
+    var daysNewest = u.days.slice().reverse();
+    daysNewest.forEach(function (d) {
+      var x = dayTotals(u.daily[d]);
+      html += '<div class="uday' + (d === today ? ' today' : '') + '">' +
+        '<div class="dl"><b>' + esc(dayLabel(d)) + (d === today ? ' · 오늘' : '') + '</b>' +
+        '<span>접속 ' + x.opens + '회 · ' + fmtDur(x.seconds) + ' · 카드 ' + x.views + '장</span></div>' +
+        '<div class="dh"><span>❤️ ' + x.red + '</span><span>💚 ' + x.green + '</span><span>💛 ' + x.yellow + '</span></div>' +
+        '</div>';
+    });
+
+    // ── 카드별 기억 상태 (자주 잊어버리는 카드가 위로) ──
+    var rows = Object.keys(u.cards).map(function (id) {
+      var c = cardTotals(u.cards[id]);
+      var card = S.cards.filter(function (x) { return x.id === id; })[0] || null;
+      var name = card && (card.name || '').trim() ? card.name : (card && card.relation ? card.relation : '지운 카드');
+      var folder = card ? folderName(card.folderId) : '';
+      var sub2 = [card && card.relation, folder].filter(Boolean).join(' · ');
+      return { id: id, name: name, sub: sub2, c: c, score: c.yellow * 2 + c.green };
+    }).filter(function (x) { return x.c.views || x.c.red || x.c.green || x.c.yellow; });
+    rows.sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      if (b.c.yellow !== a.c.yellow) return b.c.yellow - a.c.yellow;
+      if (b.c.views !== a.c.views) return b.c.views - a.c.views;
+      return String(a.name).localeCompare(String(b.name));
+    });
+    html += '<h3 class="uh2">🃏 카드별 기억 상태 <span class="ucount">' + rows.length + '장</span></h3>';
+    if (!rows.length) {
+      html += '<p class="uhint">아직 카드별 기록이 없어요.</p>';
+    } else {
+      html += '<p class="uhint">💛 기억할게·💚 가물가물이 많은 카드를 위에 두었어요.</p>';
+      rows.forEach(function (x, i) {
+        var badge = '';
+        if (x.c.yellow >= 1) badge = '<span class="ubadge y">💛 자주 잊어버림</span>';
+        else if (x.c.green >= 1) badge = '<span class="ubadge g">💚 가물가물</span>';
+        else if (x.c.red >= 2) badge = '<span class="ubadge r">🌿 잘 기억함</span>';
+        html += '<div class="ucard' + (i === 0 && x.score > 0 ? ' top' : '') + '">' +
+          '<div class="ucl"><b>' + esc(x.name) + '</b><span>' + esc(x.sub || '카드') + '</span></div>' +
+          '<div class="ucr"><span class="uv">본 ' + x.c.views + '회</span>' +
+          '<span class="uh3">❤️ ' + x.c.red + ' · 💚 ' + x.c.green + ' · 💛 ' + x.c.yellow + '</span>' +
+          (badge ? '<br>' + badge : '') + '</div></div>';
+      });
+    }
+
+    html += '<p class="uhint" style="margin-top:12px">마지막 확인 ' + esc(fmtAt(usage.at)) +
+      (u.updatedAt ? ' · 드라이브 저장 ' + esc(fmtAt(u.updatedAt)) : '') + '</p>';
+
+    sub.textContent = '가족이 사용자 앱을 얼마나 이용했는지 모아 보여 드려요.';
+    body.innerHTML = html;
+  }
+
+  /* ───────── 화면 ───────── */
+  function cardsOf(folderId) {
+    var list = folderId ? S.cards.filter(function (c) { return c.folderId === folderId; }) : S.cards.slice();
+    return list;
+  }
+
+  function renderStats() {
+    var filled = S.cards.filter(function (c) { return !c.template; }).length;
+    var todo = S.cards.filter(function (c) { return !!c.template; }).length;
+    var media = S.cards.reduce(function (n, c) { return n + ((c.media || []).length); }, 0);
+    $('statCards').textContent = filled;
+    $('statTodo').textContent = todo;
+    $('statMedia').textContent = media;
+  }
+
+  function renderFolders() {
+    var bar = $('folderbar');
+    bar.innerHTML = '';
+    var counts = {};
+    S.cards.forEach(function (c) { counts[c.folderId] = (counts[c.folderId] || 0) + 1; });
+
+    var all = document.createElement('button');
+    all.className = 'chip' + (S.curFolder ? '' : ' on');
+    all.innerHTML = '전체 <b>' + S.cards.length + '</b>';
+    all.addEventListener('click', function () { S.curFolder = null; saveSettings(); renderAll(); });
+    bar.appendChild(all);
+
+    S.folders.forEach(function (f) {
+      var b = document.createElement('button');
+      b.className = 'chip' + (S.curFolder === f.id ? ' on' : '');
+      b.innerHTML = esc(f.name) + ' <b>' + (counts[f.id] || 0) + '</b>';
+      b.addEventListener('click', function () { S.curFolder = f.id; saveSettings(); renderAll(); });
+      bar.appendChild(b);
+    });
+
+    var add = document.createElement('button');
+    add.className = 'chip add';
+    add.textContent = '＋ 폴더';
+    add.addEventListener('click', openFolderSheet);
+    bar.appendChild(add);
+  }
+
+  function renderGrid() {
+    var grid = $('grid');
+    grid.innerHTML = '';
+    var list = cardsOf(S.curFolder);
+
+    list.forEach(function (c) {
+      var tile = document.createElement('button');
+      tile.className = 'tile';
+      tile.setAttribute('data-card', c.id);
+      var isTpl = !!c.template;
+      tile.innerHTML =
+        '<div class="thumb"><span class="ph"></span><span class="badge hidden"></span></div>' +
+        '<div class="body">' +
+        '<div class="nm"></div>' +
+        '<div class="rel"></div>' +
+        '<div class="ph"></div>' +
+        '<div class="st"></div>' +
+        '</div>';
+      var ph = tile.querySelector('.thumb .ph');
+      var nm = tile.querySelector('.nm');
+      var badge = tile.querySelector('.badge');
+      var phLine = tile.querySelector('.body .ph');
+      if (c.phone && String(c.phone).trim()) {
+        phLine.textContent = '📞 ' + String(c.phone).trim();
+      } else {
+        phLine.remove();
+      }
+      if (isTpl) {
+        ph.textContent = '＋';
+        nm.textContent = c.name || c.relation || '새 카드';
+        tile.querySelector('.rel').textContent = '추천 카드 · 채워 넣기';
+        tile.querySelector('.st').textContent = c.prompt || '눌러서 내용을 채워 주세요';
+        tile.style.borderStyle = 'dashed';
+      } else {
+        ph.textContent = c.emoji || '🖼️';
+        nm.textContent = c.name;
+        tile.querySelector('.rel').textContent = c.relation || '';
+        tile.querySelector('.st').textContent = c.story || c.feature || '';
+        if ((c.media || []).length) {
+          var first = c.media[0];
+          mediaUrl(first).then(function (u) {
+            if (!u) return;
+            var host = tile.querySelector('.thumb');
+            host.innerHTML = '';
+            if (first.kind === 'video') {
+              var v = document.createElement('video');
+              v.src = u; v.muted = true; v.playsInline = true;
+              host.appendChild(v);
+            } else {
+              var img = document.createElement('img');
+              img.src = u;
+              host.appendChild(img);
+            }
+            if (c.media.length > 1) {
+              var b = document.createElement('span');
+              b.className = 'badge';
+              b.textContent = c.media.length + '장';
+              host.appendChild(b);
+            }
+            if (first.kind === 'video') {
+              var bv = document.createElement('span');
+              bv.className = 'badge';
+              bv.textContent = '동영상';
+              host.appendChild(bv);
+            }
+          });
+        }
+      }
+      tile.addEventListener('click', function () { openEditor(c.id); });
+      grid.appendChild(tile);
+    });
+
+    var addTile = document.createElement('button');
+    addTile.className = 'tile new';
+    addTile.innerHTML = '<span class="plus">＋</span><span>새 카드 만들기</span>';
+    addTile.addEventListener('click', function () { openEditor(null); });
+    grid.appendChild(addTile);
+
+    if (!list.length) {
+      var empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.innerHTML = '이 폴더에는 아직 카드가 없어요.<br>추천 카드 틀을 눌러 사진과 이름만 채워 넣어 보세요.';
+      grid.insertBefore(empty, grid.firstChild);
+    }
+  }
+
+  function renderAll() {
+    renderStats();
+    renderFolders();
+    renderGrid();
+  }
+
+  /* ───────── 편집 ───────── */
+  function folderName(id) {
+    for (var i = 0; i < S.folders.length; i++) if (S.folders[i].id === id) return S.folders[i].name;
+    return '';
+  }
+
+  function openEditor(cardId, forcedFolder) {
+    var card = cardId ? S.cards.filter(function (c) { return c.id === cardId; })[0] : null;
+    var folderId = card ? card.folderId : (forcedFolder || S.curFolder || (S.folders[0] && S.folders[0].id));
+    S.ed = {
+      id: card ? card.id : null,
+      isTemplate: card ? !(card.name || '').trim() : false,
+      folderId: folderId,
+      media: card && card.media ? card.media.map(function (m) { return Object.assign({}, m); }) : []
+    };
+    $('edTitle').textContent = card ? (card.template ? '추천 카드 채우기' : '카드 고치기') : '새 카드';
+    $('edFolder').textContent = folderName(folderId);
+    $('fName').value = card ? (card.name || '') : '';
+    $('fRelation').value = card ? (card.relation || '') : '';
+    $('fFeature').value = card ? (card.feature || '') : '';
+    $('fStory').value = card ? (card.story || '') : '';
+    $('fPhone').value = card ? (card.phone || '') : '';
+    var hint = card && card.template ? (card.prompt || '') + (card.hint ? ' · ' + card.hint : '') : '';
+    var nh = $('nameHint');
+    nh.textContent = hint;
+    nh.classList.toggle('hidden', !hint);
+    $('fName').placeholder = card && card.template && card.relation ? '예: ' + card.relation + ' 이름' : '예: 민정';
+    $('btnDelete').classList.toggle('hidden', !card);
+    $('mediaWarn').classList.add('hidden');
+    renderEditorMedia();
+    renderPreview();
+    showSheet('editor');
+  }
+
+  function renderEditorMedia() {
+    var host = $('mediaList');
+    host.innerHTML = '';
+    (S.ed.media || []).forEach(function (m, i) {
+      var d = document.createElement('div');
+      d.className = 'media-item';
+      d.innerHTML = '<span class="num">' + (i + 1) + '</span>' +
+        '<button class="del" aria-label="지우기">✕</button>' +
+        '<div class="mv"><button data-mv="-1" aria-label="앞으로">‹</button><button data-mv="1" aria-label="뒤로">›</button></div>';
+      var img = document.createElement('img');
+      img.alt = '';
+      d.insertBefore(img, d.firstChild);
+      mediaUrl(m).then(function (u) {
+        if (u) img.src = u;
+      });
+      d.querySelector('.del').addEventListener('click', function () { S.ed.media.splice(i, 1); renderEditorMedia(); renderPreview(); });
+      d.querySelectorAll('.mv button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var dir = Number(b.dataset.mv);
+          var j = i + dir;
+          if (j < 0 || j >= S.ed.media.length) return;
+          var t = S.ed.media[i]; S.ed.media[i] = S.ed.media[j]; S.ed.media[j] = t;
+          renderEditorMedia();
+        });
+      });
+      host.appendChild(d);
+    });
+    if (!(S.ed.media || []).length) host.innerHTML = '<div style="font-size:.85rem;color:#9A8568">아직 사진이 없어요. 없이도 저장할 수 있어요.</div>';
+  }
+
+  function renderPreview() {
+    var name = $('fName').value.trim();
+    var rel = $('fRelation').value.trim();
+    $('pName').textContent = name || '이름';
+    $('pRel').textContent = rel || '관계';
+    $('pFeat').textContent = $('fFeature').value.trim();
+    $('pPhone').textContent = $('fPhone').value.trim();
+    $('pPhone').classList.toggle('hidden', !$('fPhone').value.trim());
+    $('pStory').textContent = $('fStory').value.trim();
+    var host = $('pMedia');
+    host.innerHTML = '🌼';
+    var m = (S.ed.media || [])[0];
+    if (m) {
+      mediaUrl(m).then(function (u) {
+        if (!u) return;
+        host.innerHTML = '';
+        if (m.kind === 'video') {
+          var v = document.createElement('video');
+          v.src = u; v.muted = true; v.playsInline = true; v.autoplay = true; v.loop = true;
+          host.appendChild(v);
+        } else {
+          var img = document.createElement('img');
+          img.src = u;
+          host.appendChild(img);
+        }
+      });
+    }
+  }
+
+  async function addPhotos(files) {
+    var imgs = Array.prototype.filter.call(files, function (f) { return /^image\//.test(f.type); });
+    if ((S.ed.media || []).some(function (m) { return m.kind === 'video'; })) {
+      S.ed.media = [];
+    }
+    var room = 4 - S.ed.media.filter(function (m) { return m.kind === 'image'; }).length;
+    if (room <= 0) { toast('사진은 최대 4장까지 넣을 수 있어요'); return; }
+    imgs = imgs.slice(0, room);
+    for (var i = 0; i < imgs.length; i++) {
+      var blob = await resizeImage(imgs[i]);
+      var localId = uid('m_');
+      await DB.put('files', localId, blob);
+      S.ed.media.push({ kind: 'image', localId: localId, fileId: '', mime: 'image/jpeg', name: (imgs[i].name || 'photo').replace(/\.[^.]+$/, '') + '.jpg' });
+    }
+    renderEditorMedia();
+    renderPreview();
+    if (files.length > imgs.length) toast('사진은 최대 4장까지예요');
+  }
+
+  function resizeImage(file) {
+    return new Promise(function (res) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var max = 1400;
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var k = Math.min(1, max / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+        var cv = document.createElement('canvas');
+        cv.width = cw; cv.height = ch;
+        var ctx = cv.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(img, 0, 0, cw, ch);
+        URL.revokeObjectURL(url);
+        cv.toBlob(function (b) { res(b || file); }, 'image/jpeg', 0.85);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); res(file); };
+      img.src = url;
+    });
+  }
+
+  function addVideo(file) {
+    if (!file) return;
+    if (S.ed.media.length) {
+      S.ed.media = [];
+    }
+    var warn = $('mediaWarn');
+    warn.classList.add('hidden');
+    if (file.size > 20 * 1024 * 1024) {
+      warn.textContent = '동영상이 ' + bytes(file.size) + '로 커요. 10~15초, 20MB 이내로 줄여 주시면 아이폰에서도 빨리 열려요.';
+      warn.classList.remove('hidden');
+    }
+    var url = URL.createObjectURL(file);
+    var v = document.createElement('video');
+    v.preload = 'metadata';
+    v.onloadedmetadata = async function () {
+      if (v.duration > 20) {
+        warn.textContent = '길이가 ' + Math.round(v.duration) + '초예요. 10~15초 이내가 기억에 오래 남습니다. (그래도 저장은 됩니다)';
+        warn.classList.remove('hidden');
+      }
+      var localId = uid('v_');
+      await DB.put('files', localId, file);
+      S.ed.media.push({ kind: 'video', localId: localId, fileId: '', mime: file.type || 'video/mp4', name: (file.name || 'video').replace(/\.[^.]+$/, '') + '.mp4', size: file.size });
+      renderEditorMedia();
+      renderPreview();
+      URL.revokeObjectURL(url);
+    };
+    v.onerror = async function () {
+      var localId = uid('v_');
+      await DB.put('files', localId, file);
+      S.ed.media.push({ kind: 'video', localId: localId, fileId: '', mime: file.type || 'video/mp4', name: (file.name || 'video') + '.mp4', size: file.size });
+      renderEditorMedia();
+      renderPreview();
+    };
+    v.src = url;
+  }
+
+  async function saveEditor() {
+    var name = $('fName').value.trim();
+    if (!name) { toast('이름이나 제목을 적어 주세요'); $('fName').focus(); return; }
+    var ed = S.ed;
+    var card = ed.id ? S.cards.filter(function (c) { return c.id === ed.id; })[0] : null;
+    if (!card) {
+      card = { id: uid('c_'), folderId: ed.folderId, media: [], createdAt: new Date().toISOString() };
+      S.cards.push(card);
+    }
+    card.name = name;
+    card.relation = $('fRelation').value.trim();
+    card.feature = $('fFeature').value.trim();
+    card.story = $('fStory').value.trim();
+    card.phone = $('fPhone').value.trim();
+    card.media = ed.media;
+    card.mediaType = ed.media.length ? ed.media[0].kind : 'none';
+    card.template = false;
+    card.updatedAt = new Date().toISOString();
+    if (!card.emoji) card.emoji = '';
+    saveSettings();
+    await persist();
+    hideSheets();
+    renderAll();
+    toast('저장했어요');
+    if ((S.settings.bridgeUrl || '').trim()) syncNow(true);
+  }
+
+  async function deleteCard() {
+    var ed = S.ed;
+    if (!ed || !ed.id) return;
+    var card = S.cards.filter(function (c) { return c.id === ed.id; })[0];
+    if (!card) return;
+    (card.media || []).forEach(function (m) {
+      if (m.fileId) S.deletedFileIds.push(m.fileId);
+      if (m.localId) DB.del('files', m.localId);
+    });
+    S.cards = S.cards.filter(function (c) { return c.id !== ed.id; });
+    await persist();
+    hideSheets();
+    renderAll();
+    toast('카드를 지웠어요');
+    if ((S.settings.bridgeUrl || '').trim()) syncNow(true);
+  }
+
+  /* ───────── 폴더 관리 ───────── */
+  function openFolderSheet() {
+    renderFolderRows();
+    showSheet('folderSheet');
+  }
+  function renderFolderRows() {
+    var host = $('folderRows');
+    host.innerHTML = '';
+    S.folders.forEach(function (f, i) {
+      var n = S.cards.filter(function (c) { return c.folderId === f.id; }).length;
+      var row = document.createElement('div');
+      row.className = 'row';
+      row.innerHTML = '<div class="lab"><b>' + esc(f.name) + '</b><span>' + n + '장</span></div>' +
+        '<button class="btn ghost" data-act="ren">이름 바꾸기</button>' +
+        '<button class="btn danger" data-act="del">지우기</button>';
+      row.querySelector('[data-act="ren"]').addEventListener('click', async function () {
+        var nn = prompt('새 폴더 이름을 적어 주세요', f.name);
+        if (!nn || !nn.trim()) return;
+        f.name = nn.trim();
+        await persist(); renderAll(); renderFolderRows();
+      });
+      row.querySelector('[data-act="del"]').addEventListener('click', async function () {
+        if (n) { toast('카드가 있는 폴더는 지울 수 없어요. 카드를 먼저 옮기거나 지워 주세요.'); return; }
+        if (S.folders.length <= 1) { toast('폴더는 하나 이상 있어야 해요'); return; }
+        S.folders = S.folders.filter(function (x) { return x.id !== f.id; });
+        if (S.curFolder === f.id) S.curFolder = S.folders[0].id;
+        await persist(); renderAll(); renderFolderRows();
+      });
+      host.appendChild(row);
+    });
+  }
+
+  async function addFolder() {
+    var name = $('newFolder').value.trim();
+    if (!name) { toast('폴더 이름을 적어 주세요'); return; }
+    var id = uid('f_');
+    S.folders.push({ id: id, name: name, order: S.folders.length + 1 });
+    $('newFolder').value = '';
+    S.curFolder = id;
+    await persist();
+    renderAll();
+    renderFolderRows();
+    toast('폴더를 만들었어요');
+  }
+
+  /* ───────── 설정 ───────── */
+  function openSettings() {
+    $('inpUrl').value = S.settings.bridgeUrl || '';
+    $('inpPin').value = '';
+    $('inpUserApp').value = S.settings.userAppUrl || '';
+    $('pinState').textContent = S.settings.pin
+      ? (S.settings.rememberPin ? '이 기기에서 기억하고 있어요. 지우면 다음에 열 때 다시 물어요.' : '이번에 입력한 비밀번호로 열려 있어요. 앱을 닫으면 다시 물어요.')
+      : '아직 비밀번호를 입력하지 않았어요.';
+    if (S.settings.bridgeUrl) {
+      connUI('ok', S.lastSync ? '마지막 동기화 ' + timeHM(S.lastSync) : '연결 주소가 저장되어 있어요');
+    } else {
+      connUI('wait', '아직 연결하지 않았어요. 아래 3단계를 따라 해 주세요.');
+    }
+    $('codeBox').textContent = $('codeSrc').textContent;
+    showSheet('settings');
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('복사했어요');
+    } catch (e) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast('복사했어요'); } catch (e2) { toast('복사하지 못했어요. 코드를 길게 눌러 복사해 주세요'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ───────── JSON ───────── */
+  async function exportJson() {
+    var out = { version: 1, exportedAt: new Date().toISOString(), folders: S.folders, cards: [] };
+    for (var i = 0; i < S.cards.length; i++) {
+      var c = S.cards[i];
+      var media = [];
+      for (var j = 0; j < (c.media || []).length; j++) {
+        var m = c.media[j];
+        var blob = m.localId ? await DB.get('files', m.localId) : null;
+        media.push({ kind: m.kind, mime: m.mime, name: m.name, dataUrl: blob ? await blobToDataUrl(blob) : '' });
+      }
+      out.cards.push({ id: c.id, folderId: c.folderId, name: c.name, relation: c.relation, feature: c.feature, story: c.story, phone: c.phone, emoji: c.emoji, media: media, mediaType: media.length ? media[0].kind : 'none' });
+    }
+    var blob2 = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob2);
+    a.download = '기억카드_' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast('JSON 파일로 내보냈어요');
+  }
+  function blobToDataUrl(blob) {
+    return new Promise(function (res) {
+      var fr = new FileReader();
+      fr.onload = function () { res(String(fr.result)); };
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  async function importJson(file) {
+    try {
+      var text = await file.text();
+      var d = JSON.parse(text);
+      if (!d.folders || !d.cards) throw new Error('형식이 달라요');
+      S.folders = d.folders;
+      S.cards = d.cards.map(function (c) {
+        return Object.assign({}, c, {
+          media: (c.media || []).map(function (m) { return { kind: m.kind, dataUrl: m.dataUrl || '', mime: m.mime || '', name: m.name || '' }; })
+        });
+      });
+      // dataUrl 은 그대로 화면에 쓸 수 있게 유지합니다.
+      await persist();
+      if (!S.curFolder) S.curFolder = S.folders[0] && S.folders[0].id;
+      renderAll();
+      toast('불러왔어요');
+    } catch (e) {
+      toast('불러오지 못했어요: ' + (e.message || e));
+    }
+  }
+
+  /* ───────── 시트 ───────── */
+  var currentSheet = null;
+  function showSheet(id) {
+    hideSheets();
+    $('scrim').classList.remove('hidden');
+    $(id).classList.remove('hidden');
+    currentSheet = id;
+    setTimeout(function () { $(id).scrollTop = 0; }, 0);
+  }
+  function hideSheets() {
+    ['editor', 'folderSheet', 'settings', 'guideSheet', 'usageSheet'].forEach(function (id) { $(id).classList.add('hidden'); });
+    $('scrim').classList.add('hidden');
+    currentSheet = null;
+  }
+
+  function openGuide() {
+    var host = $('guideList');
+    host.innerHTML = '';
+    S.folders.forEach(function (f) {
+      var list = S.cards.filter(function (c) { return c.folderId === f.id; });
+      var done = list.filter(function (c) { return (c.name || '').trim(); }).length;
+      var sec = document.createElement('div');
+      sec.className = 'section';
+      sec.innerHTML = '<h3>' + esc(f.name) + ' <span style="font-weight:700;color:#9A8568;font-size:.8rem">' + done + ' / ' + list.length + ' 채움</span></h3>';
+      list.forEach(function (c) {
+        var row = document.createElement('div');
+        row.className = 'row';
+        var filled = !c.template;
+        row.innerHTML = '<div class="lab"><b>' + esc(c.name || c.relation || '카드') + '</b><span>' + esc(filled ? (c.story || c.hint || '') : (c.hint || c.prompt || '')) + '</span></div>' +
+          '<span class="pill ' + (filled ? 'ok' : '') + '"><i></i>' + (filled ? '완료' : '채우기') + '</span>';
+        row.addEventListener('click', function () { hideSheets(); openEditor(c.id); });
+        sec.appendChild(row);
+      });
+      if (!list.length) {
+        var p = document.createElement('p');
+        p.className = 'note';
+        p.textContent = '아직 카드가 없어요.';
+        sec.appendChild(p);
+      }
+      host.appendChild(sec);
+    });
+    showSheet('guideSheet');
+  }
+
+  /* ───────── 이벤트 ───────── */
+  function bind() {
+    gateEl = $('lockGate');
+    gateInput = $('lockPin');
+    gateMsgEl = $('lockMsg');
+    gateGoEl = $('lockGo');
+    gateRememberEl = $('lockRemember');
+    gateGoEl.addEventListener('click', submitGate);
+    gateInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); submitGate(); }
+    });
+    gateRememberEl.addEventListener('click', function () {
+      S.settings.rememberPin = !S.settings.rememberPin;
+      paintRemember();
+      saveSettings();
+    });
+    $('lockOffline').addEventListener('click', function () {
+      hideGate();
+      setSync('err', '드라이브 연결 안 됨');
+      connUI('err', '드라이브에 연결하지 못했어요. 이 기기에만 저장돼요.');
+      toast('이 기기에만 저장돼요');
+    });
+    $('btnLock').addEventListener('click', function () {
+      S.settings.pin = '';
+      saveSettings();
+      showGate('');
+    });
+    $('btnNew').addEventListener('click', function () { openEditor(null); });
+    $('btnUsage').addEventListener('click', openUsage);
+    $('btnUsageRefresh').addEventListener('click', function () { loadUsage(true); });
+    $('btnUsageClose').addEventListener('click', hideSheets);
+    $('btnSettings').addEventListener('click', openSettings);
+    $('scrim').addEventListener('click', hideSheets);
+    $('btnCancel').addEventListener('click', hideSheets);
+    $('btnSave').addEventListener('click', saveEditor);
+    $('btnDelete').addEventListener('click', function () {
+      var b = this;
+      if (!b.dataset.armed) {
+        b.dataset.armed = '1'; b.textContent = '한 번 더 눌러 지우기';
+        setTimeout(function () { b.dataset.armed = ''; b.textContent = '이 카드 지우기'; }, 3500);
+        return;
+      }
+      b.dataset.armed = ''; b.textContent = '이 카드 지우기';
+      deleteCard();
+    });
+
+    ['fName', 'fRelation', 'fFeature', 'fStory', 'fPhone'].forEach(function (id) {
+      $(id).addEventListener('input', renderPreview);
+    });
+
+    $('btnAddPhoto').addEventListener('click', function () { $('filePhoto').click(); });
+    $('btnAddVideo').addEventListener('click', function () { $('fileVideo').click(); });
+    $('btnClearMedia').addEventListener('click', function () {
+      if (!S.ed) return;
+      S.ed.media.forEach(function (m) { if (m.localId) DB.del('files', m.localId); });
+      S.ed.media = [];
+      renderEditorMedia(); renderPreview();
+    });
+    $('filePhoto').addEventListener('change', async function () {
+      if (this.files && this.files.length) await addPhotos(this.files);
+      this.value = '';
+    });
+    $('fileVideo').addEventListener('change', function () {
+      if (this.files && this.files[0]) addVideo(this.files[0]);
+      this.value = '';
+    });
+
+    var rels = ['배우자', '큰아들', '작은아들', '딸', '며느리', '사위', '손자', '손녀', '형', '누나', '조카', '친구', '보호자', '생활 안전', '나'];
+    var qc = $('relChips');
+    rels.forEach(function (r) {
+      var b = document.createElement('button');
+      b.textContent = r;
+      b.addEventListener('click', function () { $('fRelation').value = r; renderPreview(); });
+      qc.appendChild(b);
+    });
+
+    // 폴더
+    $('btnAddFolder').addEventListener('click', addFolder);
+    $('btnFolderClose').addEventListener('click', hideSheets);
+
+    // 설정
+    $('btnConnect').addEventListener('click', async function () {
+      var typed = $('inpPin').value.trim();
+      var newPin = typed || S.settings.pin;
+      S.settings.bridgeUrl = $('inpUrl').value.trim() || DEFAULT_BRIDGE_URL;
+      S.settings.userAppUrl = $('inpUserApp').value.trim();
+      if (!S.settings.bridgeUrl) { connUI('err', '주소를 먼저 넣어 주세요'); return; }
+      if (!newPin) { connUI('err', '비밀번호를 입력해 주세요'); return; }
+      connUI('wait', '연결을 확인하는 중이에요…');
+      try {
+        var r = await verifyPin(newPin);
+        S.settings.pin = newPin;
+        saveSettings();
+        connUI('ok', '연결되었어요 · ' + (r.app || '기억 카드 브리지') + ' / 드라이브 「기억 카드」');
+        setSync('ok', '연결됨');
+        $('inpPin').value = '';
+        await afterUnlock();
+      } catch (e) {
+        saveSettings();
+        connUI('err', (e && e.auth ? '비밀번호가 맞지 않습니다.' : '연결하지 못했어요: ' + ((e && e.message) || e)));
+        setSync('err', '연결 오류');
+      }
+    });
+    $('btnForgetPin').addEventListener('click', function () {
+      S.settings.pin = '';
+      saveSettings();
+      showGate('비밀번호를 지웠어요. 다시 입력해 주세요.');
+    });
+    $('btnCopyUserLink').addEventListener('click', function () {
+      S.settings.userAppUrl = $('inpUserApp').value.trim();
+      saveSettings();
+      if (!S.settings.userAppUrl) { toast('사용자 앱 주소를 먼저 넣어 주세요'); return; }
+      copyText(S.settings.userAppUrl);
+    });
+    $('btnSync').addEventListener('click', function () { syncNow(false); });
+    $('btnPull').addEventListener('click', function () {
+      var b = this;
+      if (!b.dataset.armed) {
+        b.dataset.armed = '1'; b.textContent = '드라이브 내용으로 바꿀까요?';
+        setTimeout(function () { b.dataset.armed = ''; b.textContent = '드라이브에서 불러오기'; }, 3500);
+        return;
+      }
+      b.dataset.armed = ''; b.textContent = '드라이브에서 불러오기';
+      pullFromDrive();
+    });
+    $('btnCopyCode').addEventListener('click', function () { copyText($('codeSrc').textContent); });
+    $('btnShowCode').addEventListener('click', function () {
+      var box = $('codeBox');
+      box.classList.toggle('hidden');
+      this.textContent = box.classList.contains('hidden') ? '코드 보기' : '코드 접기';
+    });
+    $('btnCloseSettings').addEventListener('click', hideSheets);
+    $('btnGuide').addEventListener('click', function () { hideSheets(); openGuide(); });
+    $('btnGuideClose').addEventListener('click', hideSheets);
+    $('btnExport').addEventListener('click', exportJson);
+    $('btnImport').addEventListener('click', function () { $('fileJson').click(); });
+    $('fileJson').addEventListener('change', function () {
+      if (this.files && this.files[0]) importJson(this.files[0]);
+      this.value = '';
+    });
+  }
+
+  async function boot() {
+    if (/\.ship\.place$/i.test(location.hostname)) document.documentElement.classList.add('host-preview');
+    await loadState();
+    bind();
+    renderAll();
+    if ((S.settings.bridgeUrl || '').trim()) {
+      setSync(S.lastSync ? 'ok' : 'busy', S.lastSync ? '연결됨 · ' + timeHM(S.lastSync) : '연결됨');
+    } else {
+      setSync('local', '로컬 저장');
+    }
+    // 비밀번호는 앱을 열 때마다 직접 입력합니다. (기억하기를 켜 두었으면 저장된 비밀번호로 조용히 확인)
+    if (!(S.settings.pin && S.settings.rememberPin)) {
+      showGate('');
+    } else {
+      hideGate();
+      verifyPin(S.settings.pin).then(function () { return afterUnlock(); }).catch(function (e) {
+        if (e && e.auth) {
+          S.settings.pin = '';
+          saveSettings();
+          showGate('비밀번호가 바뀌었어요. 새 비밀번호를 입력해 주세요.');
+        } else {
+          showGate('드라이브에 연결하지 못했어요. 비밀번호를 입력해 주세요.');
+        }
+      });
+    }
+  }
+
+  // 테스트용
+  window.MCAdmin = {
+    get state() { return S; },
+    get gateVisible() { return gateShown(); },
+    get usage() { return usage; },
+    openUsage: openUsage,
+    loadUsage: loadUsage,
+    renderUsage: renderUsage,
+    syncNow: syncNow,
+    pullFromDrive: pullFromDrive,
+    seedState: seedState,
+    submitGate: submitGate,
+    verifyPin: verifyPin,
+    afterUnlock: afterUnlock,
+    openEditor: openEditor,
+    saveEditor: saveEditor,
+    renderAll: renderAll,
+    addFolderByName: async function (n) { $('newFolder').value = n; await addFolder(); }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+<script>/* 기억 카드 — 「홈 화면에 앱 설치」 안내 (PWA)
+   · 안드로이드 크롬이 beforeinstallprompt 를 보내 오면 큰 설치 버튼을 띄우고,
+     누르면 크롬의 기본 「설치」 창을 그대로 엽니다.
+   · 카카오톡·네이버·라인 같은 앱 안 브라우저에서는 크롬으로 여는 길을 안내합니다.
+   · 이미 앱으로 열려 있으면(standalone) 안내를 감춥니다.
+   · 서비스 워커는 GitHub Pages 판(data-pwa="1")에서만 등록합니다. */
+(function () {
+  'use strict';
+
+  var APP_TITLE = '기억 카드 관리자';               // 관리자 앱은 빌드할 때 '기억 카드 관리자'로 바뀝니다.
+  var PWA = document.documentElement.getAttribute('data-pwa') === '1';
+  var deferred = null;                        // beforeinstallprompt 로 받은 설치 창
+  var installed = false;                      // appinstalled 를 받았는지
+  var SLOTS = ['installGate', 'installHome', 'installSettings'];
+
+  function ua() { return navigator.userAgent || ''; }
+
+  function isStandalone() {
+    try {
+      if (window.matchMedia && (matchMedia('(display-mode: standalone)').matches ||
+        matchMedia('(display-mode: fullscreen)').matches)) return true;
+    } catch (e) {}
+    return navigator.standalone === true;
+  }
+
+  function isIOS() {
+    return /iPad|iPhone|iPod/.test(ua()) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  // 앱 안 브라우저(카카오톡·네이버·라인·인스타그램 등) — 여기서는 설치 창이 뜨지 않습니다.
+  function isInApp() {
+    return /KAKAOTALK|NAVER\(inapp|Line\/|FBAN|FBAV|Instagram|DaumApps|everytime|;\s*wv\)/i.test(ua());
+  }
+
+  function isChromeAndroid() {
+    return /Android/i.test(ua()) && /Chrome\/\d+/i.test(ua()) &&
+      !/SamsungBrowser|EdgA|OPR\/|; wv\)/i.test(ua());
+  }
+
+  function state() {
+    if (installed || isStandalone()) return 'installed';
+    if (deferred) return 'prompt';
+    if (isInApp()) return 'inapp';
+    if (isIOS()) return 'ios';
+    if (isChromeAndroid()) return 'menu';
+    return 'other';
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  // 크롬으로 이 화면을 바로 열어 주는 안드로이드 intent 주소
+  function chromeIntent() {
+    try {
+      var u = new URL(location.href);
+      return 'intent://' + u.host + u.pathname + (u.search || '') +
+        '#Intent;scheme=' + u.protocol.replace(':', '') +
+        ';package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end';
+    } catch (e) { return location.href; }
+  }
+
+  function btnHTML(compact) {
+    return '<button type="button" class="install-btn' + (compact ? ' compact' : '') + '" data-install="1">' +
+      '<span class="install-emoji" aria-hidden="true">📲</span>' +
+      '<span class="install-txt"><b>홈 화면에 앱 설치하기</b>' +
+      (compact ? '' : '<small>누르면 설치 창이 바로 열려요</small>') + '</span>' +
+      '<span class="install-go" aria-hidden="true">›</span></button>';
+  }
+
+  function inAppHTML(compact) {
+    var link = '<a class="install-open" href="' + esc(chromeIntent()) + '">크롬으로 열기</a>';
+    if (compact) {
+      return '<div class="install-hint compact"><b>앱으로 설치하려면 크롬이 필요해요.</b>' + link + '</div>';
+    }
+    if (isIOS()) {
+      return '<div class="install-hint"><b>지금은 앱 안에서 열린 화면이에요.</b><br>' +
+        '오른쪽 위 <em>⋯</em> → 「Safari로 열기」를 누른 뒤, 사파리에서 설치해 주세요.</div>';
+    }
+    return '<div class="install-hint"><b>지금은 앱 안에서 열린 화면이에요.</b><br>' +
+      '크롬(Chrome)으로 열면 바로 앱으로 설치할 수 있어요.' +
+      '<div class="install-actions">' + link + '</div>' +
+      '<span class="install-alt">또는 오른쪽 위 ⋯ 메뉴에서 「다른 브라우저로 열기」를 골라 주세요.</span></div>';
+  }
+
+  function iosHTML(compact) {
+    if (compact) {
+      return '<div class="install-hint compact"><b>아이폰은 사파리 공유 <em>□↑</em> → 「홈 화면에 추가」</b></div>';
+    }
+    return '<div class="install-hint"><b>아이폰·아이패드는 사파리에서 설치해요.</b><br>' +
+      '아래 공유 버튼 <em>□↑</em> → 「홈 화면에 추가」를 누르면 앱처럼 열려요.</div>';
+  }
+
+  function menuHTML(compact) {
+    if (compact) {
+      return '<div class="install-hint compact"><b>앱으로 설치하려면</b> 크롬 오른쪽 위 <em>⋮</em> → 「앱 설치」</div>';
+    }
+    return '<div class="install-hint"><b>앱으로 설치하려면</b> 크롬 오른쪽 위 <em>⋮</em> 메뉴 → ' +
+      '「앱 설치」 또는 「홈 화면에 추가」를 눌러 주세요.</div>';
+  }
+
+  function otherHTML(compact) {
+    return '<div class="install-hint compact">휴대폰 크롬(안드로이드)이나 사파리(아이폰)에서 열면 앱으로 설치할 수 있어요.</div>';
+  }
+
+  function settingsHTML(st) {
+    var body;
+    if (st === 'prompt') body = btnHTML() + '<div class="install-hint" style="margin-top:10px">설치하면 홈 화면 아이콘으로 바로 열리고, 인터넷이 느려도 화면이 먼저 떠요.</div>';
+    else if (st === 'inapp') body = inAppHTML(false);
+    else if (st === 'ios') body = iosHTML(false);
+    else if (st === 'menu') body = menuHTML(false);
+    else body = otherHTML(false);
+    return '<h3 style="margin-top:18px">📲 홈 화면에 앱 설치</h3>' + body +
+      '<p class="hint">크롬은 오른쪽 위 ⋮ → 「앱 설치」, 아이폰 사파리는 공유 □↑ → 「홈 화면에 추가」를 눌러 주세요.</p>';
+  }
+
+  function fill(el, html) {
+    if (!el) return;
+    if (!html) { el.innerHTML = ''; el.classList.add('hidden'); return; }
+    el.innerHTML = html;
+    el.classList.remove('hidden');
+  }
+
+  function render() {
+    var st = state();
+    var gate = document.getElementById('installGate');
+    var home = document.getElementById('installHome');
+    var set = document.getElementById('installSettings');
+
+    var gateHTML = '';
+    if (st === 'prompt') gateHTML = btnHTML(true);
+    else if (st === 'inapp') gateHTML = inAppHTML(true);
+    else if (st === 'ios') gateHTML = iosHTML(true);
+    fill(gate, gateHTML);
+
+    var homeHTML = '';
+    if (st === 'prompt') homeHTML = btnHTML();
+    else if (st === 'inapp') homeHTML = inAppHTML(false);
+    else if (st === 'ios') homeHTML = iosHTML(false);
+    else if (st === 'menu') homeHTML = menuHTML(true);
+    fill(home, homeHTML);
+
+    fill(set, st === 'installed' ? '' : settingsHTML(st));
+    document.documentElement.setAttribute('data-install-state', st);
+  }
+
+  async function showPrompt() {
+    if (!deferred) { render(); return false; }
+    var d = deferred;
+    deferred = null;
+    try {
+      await d.prompt();
+      var choice = await d.userChoice;
+      if (choice && choice.outcome === 'accepted') installed = true;
+    } catch (e) {}
+    render();
+    return true;
+  }
+
+  function registerSW() {
+    if (!PWA || !('serviceWorker' in navigator)) return;
+    var secure = location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    if (!secure) return;
+    var go = function () {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+    };
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go);
+  }
+
+  function bind() {
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferred = e;
+      render();
+    });
+    window.addEventListener('appinstalled', function () {
+      installed = true;
+      deferred = null;
+      render();
+    });
+    try {
+      var mq = matchMedia('(display-mode: standalone)');
+      if (mq.addEventListener) mq.addEventListener('change', render);
+      else if (mq.addListener) mq.addListener(render);
+    } catch (e) {}
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-install]') : null;
+      if (!t) return;
+      e.preventDefault();
+      showPrompt();
+    });
+  }
+
+  window.MCInstall = {
+    get state() { return state(); },
+    get deferred() { return deferred; },
+    get title() { return APP_TITLE; },
+    refresh: render,
+    prompt: showPrompt,
+    registerSW: registerSW,
+    slots: SLOTS,
+    probe: { isStandalone: isStandalone, isInApp: isInApp, isIOS: isIOS, isChromeAndroid: isChromeAndroid, chromeIntent: chromeIntent }
+  };
+
+  bind();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { render(); registerSW(); });
+  else { render(); registerSW(); }
+})();
+</script>
+</body>
+</html>
