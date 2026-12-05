@@ -108,6 +108,11 @@ header .pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet .sub{margin:0 0 14px;font-size:.88rem;color:var(--ink-soft)}
 @media (min-width:760px){.sheet{left:50%;transform:translateX(-50%);max-width:720px;border-radius:26px;bottom:20px;max-height:90dvh}}
 
+/* 편집 시트 상단 — 제목 왼쪽, 「취소」 오른쪽 (좁은 화면에서도 한 줄 유지) */
+.edhead{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:10px;min-width:0}
+.edhead h2{margin:0;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edhead .edcancel{flex:0 0 auto;white-space:nowrap;min-height:2.6rem;display:inline-flex;align-items:center}
+
 /* 편집 폼 */
 .section{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px;background:#FFFBF1}
 .section h3{font-size:.95rem;margin:0 0 8px;color:#6E4F2E;display:flex;align-items:center;gap:8px}
@@ -390,7 +395,10 @@ html.host-preview .sheet{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <div class="scrim hidden" id="scrim"></div>
 <div class="sheet hidden" id="editor" role="dialog" aria-label="카드 편집">
   <div class="grab"></div>
-  <h2 id="edTitle">새 카드</h2>
+  <div class="edhead">
+    <h2 id="edTitle">새 카드</h2>
+    <button class="btn ghost small edcancel" id="btnCancelTop" aria-label="저장하지 않고 닫기">취소</button>
+  </div>
   <p class="sub" id="edFolder">가족</p>
 
   <div class="section">
@@ -3001,6 +3009,20 @@ function setup() {
     currentSheet = null;
   }
 
+  /* 편집 취소 — 저장하지 않고 닫고, 편집 중이던 임시 상태(입력값·사진·진행 표시)를 비웁니다.
+     상단 「취소」와 하단 「취소」가 같은 동작을 씁니다. */
+  function cancelEditor() {
+    if (photoJob.busy) { toast('사진을 넣는 중이에요. 조금만 기다려 주세요'); return; }
+    S.ed = { id: null, isTemplate: false, folderId: null, media: [] };
+    photoJob = { busy: false, done: 0, total: 0 };
+    ['fName', 'fRelation', 'fFeature', 'fStory', 'fPhone'].forEach(function (id) { $(id).value = ''; });
+    $('nameHint').classList.add('hidden');
+    $('mediaWarn').classList.add('hidden');
+    $('mediaList').innerHTML = '';
+    $('mediaProg').classList.add('hidden');
+    hideSheets();
+  }
+
   function openGuide() {
     var host = $('guideList');
     host.innerHTML = '';
@@ -3063,7 +3085,8 @@ function setup() {
     $('btnUsageClose').addEventListener('click', hideSheets);
     $('btnSettings').addEventListener('click', openSettings);
     $('scrim').addEventListener('click', hideSheets);
-    $('btnCancel').addEventListener('click', hideSheets);
+    $('btnCancel').addEventListener('click', cancelEditor);
+    $('btnCancelTop').addEventListener('click', cancelEditor);
     $('btnSave').addEventListener('click', saveEditor);
     $('btnDelete').addEventListener('click', function () {
       var b = this;
