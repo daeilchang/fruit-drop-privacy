@@ -509,7 +509,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .country-item { display: flex; align-items: center; gap: 5px; padding: 8px 7px; border-radius: 10px; background: #fff8ea; border: 1.4px solid #eedfc4; font-size: calc(11px * var(--fs)); font-weight: 700; text-align: left; }
 .country-item.on { background: #e9f6f0; border-color: #8fcdbd; }
 .country-item .flagbig { font-size: calc(16px * var(--fs)); flex: none; }
-.country-item span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.country-item span { min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; word-break: keep-all; }
 .opp-strip { display: flex; gap: 6px; align-items: center; justify-content: center; font-size: calc(11px * var(--fs)); font-weight: 800; color: var(--muted); }
 .opp-strip .flagbig { font-size: calc(15px * var(--fs)); }
 .opp-strip.off { color: #b1532f; }
