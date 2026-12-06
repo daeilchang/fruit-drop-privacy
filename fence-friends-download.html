@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>담장 동물 대작전 · Fence Friends — 내려받기 / Play</title>
+<meta name="description" content="귀여운 동물 친구들과 담장을 세워 내 땅을 넓히는 7×7 두뇌 보드게임. 웹에서 바로 플레이하고, 아이폰·아이패드·안드로이드·태블릿에서 즐겨 보세요.">
+<meta name="theme-color" content="#f7eedd">
+<style>
+  @font-face { font-family: 'Jua'; src: url(assets/Jua-Regular.woff2) format('woff2'); font-display: swap; }
+  :root { --ink:#3a2d21; --soft:#6b5640; --muted:#8d7a65; --line:#ecdfc9; --teal:#2f9e8f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: 'Jua', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, -apple-system, sans-serif;
+    color: var(--ink); word-break: keep-all;
+    background:
+      radial-gradient(900px 620px at 10% -10%, #fffdf8 0%, rgba(255,253,248,0) 60%),
+      radial-gradient(800px 560px at 108% 4%, #e9f4e4 0%, rgba(233,244,228,0) 55%),
+      radial-gradient(760px 520px at 50% 116%, #f6e3c4 0%, rgba(246,227,196,0) 62%),
+      linear-gradient(165deg, #fdf9f1 0%, #f8efdf 50%, #f4e7d1 100%);
+    min-height: 100vh; -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 26px 20px 54px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  header .logo { width: 54px; height: 54px; border-radius: 15px; display: grid; place-items: center; font-size: 30px; background: linear-gradient(160deg,#fff6df,#f2d9ad); box-shadow: 0 8px 20px rgba(120,80,30,.18); }
+  header b { font-size: 19px; letter-spacing: -.3px; }
+  header small { display: block; font-family: system-ui, sans-serif; font-size: 11px; color: var(--muted); letter-spacing: .04em; font-weight: 700; }
+  .hero { background: rgba(255,252,245,.94); border: 1.5px solid var(--line); border-radius: 26px; padding: 22px 20px 20px; box-shadow: 0 16px 40px rgba(93,62,31,.14); }
+  h1 { font-size: clamp(27px, 5vw, 38px); margin: 0 0 6px; letter-spacing: -.7px; line-height: 1.15; }
+  .sub { color: var(--soft); font-size: 14px; line-height: 1.6; margin: 0 0 16px; font-family: system-ui, sans-serif; font-weight: 600; }
+  .pals { font-size: 40px; letter-spacing: 4px; margin: 2px 0 12px; }
+  .play { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 18px; border-radius: 16px; color: #fff; font-size: 18px; font-weight: 700; text-decoration: none; background: linear-gradient(180deg,#5bbcaa,#2f9e8f 55%,#237266); box-shadow: 0 12px 26px rgba(40,125,110,.33), inset 0 1px 0 rgba(255,255,255,.35); }
+  .play:active { transform: scale(.98); }
+  .note { text-align: center; color: var(--muted); font-size: 11.5px; margin: 9px 0 0; font-family: system-ui, sans-serif; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: rgba(255,252,245,.9); border: 1.5px solid var(--line); border-radius: 20px; padding: 16px 16px 14px; box-shadow: 0 8px 22px rgba(93,62,31,.09); }
+  .card h2 { font-size: 16px; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .card p, .card li { font-family: system-ui, sans-serif; font-size: 12.5px; line-height: 1.65; color: var(--soft); font-weight: 600; }
+  .card ul { margin: 6px 0 0; padding-left: 18px; }
+  .tag { display: inline-block; font-family: system-ui, sans-serif; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #eef8f2; color: #1f7565; border: 1px solid #bfe0cf; vertical-align: 2px; }
+  .tag.soon { background: #fff6dc; color: #8a5e12; border-color: #eccd82; }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  @media (max-width: 620px) { .shots { grid-template-columns: repeat(2, 1fr); } }
+  .shots img { width: 100%; display: block; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; box-shadow: 0 8px 18px rgba(93,62,31,.12); }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
+  .links a { font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700; color: #6f5b46; text-decoration: none; padding: 9px 13px; border-radius: 999px; background: rgba(255,255,255,.7); border: 1.5px solid rgba(217,196,163,.8); }
+  footer { text-align: center; color: var(--muted); font-family: system-ui, sans-serif; font-size: 11px; margin-top: 22px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="logo">🐰</span>
+    <div><b>담장 동물 대작전</b><small>FENCE FRIENDS · LAND BATTLE</small></div>
+  </header>
+
+  <section class="hero">
+    <div class="pals">🦊 🐰 🐻 🐼 🐧 🐶 🐱</div>
+    <h1>귀여운 동물과 함께<br>담장 세우고 땅 넓히기</h1>
+    <p class="sub">7×7 판에서 직진 말(□)과 꺾기 말(○)을 움직이고, 한 수마다 담장을 세워 내 땅을 넓히는 두뇌 보드게임입니다. 혼자서 AI와, 한 기기에서 친구와, 또는 온라인으로 전 세계 친구와 겨룰 수 있어요. 두뇌 퍼즐 20단계와 오늘의 퍼즐도 들어 있습니다.</p>
+    <a class="play" href="./fence-friends.html">▶ 웹에서 바로 플레이</a>
+    <p class="note">Play instantly in your browser · iPhone · iPad · Android · Galaxy Book</p>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>💻 웹에서 하기 <span class="tag">지금 가능</span></h2>
+      <p>아래 버튼을 누르면 설치 없이 바로 시작합니다. 태블릿·넓은 화면에서는 게임판 옆에 점수·차례 패널이 열리고, 패널을 감추면 판이 화면을 가득 채웁니다.</p>
+      <ul>
+        <li>아이폰·아이패드: 공유 → 홈 화면에 추가</li>
+        <li>안드로이드·갤럭시북: Chrome 메뉴 → 앱 설치</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>📱 앱으로 받기 <span class="tag soon">준비 중</span></h2>
+      <p>App Store와 Google Play 등록을 준비하고 있습니다. 그동안은 웹에서 같은 게임을 그대로 즐길 수 있어요. 오프라인에서도 열리도록 한 파일로 만들어 두었습니다.</p>
+    </section>
+    <section class="card">
+      <h2>🎮 이런 게임이에요</h2>
+      <ul>
+        <li>동물 7종 · 담장 스킨 4종 수집</li>
+        <li>보너스 지형(당근·점프 발판·바위)</li>
+        <li>두뇌 퍼즐 20단계 + 오늘의 퍼즐</li>
+        <li>연승·티어, 큰 땅 완성 연출</li>
+        <li>결과 한 컷 카드 + QR 공유</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>🌍 Languages</h2>
+      <p>한국어, English, 日本語, 中文, Español, Français, Deutsch, Português, Русский, Italiano, Tiếng Việt, ไทย, Bahasa Indonesia, العربية, हिन्दी, Türkçe, Nederlands, Polski, Svenska, Dansk, Suomi, Norsk, Čeština, Ελληνικά, Magyar, Română, Українська, עברית, فارسی, Filipino, Bahasa Melayu — 32개 언어.</p>
+    </section>
+  </div>
+
+  <div class="shots">
+    <img src="./fence-friends-shot-home.png" alt="홈 화면">
+    <img src="./fence-friends-shot-play.png" alt="대국 화면">
+    <img src="./fence-friends-shot-tablet.png" alt="태블릿 대시보드">
+  </div>
+
+  <div class="links">
+    <a href="./fence-friends.html">바로 플레이</a>
+    <a href="./fence-friends-privacy.html">개인정보처리방침</a>
+    <a href="./download.html">다른 게임 내려받기</a>
+    <a href="mailto:daeil.chang@gmail.com">문의하기</a>
+  </div>
+
+  <footer>
+    담장 동물 대작전 · Fence Friends: Land Battle<br>
+    © 2026 daeilchang · 문의 daeil.chang@gmail.com
+  </footer>
+</div>
+</body>
+</html>
