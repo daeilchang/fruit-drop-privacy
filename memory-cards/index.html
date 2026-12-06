@@ -143,34 +143,29 @@ img,video{display:block;max-width:100%}
 .video-panel .e{font-size:3.2rem}
 .video-panel b{font-family:'Jua','Pretendard',sans-serif;font-size:1.15rem;color:#7A531F}
 
-/* ───────── 연습 화면 ───────── */
-/* 사파리 주소창이 떠 있는 가장 작은 화면(svh)을 기준으로 삼아, 이전·다음 버튼까지
+/* ───────── 카드 화면 (사진 · 이름 · 관계 + 기억난다·안난다) ───────── */
+/* 사파리 주소창이 떠 있는 가장 작은 화면(svh)을 기준으로 삼아, 아래 버튼까지
    스크롤 없이 한 화면에 들어오게 합니다. 주소창이 사라진 화면(dvh)도 함께 받습니다. */
 .practice{display:flex;flex-direction:column;height:100vh;height:100svh;max-height:100svh;overflow:hidden;padding-bottom:var(--host-gap,0px)}
 @supports (height:100dvh){.practice{height:100dvh;max-height:100dvh}}
-/* 바깥 여백은 최소로 — 화면을 사진과 글씨에 내줍니다. */
-.pbar{padding:calc(3px + env(safe-area-inset-top)) 8px 1px;display:flex;align-items:center;gap:6px}
-.pbar .where{flex:1;text-align:center;font-size:1rem;color:var(--ink-soft);font-weight:700;line-height:1.2}
-.pbar .icon-btn{width:2.6rem;height:2.6rem;font-size:1.1rem;border-radius:.85rem;flex:0 0 auto}
-.progress-track{height:4px;margin:0 8px 0;border-radius:99px;background:#EBD9C2;overflow:hidden}
-.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#E2A93F,#BC5F3B);border-radius:99px;transition:width .35s ease}
+/* 위쪽에는 설정 버튼 하나만 — 오른쪽 끝에 작게 둡니다. */
+.pbar{padding:calc(2px + env(safe-area-inset-top)) 8px 0;display:flex;align-items:center;justify-content:flex-end}
+.pbar .icon-btn{width:2.6rem;height:2.6rem;font-size:1.05rem;border-radius:.85rem;flex:0 0 auto;opacity:.9}
 
-/* 카드 한 장: 사진 → 이름·관계·이야기 → 버튼 순서로 위에서 아래로 쌓고,
-   화면이 모자라면 이 영역만 자연스럽게 아래로 스크롤됩니다(사진은 찌그러지지 않음). */
+/* 카드 한 장: 사진 → 이름·관계 → 기억난다·안난다 순서로 위에서 아래로 쌓습니다. */
 .stage{
   flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden;
-  overscroll-behavior:contain;padding:2px 6px 0;max-width:980px;margin:0 auto;width:100%
+  overscroll-behavior:contain;padding:2px 6px 0;max-width:980px;margin:0 auto;width:100%;gap:6px
 }
 .card-wrap{flex:1 1 auto;display:flex;flex-direction:column;gap:6px;min-height:0;animation:cardIn .28s ease both;padding-bottom:0}
 @keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
-/* 사진 영역: 카드에서 사진이 가장 크게 보이도록 남는 높이를 모두 사진에 줍니다.
-   사진은 절대 잘리지 않고(object-fit:contain) 세로·가로 모두 전체가 보입니다. */
+/* 사진 영역: 남는 높이를 모두 사진에 줍니다. 사진은 절대 잘리지 않고(object-fit:contain)
+   세로·가로 모두 전체가 보입니다. */
 .media{
   position:relative;flex:1 1 auto;width:100%;min-height:5rem;
   border-radius:16px;overflow:hidden;background:#F1E1C6;display:grid;place-items:center;box-shadow:0 6px 18px rgba(120,84,48,.12)
 }
-/* 아주 긴 이야기처럼 내용이 한 화면을 넘을 때만: 사진을 더 줄이고 내용 칸이 스크롤됩니다.
-   (보통 길이에서는 이 클래스가 붙지 않아 이름·내용이 절대 잘리지 않습니다.) */
+/* 화면이 아주 낮을 때만 사진을 더 줄이고 이름·관계 칸이 스크롤됩니다. */
 .card-wrap.tight .media{min-height:3.5rem;border-radius:12px}
 .card-wrap.tight .info{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .media img,.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -181,87 +176,40 @@ img,video{display:block;max-width:100%}
 .photo-layer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .photo-loading{position:absolute;inset:0;justify-content:center;background:rgba(247,235,216,.72);z-index:1}
 .media video{background:#231a13}
-.media .noimg{display:flex;flex-direction:column;align-items:center;gap:8px;color:#A98B5F;font-size:.95rem}
+.media .noimg{display:flex;flex-direction:column;align-items:center;gap:8px;color:#A98B5F;font-size:.95rem;text-align:center;padding:0 18px}
 .media .noimg .e{font-size:3rem}
-.media .playhint{
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  background:rgba(46,36,28,.72);color:#fff;border-radius:99px;padding:14px 22px;font-size:1.1rem;
-  display:flex;align-items:center;gap:8px;pointer-events:none
-}
-.media-tools{position:absolute;right:10px;top:10px;display:flex;gap:8px;z-index:3}
-.media-tools .mini-btn{display:inline-flex;align-items:center;gap:6px;min-height:2.5rem;padding:8px 14px;font-size:.92rem}
-.photo-head{position:absolute;left:10px;top:10px;background:rgba(255,252,245,.94);border-radius:99px;padding:7px 13px;font-size:.85rem;font-weight:800;color:#6B5232;box-shadow:0 2px 8px rgba(0,0,0,.14);z-index:2}
-.photo-tap{position:absolute;top:0;bottom:0;width:26%;background:transparent;border:0;z-index:1}
-.photo-tap.l{left:0}.photo-tap.r{right:0}
-.photo-open{position:absolute;left:26%;right:26%;top:0;bottom:0;background:transparent;border:0;z-index:1}
-.photo-dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:7px;pointer-events:none;z-index:2}
-.photo-dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 1px 3px rgba(0,0,0,.3)}
-.photo-dots i.on{background:#fff;width:26px;border-radius:99px}
-/* 사진이 많을 때(20장)는 점을 작게 해 한 줄에 다 보이게 합니다. */
-.photo-dots.many{gap:4px}
-.photo-dots.many i{width:6px;height:6px}
-.photo-dots.many i.on{width:16px}
-.photo-strip{display:flex;gap:8px;justify-content:center;padding:2px 0 0}
-.photo-strip button{min-height:2.4rem;padding:0 14px;border-radius:99px;background:#F6E7D0;border:1.5px solid #E6D0AE;font-size:.9rem;font-weight:800;color:#7A531F}
+/* 사진 어디를 눌러도 크게 보기가 열립니다 — 사진 위에 버튼을 겹쳐 두지 않습니다. */
+.photo-open{position:absolute;inset:0;background:transparent;border:0;z-index:1}
 .info-list{display:flex;flex-direction:column;gap:14px}
 .info-item b{display:block;font-size:1.02rem;color:var(--terra-deep)}
 .info-item p{margin:.25rem 0 0;font-size:.92rem;line-height:1.6;color:var(--ink-soft)}
-.mini-btn{background:rgba(255,252,245,.94);border-radius:99px;padding:9px 14px;font-size:.9rem;font-weight:600;color:var(--ink);box-shadow:0 3px 10px rgba(0,0,0,.16)}
 
-/* 이름·관계·이야기 — 자연스러운 높이를 그대로 차지해 잘리지 않습니다. */
+/* 이름·관계 — 자연스러운 높이를 그대로 차지해 잘리지 않습니다. */
 .info{padding:0 1px;min-height:0;flex:0 0 auto;overflow:visible}
-.name-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.name{font-family:'Jua','Pretendard',sans-serif;font-size:2.2rem;line-height:1.12;color:var(--ink);letter-spacing:-.02em;word-break:keep-all;overflow-wrap:break-word}
-.name.masked{color:#B9A283;letter-spacing:.06em}
+.name-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.name{font-family:'Jua','Pretendard',sans-serif;font-size:2.4rem;line-height:1.12;color:var(--ink);letter-spacing:-.02em;word-break:keep-all;overflow-wrap:break-word}
 .relation{
-  display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:99px;
-  background:#FBE6CE;color:#8E4A28;font-size:1.14rem;font-weight:800;line-height:1.25;
+  display:inline-flex;align-items:center;gap:5px;padding:5px 14px;border-radius:99px;
+  background:#FBE6CE;color:#8E4A28;font-size:1.2rem;font-weight:800;line-height:1.25;
   word-break:keep-all;overflow-wrap:break-word
 }
-.cue{margin:.25rem 0 0;font-size:1.3rem;font-weight:800;color:#8A5A2B;letter-spacing:.04em}
-.feature{margin:.25rem 0 0;font-size:1.1rem;line-height:1.4;color:#8B6B45;background:#FBF0DC;border-left:5px solid #E7C88E;border-radius:10px;padding:7px 12px;word-break:keep-all;overflow-wrap:break-word}
-.story{margin:.3rem 0 0;font-size:1.28rem;line-height:1.42;color:#3C2F24;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word}
-.story.empty{color:#A08A70;font-size:1.14rem}
-.tts-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.tts-row:empty{display:none}
-.tts-btn{
-  display:inline-flex;align-items:center;gap:8px;min-height:2.9rem;padding:8px 16px;
-  border-radius:99px;background:#FFF6E4;border:2px solid #EBCF9E;color:#7A531F;font-size:1.04rem;font-weight:700
-}
-.tts-btn:active{transform:scale(.98)}
-.tts-btn.playing{background:#F8E1B4}
 
+/* 기억난다 · 안난다 — 둘뿐인 큰 버튼. 누르면 곧바로 다음 카드로 넘어갑니다. */
 .hearts{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:0 0 auto;
-  padding:2px 0 0
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:0 0 auto;
+  padding:4px 0 calc(8px + env(safe-area-inset-bottom))
 }
 .heart{
-  min-height:3.5rem;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
-  padding:4px 2px;
-  background:var(--paper);border:2px solid var(--line);box-shadow:0 4px 12px rgba(120,84,48,.1);
-  transition:transform .12s ease, background .12s ease, border-color .12s ease
+  min-height:5rem;border-radius:20px;display:flex;align-items:center;justify-content:center;
+  padding:8px 6px;font-family:'Jua','Pretendard',sans-serif;font-size:1.55rem;font-weight:800;
+  letter-spacing:-.01em;line-height:1.15;white-space:nowrap;word-break:keep-all;
+  transition:transform .12s ease, filter .12s ease
 }
-.heart .e{font-size:1.32rem;line-height:1.1}
-.heart .l{font-size:1rem;font-weight:800;line-height:1.2;white-space:nowrap;word-break:keep-all;letter-spacing:-.01em}
-.heart .s{max-width:100%;font-size:.62rem;line-height:1.25;color:var(--ink-soft);white-space:nowrap;word-break:keep-all;overflow:hidden;text-overflow:ellipsis}
 .heart:active{transform:scale(.97)}
-.heart.red{border-color:#F0C9C6}
-.heart.red .l{color:var(--heart-red)}
-.heart.green{border-color:#C7E2CE}
-.heart.green .l{color:var(--heart-green)}
-.heart.yellow{border-color:#F3DFA9}
-.heart.yellow .l{color:#B9820D}
+.heart.know{background:linear-gradient(160deg,#57A96C,#3E8A55);color:#FFFFFF;border:2px solid #357E4A;box-shadow:0 8px 20px rgba(52,120,76,.26)}
+.heart.again{background:#FFF8EA;color:#7A4A1F;border:2.5px solid #DFC198;box-shadow:0 6px 16px rgba(120,84,48,.12)}
 .heart.picked{animation:picked .4s ease}
 @keyframes picked{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
-
-.nav-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:0 0 auto;padding:2px 0 calc(3px + env(safe-area-inset-bottom))}
-.nav-btn{
-  min-height:2.9rem;border-radius:14px;background:var(--paper);border:2px solid var(--line);
-  font-size:1.06rem;font-weight:800;color:#5B4735;display:flex;align-items:center;justify-content:center;gap:6px;
-  box-shadow:0 3px 10px rgba(120,84,48,.1)
-}
-.nav-btn:active{transform:scale(.98)}
-.nav-btn[disabled]{opacity:.45}
 
 /* ───────── 격려 화면 ───────── */
 .done{
@@ -319,19 +267,11 @@ img,video{display:block;max-width:100%}
 @media (min-width:820px){
   .home{padding:10px 34px 46px;gap:22px}
   .folders{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .name{font-size:3rem}
-  .story{font-size:1.45rem}
-  .stage{padding:8px 30px 0}
-  .heart{min-height:5.6rem}
-  .card-wrap{flex-direction:row;align-items:stretch;gap:26px;min-height:0}
-  .media{flex:1.15 1 0;width:auto;height:auto;max-height:none;min-height:0;align-self:stretch;aspect-ratio:auto}
-  .info{flex:1 1 0;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;min-width:0}
-  .photo-strip{justify-content:flex-start}
-  .card-wrap .media{flex:1.15 1 0;min-height:0}
-  .card-wrap .side{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;min-width:0}
-  .hearts{padding:12px 6px 4px}
-  .heart{min-height:5.4rem}
-  .nav-row{grid-template-columns:1fr 1fr;max-width:520px;margin:0 auto;width:100%}
+  .name{font-size:3.2rem}
+  .relation{font-size:1.4rem;padding:6px 18px}
+  .stage{padding:8px 30px 0;gap:12px}
+  .hearts{gap:18px;padding:6px 6px calc(14px + env(safe-area-inset-bottom))}
+  .heart{min-height:6rem;font-size:1.9rem;border-radius:24px}
 }
 @media (min-width:1200px){
   .home{max-width:1080px}
@@ -373,42 +313,6 @@ img,video{display:block;max-width:100%}
   border-radius:99px;padding:6px 11px;font-weight:700
 }
 .homestats b{color:var(--terra-deep);font-size:.98rem}
-.praise{
-  position:fixed;left:50%;bottom:calc(168px + env(safe-area-inset-bottom));transform:translateX(-50%);
-  z-index:30;display:flex;align-items:center;gap:10px;width:max-content;max-width:min(92vw,27rem);
-  padding:13px 18px;border-radius:20px;background:#FFF8E8;border:2px solid #F0D8A6;
-  box-shadow:0 12px 30px rgba(120,84,48,.2);color:#6B4A22;font-size:.98rem;font-weight:700;
-  animation:praiseIn .32s ease both;text-align:left
-}
-.praise .pe{font-size:1.35rem}
-.praise.hide{animation:praiseOut .32s ease both}
-@keyframes praiseIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
-@keyframes praiseOut{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-10px)}}
-.petals{position:fixed;inset:0;pointer-events:none;z-index:29;overflow:hidden}
-.petals i{position:absolute;font-size:1.3rem;animation:petalUp 1.7s ease-out forwards;opacity:.95}
-@keyframes petalUp{
-  0%{transform:translateY(0) scale(.7) rotate(0deg);opacity:0}
-  18%{opacity:1}
-  100%{transform:translateY(-170px) scale(1.1) rotate(28deg);opacity:0}
-}
-@media (prefers-reduced-motion:reduce){.praise,.petals i{animation:none}}
-
-
-/* 카드 아래 버튼 줄: 듣기 + (전화번호가 있으면) 전화·문자 — 아이콘과 글자를 가로 한 줄로 */
-.action-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 0;flex:0 0 auto}
-.action-row.solo{grid-template-columns:1fr}
-.action-btn{
-  min-height:2.8rem;border-radius:14px;display:flex;flex-direction:row;align-items:center;justify-content:center;
-  gap:5px;padding:4px 6px;font-size:1.02rem;line-height:1.1;font-weight:800;text-decoration:none;
-  white-space:nowrap;border:2px solid var(--line);background:var(--paper);color:#5B4735;box-shadow:0 3px 10px rgba(120,84,48,.1)
-}
-.action-btn span{white-space:nowrap}
-.action-btn:active{transform:scale(.98)}
-.action-btn.listen{background:#FFF6E4;border-color:#EBCF9E;color:#7A531F}
-.action-btn.call{background:#E8F4E9;color:#25603A;border-color:#BEDFC5}
-.action-btn.sms{background:#EAF1FB;color:#274B76;border-color:#C4D7EE}
-.action-btn.playing{background:#F8E1B4}
-@media (min-width:820px){.action-row{width:100%;max-width:36rem;margin:8px auto 0}}
 
 
 /* 좁은 화면: 글자 크기·장수 고르기는 설명 아래에 크게 */
@@ -423,7 +327,6 @@ img,video{display:block;max-width:100%}
    단, 연습 화면에서는 이전·다음 버튼이 화면 밖으로 밀리지 않게 여백을 최소로 둡니다. */
 html.host-preview .home{padding-bottom:118px}
 html.host-preview .practice{padding-bottom:var(--host-gap,0px)}
-html.host-preview .nav-row{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 html.host-preview .sheet{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 
 /* ───────── 사진 크게 보기 ───────── */
@@ -538,6 +441,14 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
 .ed-cancel{background:#F3E6D2;color:#5B4735}
 .ed-save{background:linear-gradient(160deg,#D9744B,#B25534);color:#FFF8EE;box-shadow:0 8px 18px rgba(156,72,40,.22)}
 .ed-save[disabled]{opacity:.6}
+
+/* 설정 안 「내가 남긴 기억」 목록 */
+.mine-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.mine-item{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:#FFFBF2;border:1.5px solid var(--line)}
+.mine-tx{flex:1;min-width:0}
+.mine-tx b{display:block;font-size:1rem;color:var(--ink);word-break:keep-all}
+.mine-tx span{display:block;font-size:.85rem;color:var(--ink-soft);margin-top:1px;word-break:keep-all}
+.mine-item .mine-btn{flex:0 0 auto;min-height:2.7rem;padding:0 12px;font-size:.9rem;width:auto}
 
 /* 지우기 확인 */
 .cf-scrim{position:fixed;inset:0;z-index:74;background:rgba(46,36,28,.5);backdrop-filter:blur(2px)}
@@ -686,69 +597,33 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
 
       <div class="tipbox" id="tipBox">
         <span class="e">💡</span>
-        <div>이름이 바로 생각나지 않아도 괜찮아요. 카드에는 늘 이름과 관계가 함께 보여요. <b>소리로 듣기</b>를 누르면 천천히 읽어 드려요.</div>
+        <div>이름이 바로 생각나지 않아도 괜찮아요. 카드에는 늘 사진과 함께 이름·관계가 보여요. 기억나면 <b>기억난다</b>, 아니면 <b>안난다</b>를 누르면 다음 카드로 넘어가요.</div>
       </div>
     </div>
   </section>
 
-  <!-- ───── 카드 보기 ───── -->
+  <!-- ───── 카드 보기 (사진 · 이름 · 관계 + 기억난다·안난다) ───── -->
   <section id="practiceScreen" class="practice hidden">
+    <!-- 카드 화면 위에는 설정 하나만 둡니다. -->
     <div class="pbar">
-      <button class="icon-btn" id="btnHome" aria-label="처음으로">⌂</button>
-      <div class="where" id="where">가족</div>
       <button class="icon-btn" id="btnSettings2" aria-label="설정">⚙️</button>
     </div>
-    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-    <div class="save-chip hidden" id="saveChip" aria-live="polite"><span class="e">🖼️</span><span id="saveChipText">사진을 기기에 저장하고 있어요…</span></div>
-    <div class="praise hidden" id="praise" aria-live="polite"><span class="pe">🌸</span><b id="praiseText"></b></div>
-    <div class="petals" id="petals" aria-hidden="true"></div>
 
     <div class="stage" id="stage">
       <div class="card-wrap" id="cardWrap">
         <div class="media" id="media"></div>
-        <!-- 동영상은 기기에 저장하지 않고, 누를 때마다 드라이브에서 엽니다 -->
-        <div class="video-row hidden" id="videoRow"></div>
         <div class="info">
           <div class="name-row">
             <div class="name" id="cName">이름</div>
             <span class="relation" id="cRelation">관계</span>
           </div>
-          <p class="cue hidden" id="cCue"></p>
-          <p class="feature hidden" id="cFeature"></p>
-          <p class="story" id="cStory"></p>
-          <div class="tts-row">
-            <button class="tts-btn hidden" id="btnReveal">이름 보기</button>
-          </div>
-          <!-- 내가 직접 남긴 카드에만 보이는 고치기·지우기 -->
-          <div class="mine-row hidden" id="mineRow">
-            <button class="mine-btn" id="btnEditCard">✏️ 고치기</button>
-            <button class="mine-btn del" id="btnDelCard">🗑️ 지우기</button>
-          </div>
         </div>
       </div>
 
-      <!-- 카드 아래 늘 보이는 버튼: 소리로 듣기 + (전화번호가 있으면) 전화·문자 -->
-      <div class="action-row solo" id="actionRow">
-        <button class="action-btn listen" id="btnTTS" aria-label="소리로 듣기">🔊 <span>듣기</span></button>
-        <a class="action-btn call hidden" id="btnCall" href="#" aria-label="전화 걸기">📞 <span>전화</span></a>
-        <a class="action-btn sms hidden" id="btnSms" href="#" aria-label="문자 보내기">💬 <span>문자</span></a>
-      </div>
-
+      <!-- 기억에 관한 버튼은 둘뿐 — 누르면 곧바로 다음 카드로 넘어갑니다. -->
       <div class="hearts" id="hearts">
-        <button class="heart red" data-r="red" aria-label="기억 남 · 다음에 천천히">
-          <span class="e">❤️</span><span class="l">기억 남</span><span class="s">천천히</span>
-        </button>
-        <button class="heart green" data-r="green" aria-label="가물가물 · 내일 다시">
-          <span class="e">💚</span><span class="l">가물가물</span><span class="s">내일 다시</span>
-        </button>
-        <button class="heart yellow" data-r="yellow" aria-label="기억할게 · 자주 보여 주기">
-          <span class="e">💛</span><span class="l">기억할게</span><span class="s">자주 보기</span>
-        </button>
-      </div>
-
-      <div class="nav-row">
-        <button class="nav-btn" id="btnPrev">‹ 이전</button>
-        <button class="nav-btn" id="btnNext">다음 ›</button>
+        <button class="heart know" id="btnKnow" aria-label="기억난다">기억난다</button>
+        <button class="heart again" id="btnAgain" aria-label="안난다">안난다</button>
       </div>
 
       <div class="done hidden" id="donePane">
@@ -780,15 +655,11 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
   <h3>설정</h3>
 
   <div class="row">
-    <div class="lab"><b>살짝 떠올려 보기</b><span>기본은 꺼져 있어요. 켜면 관계와 이름 첫 글자만 먼저 보여 주고, 누르면 바로 전체가 열려요.</span></div>
-    <button class="switch" id="swHide" aria-label="살짝 떠올려 보기"></button>
-  </div>
-  <div class="row">
-    <div class="lab"><b>카드가 바뀌면 소리로 읽기</b><span>이름·관계·이야기를 천천히 읽어 드려요.</span></div>
+    <div class="lab"><b>카드가 바뀌면 이름 읽어 주기</b><span>이름과 관계를 천천히 읽어 드려요.</span></div>
     <button class="switch" id="swAuto" aria-label="자동 읽기"></button>
   </div>
   <div class="row">
-    <div class="lab"><b>칭찬 소리</b><span>하트를 누르면 부드러운 종소리로 응원해 드려요.</span></div>
+    <div class="lab"><b>칭찬 소리</b><span>기억난다를 누르면 부드러운 종소리로 응원해 드려요.</span></div>
     <button class="switch" id="swPraise" aria-label="칭찬 소리"></button>
   </div>
   <div class="row">
@@ -804,12 +675,19 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     </div>
   </div>
 
+  <!-- 카드 화면에 없는 홈·폴더 선택으로 가는 길 -->
+  <h3 style="margin-top:18px">폴더에서 골라 보기</h3>
+  <p class="hint">처음 화면으로 돌아가 보고 싶은 폴더를 고를 수 있어요.</p>
+  <div class="sheet-actions">
+    <button class="primary" id="btnGoHome">처음 화면(폴더)으로</button>
+  </div>
+
   <!-- 홈 화면에 앱 설치 (설정 안에서도 늘 안내) -->
   <div class="install-slot hidden" id="installSettings"></div>
 
   <h3 style="margin-top:18px">사진 저장</h3>
   <p class="hint" id="saveLine">아직 확인하지 않았어요.</p>
-  <p class="hint">사진은 이 기기에 모두 받아 두어 인터넷이 없어도 바로 볼 수 있어요. 동영상은 기기에 저장하지 않고 누를 때마다 열어요.</p>
+  <p class="hint">사진은 이 기기에 모두 받아 두어 인터넷이 없어도 바로 볼 수 있어요. 동영상은 기기에 저장하지 않고, 동영상 카드를 누를 때 드라이브에서 열려요.</p>
   <div class="sheet-actions">
     <button class="plain" id="btnSaveNow">빠진 사진 다시 받기</button>
   </div>
@@ -835,10 +713,14 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     </div>
   </details>
 
+  <h3 style="margin-top:22px">내가 남긴 기억</h3>
+  <p class="hint">이 기기에 직접 적어 둔 기억을 고치거나 지울 수 있어요.</p>
+  <div class="mine-list" id="mineList"></div>
+
   <h3 style="margin-top:22px">기록</h3>
   <p class="hint" id="statLine">아직 기록이 없어요.</p>
   <div class="sheet-actions">
-    <button class="plain" id="btnReset">하트 기록 지우기</button>
+    <button class="plain" id="btnReset">기억 기록 지우기</button>
     <button class="plain" id="btnInfo">재활 원리 안내</button>
     <button class="plain" id="btnClose">닫기</button>
   </div>
@@ -852,27 +734,27 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
   <div class="info-list">
     <div class="info-item">
       <b>무오류 학습 (Errorless Learning)</b>
-      <p>틀린 기억이 굳지 않도록, 처음부터 정답인 이름·관계·이야기를 함께 보여 드려요. '살짝 떠올려 보기'를 켜도 관계와 이름 첫 글자 같은 단서를 먼저 보여 주고, 누르면 바로 전체가 열려요.</p>
+      <p>틀린 기억이 굳지 않도록, 처음부터 정답인 사진·이름·관계를 함께 보여 드려요. 외우지 못해도 괜찮도록 카드에는 늘 정답이 함께 있습니다.</p>
     </div>
     <div class="info-item">
       <b>시간차 회상 (Spaced Retrieval)</b>
-      <p>❤️를 세 번 연속 받으면 안정된 것으로 보고 복습 간격을 1일 → 3일 → 7일 → 14일 → 30일로 넓혀요. 💚나 💛가 나오면 한 단계 되돌려 다시 자주 봐요.</p>
+      <p>「기억난다」를 세 번 연속 받으면 안정된 것으로 보고 복습 간격을 1일 → 3일 → 7일 → 14일 → 30일로 넓혀요. 「안난다」를 받으면 한 단계 되돌려 내일 다시 보여 드리고, 그 묶음 안에서도 몇 장 뒤에 다시 넣어요.</p>
     </div>
     <div class="info-item">
       <b>사이를 채운 간격 (Filled Intervals)</b>
-      <p>같은 카드를 연달아 내지 않고, 💛는 두 장 뒤, 💚는 네댓 장 뒤에 다른 카드들 사이로 다시 넣어요.</p>
+      <p>같은 카드를 연달아 내지 않고, 「안난다」한 카드는 네댓 장 뒤에 다른 카드들 사이로 다시 넣어요.</p>
     </div>
     <div class="info-item">
       <b>의미 연상과 연속 장면</b>
-      <p>이름만이 아니라 '기억을 이어 주는 특징'과 최근 있었던 일을 함께 담고, 사진을 여러 장 순서대로 보며 맥락을 떠올려요.</p>
+      <p>이름과 관계를 큰 글씨로 함께 보여 주고, 사진을 여러 장 순서대로 보며 맥락을 떠올려요.</p>
     </div>
     <div class="info-item">
       <b>따뜻한 성취 피드백</b>
-      <p>점수나 오답 대신, 기억해 내셨을 때 구체적으로 칭찬해 드리고(연속으로 기억하면 그 횟수도 함께), 가물가물하거나 다시 보겠다고 하셔도 낙담하지 않도록 응원해 드려요. 오늘 기억하신 카드 수와 안정권에 오른 기억 수를 보여 드려 스스로의 진전을 느끼실 수 있게 했어요.</p>
+      <p>점수나 오답 대신, 기억해 내셨을 때 부드러운 종소리로 응원하고, 눌렀을 때마다 다음 카드로 가볍게 넘어가요. 오늘 기억하신 카드 수와 안정권에 오른 기억 수를 보여 드려 스스로의 진전을 느끼실 수 있게 했어요.</p>
     </div>
     <div class="info-item">
       <b>뇌 피로와 손 떨림 배려</b>
-      <p>한 번에 5~8장씩 짧게 끝내고 따뜻하게 격려해요. 점수·타이머·오답 표시는 없어요. 버튼은 크고, 잦은 두 번 누름은 잠시 막아요.</p>
+      <p>한 번에 5~8장씩 짧게 끝내고 따뜻하게 격려해요. 점수·타이머·오답 표시는 없어요. 버튼은 화면에 둘뿐이라 찾기 쉽고, 잦은 두 번 누름은 잠시 막아요.</p>
     </div>
   </div>
   <p class="hint" style="margin-top:14px">참고 문헌: Brush &amp; Camp (1998), Spaced retrieval during cognitive rehabilitation · Powell et al. (2011), spaced retrieval for memory impairment · Bourgeois et al. (2007) · Haslam et al. (2011), errorless learning · Thoene &amp; Glisky (1995) · Khachatoorian et al. (2021). 이 안내는 재활의 참고 자료이며, 진료를 대신하지 않습니다.</p>
@@ -1144,7 +1026,7 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
 
-  var DEFAULT_SETTINGS = { bridgeUrl: DEFAULT_BRIDGE_URL, pin: '', hideName: false, autoRead: false, praiseSound: true, scale: 1, chunk: 6 };
+  var DEFAULT_SETTINGS = { bridgeUrl: DEFAULT_BRIDGE_URL, pin: '', autoRead: false, praiseSound: true, scale: 1, chunk: 6 };
 
   /* ───────── 내가 직접 남긴 기억 (이 기기 저장 + 드라이브 병합) ───────── */
   var MINE_FOLDER_ID = 'f_mine';
@@ -1668,11 +1550,6 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
       var p = $('savePct'); if (p) p.textContent = PH.total ? (doneAll ? '완료' : pct + '%') : '';
       var ic = $('saveIcon'); if (ic) ic.textContent = doneAll ? '✅' : '🖼️';
     }
-    var chip = $('saveChip');
-    if (chip) {
-      chip.classList.toggle('hidden', !(PH.total > 0 && PH.state === 'running'));
-      var ct = $('saveChipText'); if (ct) ct.textContent = txt;
-    }
     var line = $('saveLine');
     if (line) line.textContent = txt || '아직 저장할 사진이 없어요.';
   }
@@ -1774,40 +1651,6 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
   function videoUrl(m) {
     if (m && m.fileId) return 'https://drive.google.com/file/d/' + encodeURIComponent(m.fileId) + '/view';
     return '';
-  }
-
-  // 동영상은 기기에 저장하지 않고, 누를 때마다 드라이브에서 열립니다.
-  function renderVideos(card, vids) {
-    var row = $('videoRow');
-    if (!row) return;
-    row.innerHTML = '';
-    var n = 0;
-    (vids || []).forEach(function (m, i) {
-      var href = videoUrl(m);
-      if (!href) return;
-      var a = document.createElement('a');
-      a.className = 'video-link';
-      a.href = href;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.setAttribute('aria-label', '동영상 보기 (새 창에서 열림)');
-      a.innerHTML = '<span class="e">🎬</span><span class="t"><b>동영상 보기' +
-        ((vids.length > 1) ? ' ' + (i + 1) : '') + '</b><small>누르면 드라이브에서 열려요<br>기기에 저장하지 않아요</small></span><span class="go">›</span>';
-      row.appendChild(a);
-      n++;
-    });
-    row.classList.toggle('hidden', !n);
-  }
-
-  function videoPanel(card, vids) {
-    var host = $('media');
-    var d = document.createElement('div');
-    d.className = 'video-panel';
-    var e = document.createElement('span'); e.className = 'e'; e.textContent = '🎬';
-    var b = document.createElement('b'); b.textContent = '동영상이 있는 카드예요';
-    var s = document.createElement('span'); s.textContent = '아래 「동영상 보기」를 누르면 열려요.';
-    d.appendChild(e); d.appendChild(b); d.appendChild(s);
-    host.appendChild(d);
   }
 
   function jsonp(url, params, timeoutMs) {
@@ -2188,7 +2031,6 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     if (PH.total && !PH.running && PH.state !== 'done') preloadPhotos();
     $('homeScreen').classList.add('hidden');
     $('practiceScreen').classList.remove('hidden');
-    $('where').textContent = title || '오늘의 기억 연습';
     $('donePane').classList.add('hidden');
     $('cardWrap').classList.remove('hidden');
     renderCard();
@@ -2200,18 +2042,6 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     return null;
   }
 
-  function maskName(name) {
-    var chars = Array.from(name || '');
-    if (!chars.length) return '○○';
-    if (chars.length === 1) return chars[0] + '○';
-    return chars[0] + '○'.repeat(chars.length - 1);
-  }
-
-  function telHref(phone) {
-    var p = String(phone || '').replace(/[^0-9+]/g, '');
-    return p ? 'tel:' + p : '';
-  }
-
   function renderCard() {
     var s = S.session;
     if (!s) return;
@@ -2221,60 +2051,25 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
 
     $('cardWrap').classList.remove('hidden');
     $('donePane').classList.add('hidden');
-    document.querySelector('.hearts').classList.remove('hidden');
-    document.querySelector('.nav-row').classList.remove('hidden');
-    $('progressFill').style.width = Math.min(100, Math.round(((s.idx + 1) / Math.max(1, s.queue.length)) * 100)) + '%';
+    $('hearts').classList.remove('hidden');
 
-    // 이 카드가 새로 나왔을 때만 「본 카드」로 셉니다(이름 가리기·사진 넘김 같은 다시 그리기는 빼고).
+    // 이 카드가 새로 나왔을 때만 「본 카드」로 셉니다(사진 넘김 같은 다시 그리기는 빼고).
     var viewKey = s.idx + '|' + card.id;
     if (s.viewKey !== viewKey) { s.viewKey = viewKey; usageView(card); }
     // 새 카드는 항상 사진(맨 위)부터 보이게 합니다.
     var stageEl = $('stage');
     if (stageEl) stageEl.scrollTop = 0;
 
-
     renderMedia(card);
 
-    var hide = !!S.settings.hideName && s.rated[card.id] !== 'revealed';
-    var nameEl = $('cName'), relEl = $('cRelation'), storyEl = $('cStory'), featEl = $('cFeature');
-    nameEl.textContent = hide ? maskName(card.name) : (card.name || '이름 없음');
-    nameEl.classList.toggle('masked', hide);
-    relEl.textContent = hide ? (card.relation || '관계 가림') : (card.relation || '');
-    relEl.classList.toggle('hidden', !hide && !card.relation);
-    storyEl.textContent = hide ? '' : (card.story || '');
-    storyEl.classList.toggle('empty', !hide && !card.story);
-    storyEl.classList.toggle('hidden', !!hide);
-    featEl.textContent = hide ? '' : (card.feature || '');
-    featEl.classList.toggle('hidden', !!hide || !card.feature);
-
-    // 전화번호가 있는 카드에만 전화·문자 버튼을 보여 드립니다. (숫자와 +만 남긴 안전한 주소)
-    var tel = telHref(card.phone);
-    var row = $('actionRow');
-    row.classList.remove('hidden');
-    if (tel) {
-      $('btnCall').setAttribute('href', tel);
-      $('btnSms').setAttribute('href', 'sms:' + tel.slice(4));
-      $('btnCall').classList.remove('hidden');
-      $('btnSms').classList.remove('hidden');
-      row.classList.remove('solo');
-    } else {
-      $('btnCall').setAttribute('href', '#');
-      $('btnSms').setAttribute('href', '#');
-      $('btnCall').classList.add('hidden');
-      $('btnSms').classList.add('hidden');
-      row.classList.add('solo');
-    }
-    $('cCue').classList.add('hidden');
-    $('btnReveal').classList.toggle('hidden', !hide);
-    // 내가 직접 남긴 카드는 카드 화면에서 고치거나 지울 수 있어요.
-    var mr = $('mineRow');
-    if (mr) mr.classList.toggle('hidden', !card.byUser);
-
-    $('btnPrev').disabled = s.idx === 0;
-    $('btnNext').textContent = (s.idx === s.queue.length - 1) ? '마치기 ›' : '다음 ›';
+    // 카드 본문은 사진·이름·관계 세 가지뿐입니다.
+    $('cName').textContent = card.name || '이름 없음';
+    var relEl = $('cRelation');
+    relEl.textContent = card.relation || '';
+    relEl.classList.toggle('hidden', !card.relation);
 
     fitCardSoon();
-    if (S.settings.autoRead && !hide) speak(card); else stopSpeak();
+    if (S.settings.autoRead) speak(card); else stopSpeak();
   }
 
   /* ───────── 한 화면에 다 들어오게 ─────────
@@ -2391,16 +2186,33 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     var host = $('media');
     var token = ++S.mediaToken;
     host.innerHTML = '';
+    host.onclick = null;
+    host.onkeydown = null;
+    host.removeAttribute('role');
+    host.removeAttribute('aria-label');
+    host.removeAttribute('tabindex');
     var list = card.media || [];
     var imgs = mediaPhotos(card);
     var vids = mediaVideos(card);
-    // 동영상은 사진 아래 버튼 줄에 「동영상 보기」 링크로만 둡니다(기기에 저장하지 않음).
-    renderVideos(card, vids);
 
     PV = { cardId: card.id, timer: null, layers: [], active: 0, imgs: imgs, index: 0, src: [], head: null, dots: [] };
 
     if (!list.length) { placeholder(card); return; }
-    if (!imgs.length) { videoPanel(card, vids); return; }
+    if (!imgs.length) {
+      // 사진 없이 동영상만 있는 카드 — 사진 자리를 누르면 드라이브에서 동영상이 열립니다.
+      placeholder(card, vids.length ? '동영상이 있는 카드예요' : '');
+      var vurl = vids.length ? videoUrl(vids[0]) : '';
+      if (vurl) {
+        host.onclick = function () { try { window.open(vurl, '_blank', 'noopener'); } catch (e) {} };
+        host.onkeydown = function (e) {
+          if (e && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); try { window.open(vurl, '_blank', 'noopener'); } catch (err) {} }
+        };
+        host.setAttribute('role', 'button');
+        host.setAttribute('aria-label', '동영상 보기');
+        host.setAttribute('tabindex', '0');
+      }
+      return;
+    }
 
     var i = Math.min(S.photo[card.id] || 0, imgs.length - 1);
     PV.index = i;
@@ -2421,52 +2233,17 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     }
     host.appendChild(frame);
 
-    if (imgs.length > 1) {
-      var head = document.createElement('div');
-      head.className = 'photo-head';
-      head.textContent = '사진 ' + (i + 1) + ' / ' + imgs.length;
-      host.appendChild(head);
-      PV.head = head;
-
-      var left = document.createElement('button');
-      left.className = 'photo-tap l';
-      left.setAttribute('aria-label', '이전 사진');
-      left.addEventListener('click', function () { stepPhoto(card, -1); });
-      var right = document.createElement('button');
-      right.className = 'photo-tap r';
-      right.setAttribute('aria-label', '다음 사진');
-      right.addEventListener('click', function () { stepPhoto(card, 1); });
-      host.appendChild(left);
-      host.appendChild(right);
-
-      var dots = document.createElement('div');
-      dots.className = 'photo-dots' + (imgs.length > 10 ? ' many' : '');
-      imgs.forEach(function (_, k) {
-        var d = document.createElement('i');
-        if (k === i) d.className = 'on';
-        dots.appendChild(d);
-      });
-      host.appendChild(dots);
-      PV.dots = Array.prototype.slice.call(dots.children);
-    }
-
-    // 사진을 눌러도 크게 볼 수 있게, 사진 가운데와 오른쪽 위에 「크게 보기」를 둡니다.
-    var opener = document.createElement('button');
-    opener.type = 'button';
-    opener.className = 'photo-open';
-    opener.setAttribute('aria-label', '사진 크게 보기');
-    opener.addEventListener('click', function () { openZoom(card, PV.index); });
-    host.appendChild(opener);
-
-    var tools = document.createElement('div');
-    tools.className = 'media-tools';
-    var zbtn = document.createElement('button');
-    zbtn.type = 'button';
-    zbtn.className = 'mini-btn';
-    zbtn.textContent = '🔍 크게 보기';
-    zbtn.addEventListener('click', function () { openZoom(card, PV.index); });
-    tools.appendChild(zbtn);
-    host.appendChild(tools);
+    // 사진을 누르면 크게 보기가 열립니다 — 사진 위에 버튼을 따로 겹쳐 두지 않습니다.
+    host.onclick = function () {
+      if (PV.cardId !== card.id || !PV.imgs.length) return;
+      openZoom(card, PV.index);
+    };
+    host.onkeydown = function (e) {
+      if (e && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openZoom(card, PV.index); }
+    };
+    host.setAttribute('role', 'button');
+    host.setAttribute('aria-label', '사진 크게 보기');
+    host.setAttribute('tabindex', '0');
 
     var first = PV.layers[0];
     var m = imgs[i];
@@ -2605,72 +2382,7 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     }).catch(function () { return null; });
   }
 
-  /* ───────── 칭찬·성취 피드백 ───────── */
-  var PRAISE = {
-    red: [
-      '바로 떠올리셨네요! 기억이 또렷하게 이어지고 있어요.',
-      '훌륭합니다. 오늘 한 번 더 확실히 다져졌어요.',
-      '정확해요. 이 기억은 오래 남을 거예요.',
-      '잘하셨어요. 마음에 차곡차곡 쌓이고 있어요.'
-    ],
-    green: [
-      '이렇게 다시 챙겨 보신 것만으로도 기억에 큰 힘이 됩니다.',
-      '괜찮아요. 조금 있다가 다시 보여 드릴게요.',
-      '천천히 가도 괜찮아요. 제가 옆에 있을게요.'
-    ],
-    yellow: [
-      '괜찮아요, 제가 곧 다시 보여 드릴게요.',
-      '기억할게 하고 눌러 주셨네요. 제가 자주 챙겨 드릴게요.',
-      '이 기억은 제가 더 자주 모셔 올게요.'
-    ]
-  };
-  var praiseTimer = null;
-  function showPraise(kind, progress) {
-    var box = $('praise'), txt = $('praiseText');
-    if (!box || !txt) return;
-    var list = PRAISE[kind] || PRAISE.green;
-    var msg = list[Math.floor(Math.random() * list.length)];
-    if (kind === 'red' && progress && progress.streak >= 2) {
-      msg = '벌써 ' + progress.streak + '번째 기억해 내셨네요! 기억이 단단해지고 있어요.';
-    }
-    txt.textContent = msg;
-    try {
-      var hearts = document.querySelector('.hearts');
-      if (hearts) {
-        var r = hearts.getBoundingClientRect();
-        var gap = window.innerHeight - r.top + 8;
-        gap = Math.max(10, Math.min(gap, window.innerHeight - 90));
-        box.style.bottom = gap + 'px';
-      }
-    } catch (e) {}
-    box.querySelector('.pe').textContent = kind === 'red' ? '🌸' : kind === 'green' ? '🌿' : '💛';
-    box.classList.remove('hidden', 'hide');
-    clearTimeout(praiseTimer);
-    praiseTimer = setTimeout(function () {
-      box.classList.add('hide');
-      setTimeout(function () { box.classList.add('hidden'); box.classList.remove('hide'); }, 340);
-    }, 2400);
-    if (kind === 'red') petalsUp();
-    if (S.settings.praiseSound) chime(kind);
-    if (S.settings.autoRead) speakLine(msg);
-  }
-
-  function petalsUp() {
-    var host = $('petals');
-    if (!host) return;
-    var glyphs = ['🌸', '✨', '🌟', '🌼', '💮'];
-    for (var i = 0; i < 10; i++) {
-      var s = document.createElement('i');
-      s.textContent = glyphs[i % glyphs.length];
-      s.style.left = (18 + Math.random() * 64) + '%';
-      s.style.top = (46 + Math.random() * 22) + '%';
-      s.style.animationDelay = (Math.random() * 0.35).toFixed(2) + 's';
-      s.style.fontSize = (1 + Math.random() * 0.6).toFixed(2) + 'rem';
-      host.appendChild(s);
-      (function (el) { setTimeout(function () { el.remove(); }, 2200); })(s);
-    }
-  }
-
+  /* ───────── 부드러운 칭찬 소리 ───────── */
   var audioCtx = null;
   function chime(kind) {
     if (typeof AudioContext === 'undefined' && typeof window.webkitAudioContext === 'undefined') return;
@@ -2734,60 +2446,49 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
   function speak(card) {
     if (!('speechSynthesis' in window)) return;
     stopSpeak();
-    var head = [card.name, card.relation].filter(Boolean).join(', ');
-    var text = head + '. ' + (card.feature ? card.feature + '. ' : '') + (card.story || '');
-    var u = new SpeechSynthesisUtterance(text);
+    var text = [card.name, card.relation].filter(Boolean).join(', ');
+    if (!text) return;
+    var u = new SpeechSynthesisUtterance(text + '.');
     u.lang = 'ko-KR';
     u.rate = 0.85;
     u.pitch = 1;
     if (!voice) pickVoice();
     if (voice) u.voice = voice;
-    u.onstart = function () { $('btnTTS').classList.add('playing'); };
-    u.onend = u.onerror = function () { $('btnTTS').classList.remove('playing'); };
     try { window.speechSynthesis.speak(u); } catch (e) {}
   }
   function stopSpeak() {
     if (!('speechSynthesis' in window)) return;
     try { window.speechSynthesis.cancel(); } catch (e) {}
-    var b = $('btnTTS');
-    if (b) b.classList.remove('playing');
   }
 
-  /* ───────── 하트·이동 ───────── */
+  /* ───────── 기억난다 / 안난다 · 이동 ───────── */
   function locked() { return Date.now() < S.busyUntil; }
-  function lock(ms) { S.busyUntil = Date.now() + (ms || 650); }
+  function lock(ms) { S.busyUntil = Date.now() + (ms || 600); }
 
-  function rate(kind, btn) {
+  // 두 버튼 중 하나를 누르면 복습 기록과 이용 현황을 남기고 곧바로 다음 카드로 넘어갑니다.
+  //  · 기억난다 → red(성공: 간격을 한 단계 넓힘)
+  //  · 안난다   → green(한 단계 되돌리고 내일 다시, 같은 묶음에서 몇 장 뒤 재등장)
+  function rate(kind) {
     if (locked()) return;
     var s = S.session;
     if (!s || s.idx >= s.queue.length) return;
-    lock(750);
     var id = s.queue[s.idx];
     var card = cardById(id);
     if (!card) return;
-    stopSpeak();
+    lock(500);
 
     var p = E.applyRating(progressOf(id), kind, Date.now());
     saveProgress(id, p);
     s.rated[id] = kind;
     usageHeart(id, kind);
+    if (S.settings.praiseSound) chime(kind);
 
-    if (btn) {
-      btn.classList.add('picked');
-      setTimeout(function () { btn.classList.remove('picked'); }, 420);
-    }
-
-    showPraise(kind, p);
-
-    if (kind === 'yellow' && (s.requeued[id] || 0) < 2) {
-      s.requeued[id] = (s.requeued[id] || 0) + 1;
-      s.queue.splice(E.requeueIndex(s.idx, s.queue.length, 'yellow', Math.random), 0, id);
-    } else if (kind === 'green' && !s.requeued['g' + id]) {
+    if (kind === 'green' && !s.requeued['g' + id]) {
       s.requeued['g' + id] = 1;
       s.queue.splice(E.requeueIndex(s.idx, s.queue.length, 'green', Math.random), 0, id);
     }
 
-    setTimeout(function () { advance(1); }, 260);
+    advance(1);   // 별도 확인·대기 없이 바로 다음 카드
   }
 
   function advance(dir) {
@@ -2803,11 +2504,8 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
   function showDone() {
     resetPhotoView();
     $('cardWrap').classList.add('hidden');
-    $('actionRow').classList.add('hidden');
-    document.querySelector('.hearts').classList.add('hidden');
-    document.querySelector('.nav-row').classList.add('hidden');
+    $('hearts').classList.add('hidden');
     $('donePane').classList.remove('hidden');
-    $('progressFill').style.width = '100%';
     var rated = Object.keys(S.session ? S.session.rated : {}).length;
     var st = todayStats();
     $('doneTitle').textContent = rated ? '오늘도 잘 보셨어요' : '오늘도 수고하셨어요';
@@ -2826,6 +2524,7 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     resetPhotoView();
     stopSpeak();
     S.session = null;
+    closeSheet();
     $('practiceScreen').classList.add('hidden');
     $('homeScreen').classList.remove('hidden');
     renderHome();
@@ -2836,13 +2535,13 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     $('scrim').classList.remove('hidden');
     $('sheet').classList.remove('hidden');
     $('inpUrl').value = S.settings.bridgeUrl || '';
-    $('swHide').classList.toggle('on', !!S.settings.hideName);
     $('swAuto').classList.toggle('on', !!S.settings.autoRead);
     $('swPraise').classList.toggle('on', !!S.settings.praiseSound);
     [].forEach.call($('segScale').children, function (b) { b.classList.toggle('on', Math.abs(Number(b.dataset.s) - Number(S.settings.scale)) < 0.001); });
     [].forEach.call($('segChunk').children, function (b) { b.classList.toggle('on', Number(b.dataset.c) === Number(S.settings.chunk)); });
     var seen = S.data.cards.filter(function (c) { return (progressOf(c.id).seen || 0) > 0; }).length;
     $('statLine').textContent = seen ? S.data.cards.length + '장 중 ' + seen + '장을 보셨어요.' : '아직 기록이 없어요.';
+    renderMineList();
     paintSave();
     if (!S.settings.pin) setConn('wait', '비밀번호를 아직 누르지 않았어요. 「비밀번호 다시 입력」을 눌러 주세요.');
     else setConn('ok', '가족 카드와 이어져 있어요.');
@@ -3149,12 +2848,55 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     pushMine(true);
   }
 
+  /* ───────── 설정 안의 「내가 남긴 기억」 목록 ───────── */
+  function renderMineList() {
+    var host = $('mineList');
+    if (!host) return;
+    host.innerHTML = '';
+    if (!mine.cards.length) {
+      var p = document.createElement('p');
+      p.className = 'hint';
+      p.textContent = '아직 내가 남긴 기억이 없어요. 처음 화면의 「내가 직접 기억 남기기」로 적어 둘 수 있어요.';
+      host.appendChild(p);
+      return;
+    }
+    mine.cards.forEach(function (c) {
+      var row = document.createElement('div');
+      row.className = 'mine-item';
+      var tx = document.createElement('div');
+      tx.className = 'mine-tx';
+      var b = document.createElement('b');
+      b.textContent = c.name || '이름 없음';
+      tx.appendChild(b);
+      if (c.relation) {
+        var sub = document.createElement('span');
+        sub.textContent = c.relation;
+        tx.appendChild(sub);
+      }
+      row.appendChild(tx);
+
+      var edBtn = document.createElement('button');
+      edBtn.type = 'button';
+      edBtn.className = 'mine-btn';
+      edBtn.textContent = '✏️ 고치기';
+      edBtn.addEventListener('click', function () { closeSheet(); openEditor(c); });
+      row.appendChild(edBtn);
+
+      var delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'mine-btn del';
+      delBtn.textContent = '🗑️ 지우기';
+      delBtn.addEventListener('click', function () { closeSheet(); askDelete(c); });
+      row.appendChild(delBtn);
+
+      host.appendChild(row);
+    });
+  }
+
   /* ───────── 이벤트 ───────── */
   function bind() {
     $('btnStart').addEventListener('click', function () { startSession(null, '오늘의 기억 연습'); });
     $('btnAddMemory').addEventListener('click', function () { openEditor(null); });
-    $('btnEditCard').addEventListener('click', function () { var c = currentCard(); if (c) openEditor(c); });
-    $('btnDelCard').addEventListener('click', function () { var c = currentCard(); if (c) askDelete(c); });
 
     $('edClose').addEventListener('click', closeEditor);
     $('edCancel').addEventListener('click', closeEditor);
@@ -3167,8 +2909,6 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     $('cfScrim').addEventListener('click', closeConfirm);
     $('cfOk').addEventListener('click', doDelete);
 
-    $('btnHome').addEventListener('click', goHome);
-
     // 화면이 가려지면 자동 넘김을 멈추고, 다시 보이면 이어 갑니다.
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) stopPhotoTimer();
@@ -3176,6 +2916,7 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     });
     $('btnSettings').addEventListener('click', openSheet);
     $('btnSettings2').addEventListener('click', openSheet);
+    $('btnGoHome').addEventListener('click', goHome);
     $('btnClose').addEventListener('click', closeSheet);
     $('scrim').addEventListener('click', closeSheet);
     $('btnInfo').addEventListener('click', function () {
@@ -3191,8 +2932,9 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
       $('infoSheet').classList.add('hidden');
     });
 
-    $('btnPrev').addEventListener('click', function () { if (locked()) return; lock(420); advance(-1); });
-    $('btnNext').addEventListener('click', function () { if (locked()) return; lock(420); advance(1); });
+    // 기억난다·안난다 — 누르면 바로 다음 카드
+    $('btnKnow').addEventListener('click', function () { rate('red'); });
+    $('btnAgain').addEventListener('click', function () { rate('green'); });
     $('btnMore').addEventListener('click', moreBundle);
     $('btnDoneHome').addEventListener('click', goHome);
 
@@ -3202,30 +2944,6 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     $('zoomNext').addEventListener('click', function (e) { e.stopPropagation(); zoomStep(1); });
     $('zoom').addEventListener('click', function (e) { if (e.target === this) closeZoom(); });
 
-    [].forEach.call(document.querySelectorAll('.heart'), function (b) {
-      b.addEventListener('click', function () { rate(b.dataset.r, b); });
-    });
-
-    $('btnTTS').addEventListener('click', function () {
-      var s = S.session;
-      if (!s || s.idx >= s.queue.length) return;
-      var c = cardById(s.queue[s.idx]);
-      if (c) { if (S.settings.hideName) s.rated[c.id] = 'revealed', renderCard(); speak(c); }
-    });
-
-    $('btnReveal').addEventListener('click', function () {
-      var s = S.session;
-      if (!s) return;
-      var c = cardById(s.queue[s.idx]);
-      if (c) { s.rated[c.id] = 'revealed'; renderCard(); }
-    });
-
-    $('swHide').addEventListener('click', function () {
-      S.settings.hideName = !S.settings.hideName;
-      this.classList.toggle('on', S.settings.hideName);
-      saveSettings();
-      if (S.session) renderCard();
-    });
     $('swPraise').addEventListener('click', function () {
       S.settings.praiseSound = !S.settings.praiseSound;
       this.classList.toggle('on', S.settings.praiseSound);
@@ -3300,31 +3018,14 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
       if (!btn.dataset.armed) {
         btn.dataset.armed = '1';
         btn.textContent = '정말 지울까요? 한 번 더 눌러 주세요';
-        setTimeout(function () { btn.dataset.armed = ''; btn.textContent = '하트 기록 지우기'; }, 4000);
+        setTimeout(function () { btn.dataset.armed = ''; btn.textContent = '기억 기록 지우기'; }, 4000);
         return;
       }
       S.data.cards.forEach(function (c) { LS.del('mc.p.' + c.id); });
       btn.dataset.armed = '';
-      btn.textContent = '하트 기록 지우기';
+      btn.textContent = '기억 기록 지우기';
       $('statLine').textContent = '기록을 지웠어요. 처음부터 다시 시작해요.';
     });
-
-    var sx = 0, sy = 0, tracking = false;
-    var stage = $('stage');
-    stage.addEventListener('touchstart', function (e) {
-      if (e.touches.length !== 1) return;
-      sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
-    }, { passive: true });
-    stage.addEventListener('touchend', function (e) {
-      if (!tracking) return;
-      tracking = false;
-      var t = e.changedTouches[0];
-      var dx = t.clientX - sx, dy = t.clientY - sy;
-      if (Math.abs(dx) < 70 || Math.abs(dy) > 80) return;
-      if (locked()) return;
-      lock(420);
-      advance(dx < 0 ? 1 : -1);
-    }, { passive: true });
 
     $('sgPad').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-k]') : null;
@@ -3349,11 +3050,8 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
       }
       if ($('practiceScreen').classList.contains('hidden')) return;
       if (zoom.open) { if (e.key === 'Escape') closeZoom(); return; }
-      if (e.key === 'ArrowRight' && !locked()) { lock(300); advance(1); }
-      if (e.key === 'ArrowLeft' && !locked()) { lock(300); advance(-1); }
       if (e.key === '1') rate('red');
       if (e.key === '2') rate('green');
-      if (e.key === '3') rate('yellow');
     });
   }
 
