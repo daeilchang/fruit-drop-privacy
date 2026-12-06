@@ -63,11 +63,8 @@ button,a,summary,[role="button"],[data-k],.segment button,.folder-btn,.heart,.sg
 }
 /* 아주 큰 버튼은 스크롤과 아예 겨루지 않습니다(누름 판정은 스크립트가 합니다). */
 .heart,.big-start,.sg-key,.done .actions button,.cf-actions button,.ed-foot button,.zoom-close,.zoom-nav{touch-action:none}
-/* 누르는 즉시 보이는 눌림 표시 — 손을 떼기 전에 바로 어두워지고 조금 줄어듭니다. */
-.tap-down{filter:brightness(.92);transform:scale(.975)}
-.heart.tap-down{filter:brightness(1.08);box-shadow:0 2px 8px rgba(52,120,76,.22)}
-.big-start.tap-down,.install-btn.tap-down{filter:brightness(.95)}
-@media (prefers-reduced-motion:reduce){.tap-down{transform:none}}
+/* 누르는 즉시 보이는 눌림 표시 — 손이 닿는 순간 크게 들어가고 테두리 링이 번쩍입니다.
+   (규칙은 파일 끝 「어르신용 눌림」에 모아 두었습니다.) */
 .screen{min-height:100%;display:flex;flex-direction:column;padding:0 0 env(safe-area-inset-bottom)}
 .hidden{display:none !important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -553,6 +550,68 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
 .install-hint.compact{display:block;padding:10px 14px;font-size:.86rem}
 .install-hint.compact .install-open{margin-left:6px;padding:7px 12px;font-size:.86rem;vertical-align:middle}
 .sheet .install-slot .install-hint{margin:6px 0}
+
+/* ───────── 어르신용 눌림 — 「지금 이 버튼을 눌렀구나」가 눈에 바로 보이게 ─────────
+   ① 버튼 아래에 두툼한 그늘을 두어 눌리는 버튼(입체)으로 보이게 하고
+   ② 손이 닿는 순간(.tap-down) 크게 쑥 들어가며 translateY(6px) scale(.91),
+      색이 진해지고 테두리 광채 링이 번쩍이며
+   ③ 손을 떼어 터치가 확정되면 200ms 짧은 확정 파동(.tap-burst)이 퍼집니다. */
+/* ① 두툼한 아래쪽 그늘 — 큰 버튼일수록 두껍게 */
+.big-start{box-shadow:0 9px 0 #8E3F22,0 22px 34px rgba(156,72,40,.30)}
+.install-btn{box-shadow:0 8px 0 #8E3F22,0 20px 30px rgba(156,72,40,.26)}
+.heart.know{box-shadow:0 8px 0 #2E6B3F,0 18px 26px rgba(52,120,76,.30)}
+.heart.again{box-shadow:0 8px 0 #D8BB90,0 16px 24px rgba(120,84,48,.18)}
+.folder-btn{box-shadow:0 8px 0 #E6D2B4,0 18px 28px rgba(120,84,48,.14)}
+.big-add{box-shadow:0 8px 0 #E9C98F,0 18px 26px rgba(120,84,48,.14)}
+.sg-key{box-shadow:0 7px 0 #DCC6A7,0 14px 20px rgba(120,84,48,.14)}
+.sg-ok{box-shadow:0 7px 0 #8E3F22,0 14px 22px rgba(156,72,40,.24)}
+.solid-btn{box-shadow:0 8px 0 #8E3F22,0 18px 26px rgba(156,72,40,.26)}
+.ghost-btn{box-shadow:0 7px 0 #DCC6A7,0 14px 20px rgba(120,84,48,.12)}
+.icon-btn{box-shadow:0 6px 0 #E6D2B4,0 12px 18px rgba(120,84,48,.12)}
+.zoom-close{box-shadow:0 6px 0 rgba(0,0,0,.30),0 12px 20px rgba(0,0,0,.34)}
+.zoom-nav{box-shadow:0 6px 0 rgba(0,0,0,.26),0 12px 20px rgba(0,0,0,.30)}
+/* 작은·보조 버튼은 한결같은 그늘 */
+.mine-btn,.ed-photo-btn,.ed-foot button,.sheet-actions button,.cf-actions button,.done .actions button{
+  box-shadow:0 6px 0 rgba(120,84,48,.20),0 12px 18px rgba(120,84,48,.14)
+}
+.mine-btn.del{box-shadow:0 6px 0 rgba(169,56,47,.18),0 12px 18px rgba(169,56,47,.10)}
+.sheet-actions .primary,.ed-save,#cfOk.danger{box-shadow:0 6px 0 #8E3F22,0 12px 20px rgba(156,72,40,.22)}
+
+/* ② 손이 닿는 순간 — 크게 들어가고 어두워지며 링이 번쩍 */
+@keyframes tapRing{
+  0%{outline:0 solid rgba(226,169,63,0);outline-offset:9px}
+  45%{outline:12px solid rgba(226,169,63,.88);outline-offset:3px}
+  100%{outline:5px solid rgba(226,169,63,.95);outline-offset:1px}
+}
+.tap-down,button.tap-down,a.tap-down,summary.tap-down,[role="button"].tap-down,[data-k].tap-down,.media.tap-down{
+  transform:translateY(6px) scale(.91) !important;
+  filter:brightness(.84) saturate(1.12) !important;
+  box-shadow:inset 0 8px 16px rgba(66,38,14,.40),0 2px 3px rgba(66,38,14,.20) !important;
+  outline:5px solid rgba(226,169,63,.95);
+  outline-offset:1px;
+  transition:transform .07s ease-out,filter .07s ease-out,box-shadow .07s ease-out;
+  animation:tapRing .18s ease-out both;
+  touch-action:none;
+}
+
+/* ③ 손을 뗀 순간 — 짧고 선명한 확정 파동(200ms) */
+@keyframes tapBurst{
+  0%{transform:translateY(5px) scale(.92);filter:brightness(.9);outline:4px solid rgba(226,169,63,.95);outline-offset:1px}
+  50%{transform:translateY(-1px) scale(1.045);filter:brightness(1.05);outline:11px solid rgba(226,169,63,.5);outline-offset:5px}
+  100%{transform:none;filter:none;outline:15px solid rgba(226,169,63,0);outline-offset:10px}
+}
+.tap-burst{animation:tapBurst .2s cubic-bezier(.22,.9,.3,1.1) both}
+
+@media (prefers-reduced-motion:reduce){
+  .tap-down{transform:none !important;animation:none !important}
+  .tap-burst{animation:none !important}
+}
+@media (prefers-color-scheme:dark){
+  .folder-btn,.icon-btn{box-shadow:0 8px 0 #3A2C1E,0 18px 28px rgba(0,0,0,.45)}
+  .heart.again{box-shadow:0 8px 0 #6E542F,0 16px 24px rgba(0,0,0,.40)}
+  .sg-key{box-shadow:0 7px 0 #4A3826,0 14px 20px rgba(0,0,0,.42)}
+  .ghost-btn{box-shadow:0 7px 0 #3A2C1E,0 14px 20px rgba(0,0,0,.40)}
+}
 </style>
 </head>
 <body>
@@ -2966,16 +3025,20 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     });
   }
 
-  /* ───────── 손 떨림·살짝 밀림에도 버튼이 확실히 눌리게 (터치 보정) ─────────
+  /* ───────── 손 떨림·길게 밀림에도 버튼이 확실히 눌리게 (터치 보정) ─────────
      손가락이 10px만 밀려도 브라우저는 그 터치를 스크롤·드래그로 보고 기본 click 을
      보내지 않습니다(실측: 20px 흔들림 → pointercancel, click 없음). 그래서
-       · 누르는 요소에서 시작한 터치는 그 터치로 스크롤이 시작되지 못하게 막고,
-       · 손을 뗀 자리가 처음 짚은 곳에서 36px 안이면 누른 것으로 보아 click 을 한 번 보냅니다.
-     · 80px 넘게 움직이면 드래그·스와이프로 보아 아무 일도 하지 않습니다(카드가 넘어가지 않음).
+       · 버튼(누르는 요소) 위에서 시작한 터치는 그 터치로 스크롤이 시작되지 못하게 막고,
+       · 손을 뗀 자리가 그 버튼의 영역 안(둘레 여유 22px 포함)이면 **얼마나 밀렸든** 그 버튼을
+         누른 것으로 보아 click 을 한 번 보냅니다. 어르신은 버튼을 누르면서 손가락이
+         50~150px 길게 밀리는 일이 많아, 이동 거리로는 끊지 않습니다.
+       · 버튼 밖으로 크게 벗어난 채 손을 떼면 드래그·스와이프로 보아 아무 일도 하지 않습니다
+         (카드가 넘어가지 않음). 글자를 짚어 끄는 목록 스크롤은 지금처럼 그대로 됩니다.
      · 글자 입력칸·고르기 상자는 손대지 않아 커서·키보드가 그대로 동작합니다.
      · 우리가 보낸 click 뒤에 브라우저가 한 번 더 보내는 click 은 삼켜 정확히 한 번만 실행합니다. */
-  var TAP_SLOP = 36;          // 이 안에서 손을 떼면 누른 것으로 봅니다 (px)
-  var TAP_DRAG = 80;          // 이보다 크게 움직이면 드래그·스와이프로 봅니다 (px)
+  var TAP_SLOP = 36;          // 버튼 둘레에서 이만큼 안이면 넓게 보아 누른 것으로 (px)
+  var TAP_PAD = 22;           // 버튼 영역 둘레 여유 — 이 안에서 손을 떼면 그 버튼 (px)
+  var TAP_DRAG = 80;          // (참고) 버튼 밖으로 이보다 크게 벗어나면 스와이프로 봅니다 (px)
   var TAP_MAX_MS = 6000;      // 천천히 눌러도 이 시간까지는 누른 것으로 봅니다
   var TAP_ECHO_MS = 800;      // 브라우저가 따라 보내는 두 번째 click 을 삼키는 시간
   var tap = { down: null, at: 0, el: null };
@@ -2995,10 +3058,34 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     return null;
   }
 
-  // 누르는 동안 바로 보이는 눌림 표시
+  // 사진을 덮은 「크게 보기」 버튼은 사진판(.media) 자체가 눌린 것처럼 보이게 합니다.
+  function tapVisual(el) {
+    if (el && el.classList && el.parentElement && el.classList.contains('photo-open')) return el.parentElement;
+    return el;
+  }
+
+  // 누르는 동안 바로 보이는 눌림 표시 — 크게 들어가며 테두리 링이 번쩍입니다(CSS .tap-down).
   function tapMark(el, on) {
-    if (!el || !el.classList) return;
-    if (on) el.classList.add('tap-down'); else el.classList.remove('tap-down');
+    var v = tapVisual(el);
+    if (!v || !v.classList) return;
+    if (on) {
+      v.classList.remove('tap-burst');
+      v.classList.add('tap-down');
+    } else {
+      v.classList.remove('tap-down');
+    }
+  }
+
+  // 손을 뗀 순간의 눌림 확정 파동 — 짧고 선명하게(200ms) 보여 준 뒤 동작합니다.
+  function tapBurst(el) {
+    var v = tapVisual(el);
+    if (!v || !v.classList || !v.isConnected) return false;
+    v.classList.remove('tap-down');
+    v.classList.remove('tap-burst');
+    try { void v.offsetWidth; } catch (e) {}   // 같은 애니메이션을 다시 틀기 위해
+    v.classList.add('tap-burst');
+    setTimeout(function () { if (v.classList) v.classList.remove('tap-burst'); }, 420);
+    return true;
   }
 
   // 진짜 터치 안에서 소리 문을 열어 두어, 손을 뗀 뒤 보내는 click 에서도 칭찬 소리가 나게 합니다.
@@ -3025,8 +3112,21 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     return Math.sqrt(dx * dx + dy * dy);
   }
 
-  // 36px 안 = 누름 · 36~80px = 어느 쪽도 아님 · 80px 넘음 = 드래그·스와이프
-  function tapKind(d) {
+  // 손을 뗀 자리가 「누른 요소」의 영역 안(둘레 여유 TAP_PAD 포함)인지
+  function tapInside(g, t) {
+    if (!g || !t) return false;
+    var r = null;
+    try { if (g.el && g.el.isConnected) r = g.el.getBoundingClientRect(); } catch (e) {}
+    if (!r || !r.width || !r.height) r = g.rect;
+    if (!r || !r.width || !r.height) return false;
+    var x = t.clientX, y = t.clientY;
+    return x >= r.left - TAP_PAD && x <= r.right + TAP_PAD &&
+           y >= r.top - TAP_PAD && y <= r.bottom + TAP_PAD;
+  }
+
+  // 버튼 영역 안에서 손을 뗐거나(거리 무관) 처음 짚은 곳에서 36px 안 = 누름 · 그 밖 = 스와이프
+  function tapKind(g, t, d) {
+    if (t && tapInside(g, t)) return 'tap';
     if (d <= TAP_SLOP) return 'tap';
     return d > TAP_DRAG ? 'drag' : 'between';
   }
@@ -3056,7 +3156,9 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
       if (!t) return;
       var el = tapTarget(e.target);
       if (!el) return;
-      tap.down = { el: el, x: t.clientX, y: t.clientY, t0: Date.now(), far: 0, multi: false };
+      var rect = null;
+      try { rect = el.getBoundingClientRect(); } catch (e2) {}
+      tap.down = { el: el, x: t.clientX, y: t.clientY, t0: Date.now(), far: 0, multi: false, rect: rect };
       tapMark(el, true);
       tapUnlockAudio();
       // 이 터치가 스크롤로 채 가지 않게 — 스크롤에 뺏기면 click 이 사라지기 때문입니다.
@@ -3071,19 +3173,21 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
       if (!t) return;
       var d = tapDistance(t, g);
       if (d > g.far) g.far = d;
-      if (d > TAP_SLOP) tapMark(g.el, false);   // 누른 것이 아니라고 보이면 눌림 표시를 풉니다
+      // 버튼 영역을 벗어나면 눌림 표시를 풉니다 — 다시 안으로 들어오면 다시 켜집니다.
+      tapMark(g.el, tapInside(g, t) || d <= TAP_SLOP);
     }, { passive: true });
 
     document.addEventListener('touchend', function (e) {
       var g = tap.down;
       tap.down = null;
       if (!g) return;
-      tapMark(g.el, false);
-      if (g.multi) return;
+      if (g.multi) { tapMark(g.el, false); return; }
       var t = e.changedTouches && e.changedTouches[0];
       var d = t ? Math.max(g.far, tapDistance(t, g)) : g.far;
-      if (tapKind(d) !== 'tap') return;                 // 36px 넘게 밀렸거나 스와이프 → 누른 것 아님
-      if (Date.now() - g.t0 > TAP_MAX_MS) return;       // 너무 오래 짚고 있었으면 누른 것이 아님
+      // 버튼 위에서 시작해 그 버튼 영역 안에서 손을 뗐으면, 밀린 거리와 무관하게 그 버튼의 터치입니다.
+      if (tapKind(g, t, d) !== 'tap') { tapMark(g.el, false); return; }
+      if (Date.now() - g.t0 > TAP_MAX_MS) { tapMark(g.el, false); return; }  // 너무 오래 짚고 있었으면 누른 것이 아님
+      tapBurst(g.el);                                   // 눌림 확정 파동(200ms)이 번쩍
       tapClick(g.el);
     }, { passive: true });
 
@@ -3332,9 +3436,11 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     tap: {
       get state() { return tap; },
       slop: TAP_SLOP,
+      pad: TAP_PAD,
       drag: TAP_DRAG,
       maxMs: TAP_MAX_MS,
-      kind: tapKind
+      kind: tapKind,
+      inside: tapInside
     },
 
     // 사진 1초 자동 넘김 (테스트·진단용)
