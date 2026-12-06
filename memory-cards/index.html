@@ -597,8 +597,8 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
 /* ③ 손을 뗀 순간 — 짧고 선명한 확정 파동(200ms) */
 @keyframes tapBurst{
   0%{transform:translateY(5px) scale(.92);filter:brightness(.9);outline:4px solid rgba(226,169,63,.95);outline-offset:1px}
-  50%{transform:translateY(-1px) scale(1.045);filter:brightness(1.05);outline:11px solid rgba(226,169,63,.5);outline-offset:5px}
-  100%{transform:none;filter:none;outline:15px solid rgba(226,169,63,0);outline-offset:10px}
+  55%{transform:translateY(0) scale(1.05);filter:brightness(1.05);outline:12px solid rgba(226,169,63,.85);outline-offset:4px}
+  100%{transform:none;filter:none;outline:16px solid rgba(226,169,63,0);outline-offset:11px}
 }
 .tap-burst{animation:tapBurst .2s cubic-bezier(.22,.9,.3,1.1) both}
 
