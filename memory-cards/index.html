@@ -32,7 +32,7 @@
   --scale:1;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 html{font-size:calc(20px * var(--scale))}
 body{
   margin:0;
@@ -48,6 +48,26 @@ body{
 }
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 img,video{display:block;max-width:100%}
+
+/* ───────── 누르는 요소 — 손이 조금 밀려도 눌리게 ─────────
+   터치는 스크립트(installTapAssist)가 36px 안에서 떼면 누른 것으로 판정합니다.
+   여기서는 ① 두 번 탭 확대 지연 없음(touch-action) ② 길게 눌러도 글자 선택·메뉴가 뜨지 않음
+   ③ 누르는 즉시 눌린 느낌(tap-down / :active) 을 맡습니다. */
+button,a,summary,[role="button"],[data-k],.segment button,.folder-btn,.heart,.sg-key,.switch,
+.big-start,.big-add,.install-btn,.zoom-close,.zoom-nav,.ed-x,.icon-btn,.mine-btn,.ed-photo-btn{
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none
+}
+/* 아주 큰 버튼은 스크롤과 아예 겨루지 않습니다(누름 판정은 스크립트가 합니다). */
+.heart,.big-start,.sg-key,.done .actions button,.cf-actions button,.ed-foot button,.zoom-close,.zoom-nav{touch-action:none}
+/* 누르는 즉시 보이는 눌림 표시 — 손을 떼기 전에 바로 어두워지고 조금 줄어듭니다. */
+.tap-down{filter:brightness(.92);transform:scale(.975)}
+.heart.tap-down{filter:brightness(1.08);box-shadow:0 2px 8px rgba(52,120,76,.22)}
+.big-start.tap-down,.install-btn.tap-down{filter:brightness(.95)}
+@media (prefers-reduced-motion:reduce){.tap-down{transform:none}}
 .screen{min-height:100%;display:flex;flex-direction:column;padding:0 0 env(safe-area-inset-bottom)}
 .hidden{display:none !important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -64,7 +84,7 @@ img,video{display:block;max-width:100%}
 
 .home{padding:6px 22px 34px;display:flex;flex-direction:column;gap:18px;max-width:900px;margin:0 auto;width:100%}
 /* 홈 화면은 「오늘의 기억 연습」 버튼만 — 화면 가운데에 크게 둡니다. */
-#homeScreen{min-height:100vh;min-height:100dvh}
+#homeScreen{min-height:100vh;min-height:100dvh;overflow:auto}
 .home-simple{flex:1;justify-content:center;gap:0;padding-bottom:8vh}
 .home-simple .big-start{
   flex-direction:column;justify-content:center;gap:8px;min-height:12.5rem;max-width:34rem;margin:0 auto;width:100%;
@@ -181,7 +201,8 @@ img,video{display:block;max-width:100%}
    세로·가로 모두 전체가 보입니다. */
 .media{
   position:relative;flex:1 1 auto;width:100%;min-height:5rem;
-  border-radius:16px;overflow:hidden;background:#F1E1C6;display:grid;place-items:center;box-shadow:0 6px 18px rgba(120,84,48,.12)
+  border-radius:16px;overflow:hidden;background:#F1E1C6;display:grid;place-items:center;box-shadow:0 6px 18px rgba(120,84,48,.12);
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 }
 /* 화면이 아주 낮을 때만 사진을 더 줄이고 이름·관계 칸이 스크롤됩니다. */
 .card-wrap.tight .media{min-height:3.5rem;border-radius:12px}
@@ -2945,6 +2966,133 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     });
   }
 
+  /* ───────── 손 떨림·살짝 밀림에도 버튼이 확실히 눌리게 (터치 보정) ─────────
+     손가락이 10px만 밀려도 브라우저는 그 터치를 스크롤·드래그로 보고 기본 click 을
+     보내지 않습니다(실측: 20px 흔들림 → pointercancel, click 없음). 그래서
+       · 누르는 요소에서 시작한 터치는 그 터치로 스크롤이 시작되지 못하게 막고,
+       · 손을 뗀 자리가 처음 짚은 곳에서 36px 안이면 누른 것으로 보아 click 을 한 번 보냅니다.
+     · 80px 넘게 움직이면 드래그·스와이프로 보아 아무 일도 하지 않습니다(카드가 넘어가지 않음).
+     · 글자 입력칸·고르기 상자는 손대지 않아 커서·키보드가 그대로 동작합니다.
+     · 우리가 보낸 click 뒤에 브라우저가 한 번 더 보내는 click 은 삼켜 정확히 한 번만 실행합니다. */
+  var TAP_SLOP = 36;          // 이 안에서 손을 떼면 누른 것으로 봅니다 (px)
+  var TAP_DRAG = 80;          // 이보다 크게 움직이면 드래그·스와이프로 봅니다 (px)
+  var TAP_MAX_MS = 6000;      // 천천히 눌러도 이 시간까지는 누른 것으로 봅니다
+  var TAP_ECHO_MS = 800;      // 브라우저가 따라 보내는 두 번째 click 을 삼키는 시간
+  var tap = { down: null, at: 0, el: null };
+
+  // 지금 짚은 곳에서 가장 가까운 「누르는 요소」를 찾습니다. 입력칸은 null(그대로 둠).
+  function tapTarget(el) {
+    for (var d = 0; el && el.nodeType === 1 && el !== document.documentElement && d < 10; d++) {
+      var tag = el.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable) return null;
+      if (el.disabled) return null;
+      if (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY') return el;
+      var role = el.getAttribute && el.getAttribute('role');
+      if (role === 'button' || role === 'link') return el;
+      if (el.hasAttribute && el.hasAttribute('data-k')) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  // 누르는 동안 바로 보이는 눌림 표시
+  function tapMark(el, on) {
+    if (!el || !el.classList) return;
+    if (on) el.classList.add('tap-down'); else el.classList.remove('tap-down');
+  }
+
+  // 진짜 터치 안에서 소리 문을 열어 두어, 손을 뗀 뒤 보내는 click 에서도 칭찬 소리가 나게 합니다.
+  function tapUnlockAudio() {
+    try {
+      if (typeof AudioContext === 'undefined' && typeof window.webkitAudioContext === 'undefined') return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+
+  function tapClick(el) {
+    if (!el || !el.isConnected) return;
+    tap.at = Date.now();
+    tap.el = el;
+    try { el.click(); }
+    catch (e) {
+      try { el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); } catch (e2) {}
+    }
+  }
+
+  function tapDistance(t, g) {
+    var dx = t.clientX - g.x, dy = t.clientY - g.y;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  // 36px 안 = 누름 · 36~80px = 어느 쪽도 아님 · 80px 넘음 = 드래그·스와이프
+  function tapKind(d) {
+    if (d <= TAP_SLOP) return 'tap';
+    return d > TAP_DRAG ? 'drag' : 'between';
+  }
+
+  function installTapAssist() {
+    // 손가락으로 누르는 기기에서만 — 마우스·키보드는 원래대로 둡니다.
+    var touchy = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    if (!touchy) return;
+    tap.on = true;
+
+    // 브라우저가 따라 보내는 두 번째 click 은 삼켜 한 번만 실행합니다.
+    document.addEventListener('click', function (e) {
+      if (!e.isTrusted) return;                       // 우리가 보낸 click 은 그냥 지나갑니다
+      if (!tap.el || Date.now() - tap.at > TAP_ECHO_MS) return;
+      var t = e.target;
+      var same = t === tap.el || (t && tap.el.contains && tap.el.contains(t));
+      if (!same) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      tap.el = null;
+    }, true);
+
+    document.addEventListener('touchstart', function (e) {
+      tap.down = null;
+      if (!e.touches || e.touches.length !== 1) return;   // 두 손가락(확대)은 그대로 둡니다
+      var t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      var el = tapTarget(e.target);
+      if (!el) return;
+      tap.down = { el: el, x: t.clientX, y: t.clientY, t0: Date.now(), far: 0, multi: false };
+      tapMark(el, true);
+      tapUnlockAudio();
+      // 이 터치가 스크롤로 채 가지 않게 — 스크롤에 뺏기면 click 이 사라지기 때문입니다.
+      if (e.cancelable) { try { e.preventDefault(); } catch (err) {} }
+    }, { passive: false });
+
+    document.addEventListener('touchmove', function (e) {
+      var g = tap.down;
+      if (!g) return;
+      if (e.touches && e.touches.length !== 1) { g.multi = true; tapMark(g.el, false); return; }
+      var t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      var d = tapDistance(t, g);
+      if (d > g.far) g.far = d;
+      if (d > TAP_SLOP) tapMark(g.el, false);   // 누른 것이 아니라고 보이면 눌림 표시를 풉니다
+    }, { passive: true });
+
+    document.addEventListener('touchend', function (e) {
+      var g = tap.down;
+      tap.down = null;
+      if (!g) return;
+      tapMark(g.el, false);
+      if (g.multi) return;
+      var t = e.changedTouches && e.changedTouches[0];
+      var d = t ? Math.max(g.far, tapDistance(t, g)) : g.far;
+      if (tapKind(d) !== 'tap') return;                 // 36px 넘게 밀렸거나 스와이프 → 누른 것 아님
+      if (Date.now() - g.t0 > TAP_MAX_MS) return;       // 너무 오래 짚고 있었으면 누른 것이 아님
+      tapClick(g.el);
+    }, { passive: true });
+
+    document.addEventListener('touchcancel', function () {
+      if (tap.down) tapMark(tap.down.el, false);
+      tap.down = null;
+    }, { passive: true });
+  }
+
   /* ───────── 이벤트 ───────── */
   function bind() {
     $('btnStart').addEventListener('click', function () { startSession(null, '오늘의 기억 연습'); });
@@ -3140,6 +3288,7 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
 
   function boot() {
     applyScale();
+    installTapAssist();     // 손이 조금 밀려도 버튼이 눌리게 (마우스·키보드는 그대로)
     watchHostBadge();
     watchFitBox();
     usageWatchActive();
@@ -3178,6 +3327,15 @@ textarea.ed-input.ed-story{min-height:7.2rem;line-height:1.55;resize:vertical}
     renderHome: renderHome,
     photoSave: PH,
     preloadPhotos: preloadPhotos,
+
+    // 터치 보정 (테스트·진단용)
+    tap: {
+      get state() { return tap; },
+      slop: TAP_SLOP,
+      drag: TAP_DRAG,
+      maxMs: TAP_MAX_MS,
+      kind: tapKind
+    },
 
     // 사진 1초 자동 넘김 (테스트·진단용)
     get photoAuto() { return PV; },
