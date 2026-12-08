@@ -140,7 +140,7 @@ body.tiltmode #tiltpad{display:flex}
 /* ---------- 판(오버레이) ---------- */
 .ov{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(10,9,8,.55);padding:10px;touch-action:pan-y}
 .ov.show{display:flex}
-.ov .card{width:min(520px,100%);max-height:92vh;padding-bottom:78px;overflow-y:auto;overscroll-behavior:contain;background:#fff8e8;color:var(--ink);border-radius:26px;padding:16px 16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.4);touch-action:pan-y;text-align:start}
+.ov .card{position:relative;width:min(520px,100%);max-height:92vh;padding-bottom:16px;overflow-y:auto;overscroll-behavior:contain;background:#fff8e8;color:var(--ink);border-radius:26px;padding:16px 16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.4);touch-action:pan-y;text-align:start}
 .card h1{font-size:calc(30px*var(--k));line-height:1.1;margin:2px 0 2px;font-weight:400;text-align:center}
 .card h2{font-size:calc(15px*var(--k));margin:14px 4px 6px;font-weight:400;opacity:.72;display:flex;align-items:center;gap:6px}
 .card h2 svg{width:20px;height:20px}
@@ -152,7 +152,7 @@ body.tiltmode #tiltpad{display:flex}
 .mbtn.primary{background:#ff8a3d;color:#2a1a10;box-shadow:0 4px 0 #d0641c}
 .mbtn.gold{background:#ffd75e;box-shadow:inset 0 0 0 2px #f0a020}
 .mbtn small{display:block;font-size:calc(12px*var(--k));opacity:.7;margin-top:1px}
-.closeX{position:sticky;bottom:-6px;display:block;margin:10px auto 0;width:52px;height:52px;border:0;border-radius:50%;background:#3b2a20;cursor:pointer}
+.closeX{position:absolute;top:8px;inset-inline-end:8px;display:block;margin:0;width:46px;height:46px;border:0;border-radius:50%;background:#3b2a20;cursor:pointer;z-index:2}
 .closeX svg{width:28px;height:28px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>*{flex:1 1 0}
@@ -169,7 +169,7 @@ body.tiltmode #tiltpad{display:flex}
 
 /* 설정 */
 .seg{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}
-.seg button{flex:1 1 0;min-height:44px;border:0;border-radius:12px;background:#f1e6cc;color:var(--ink);font:inherit;font-size:calc(14px*var(--k));cursor:pointer;padding:4px}
+.seg button{flex:1 1 0;min-height:44px;border:0;border-radius:12px;background:#f1e6cc;color:var(--ink);font:inherit;font-size:calc(13.5px*var(--k));cursor:pointer;padding:4px;overflow:hidden;word-break:break-word;line-height:1.15}
 .seg button.on{background:#ffd75e;box-shadow:inset 0 0 0 2px #f0a020}
 .sld{display:flex;align-items:center;gap:10px;margin:2px 0 10px;background:#f1e6cc;border-radius:14px;padding:4px 10px}
 .sld input{flex:1;height:40px;accent-color:#ff8a3d}
