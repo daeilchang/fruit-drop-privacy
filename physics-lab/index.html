@@ -278,7 +278,7 @@ html[dir=rtl] #note{flex-direction:row-reverse}
       <button class="mbtn" id="bBoard"><span data-ic="award"></span><span id="bBoardT"></span></button>
       <button class="mbtn" id="bAch"><span data-ic="star"></span><span id="bAchT"></span></button>
       <button class="mbtn" id="bLab"><span data-ic="gear"></span><span id="bLabT"></span></button>
-      <button class="mbtn" id="bHelp"><span data-ic="sing"></span><span id="bHelpT"></span></button>
+      <button class="mbtn" id="bHelp"><span data-ic="help"></span><span id="bHelpT"></span></button>
       <button class="mbtn" id="bSet"><span data-ic="gear"></span><span id="bSetT"></span></button>
     </div>
     <div class="tiny" id="hStat" style="grid-column:1/-1;text-align:center;margin-top:6px"></div>
@@ -2870,6 +2870,7 @@ function drawGoals() {
     globe: `<circle cx="24" cy="24" r="18" fill="#bfe9ff" ${OL}/><path d="M6 24h36M24 6c6 6 6 30 0 36M24 6c-6 6-6 30 0 36" fill="none" stroke="#3b2a20" stroke-width="2"/>`,
     pause: `<rect x="12" y="9" width="9" height="30" rx="3" fill="#3b2a20"/><rect x="27" y="9" width="9" height="30" rx="3" fill="#3b2a20"/>`,
     card: `<rect x="5" y="11" width="38" height="26" rx="5" fill="#fff6dc" ${OL}/><circle cx="15" cy="21" r="4" fill="#ff8a3d"/><path d="M8 33l10-9 8 6 6-5 8 8z" fill="#5bb8ff"/>`,
+    help: `<circle cx="24" cy="24" r="18" fill="#fff6dc" ${OL}/><path d="M18 18a6 6 0 1 1 8 5.6c-1.6.7-2 1.7-2 3.4" fill="none" stroke="#3b2a20" stroke-width="3.2" stroke-linecap="round"/><circle cx="24" cy="34" r="2.2" fill="#3b2a20"/>`,
     coin: `<circle cx="24" cy="24" r="17" fill="#ffd75e" ${OL}/><path d="M24 13v22M18 18h9a4 4 0 0 1 0 8h-9M18 26h10a4 4 0 0 1 0 8h-10" fill="none" stroke="#c08a10" stroke-width="2.6" stroke-linecap="round"/>`
   };
   for (const k in extra) if (!ICONS[k]) ICONS[k] = extra[k];
@@ -3103,7 +3104,7 @@ const CODEX = [
   { k: 'marble.rainbow', em: '🌈', type: 'marble', id: 'rainbow', cost: 14 },
   { k: 'marble.ice', em: '🧊', type: 'marble', id: 'ice', cost: 20 }
 ];
-function codexGot() { let n = 1; for (const c of CODEX) if (c.cost === 0 || PROG.codex[c.type + ':' + c.id]) n++; return n; }
+function codexGot() { let n = 0; for (const c of CODEX) if (c.cost === 0 || PROG.codex[c.type + ':' + c.id]) n++; return n; }
 function renderCodex() {
   Q('cxTitle').textContent = T('codex.title');
   Q('cxSub').textContent = T('codex.sub');
