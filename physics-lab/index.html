@@ -3403,26 +3403,62 @@ function hap(kind) {
 function Q(id) { return typeof id === 'string' ? document.getElementById(id.replace(/^#/, '')) : id; }
 function show(id) { const e = Q(id); if (e) e.classList.add('show'); }
 function hide(id) { const e = Q(id); if (e) e.classList.remove('show'); }
+/* 지금 겹쳐서 열려 있는 판(오버레이)들 — 마지막 것이 맨 위에 보이는 판이다.
+   판을 열 때 '어디서 열었는지'를 여기에 남겨 두고, 닫을 때 그 자리로 되돌아간다. */
+const OV_STACK = [];
+const OV_ALL = ['ovHome', 'ovStages', 'ovResult', 'ovPause', 'ovSet', 'ovLang', 'ovBoard', 'ovCodex', 'ovAch', 'ovHelp', 'ovLab', 'ovAd', 'ovShare'];
 function hideAll() {
-  ['ovHome', 'ovStages', 'ovResult', 'ovPause', 'ovSet', 'ovLang', 'ovBoard', 'ovCodex', 'ovAch', 'ovHelp', 'ovLab', 'ovAd', 'ovShare']
-    .forEach(hide);
+  OV_STACK.length = 0;
+  OV_ALL.forEach(hide);
 }
-/* 메뉴를 닫을 때는 늘 '어디로 돌아갈지'를 함께 정한다.
-   (예전에는 수집도감·순위·업적을 닫으면 처음 화면이 사라지고 아래 도구 띠도 숨은 채로 남았다) */
+function ovShownCss(id) { const e = Q(id); return !!e && e.classList.contains('show'); }
+function ovShown() { return OV_ALL.filter(ovShownCss); }
+/* 판 두 종류의 화면 상태 — 처음 화면(메뉴) / 놀이판(위쪽 단추·센서 띠·아래 도구 띠) */
+function bodyHome() {
+  document.body.classList.add('home');
+  document.body.classList.remove('mission', 'tiltmode');
+}
+function bodyPlay() {
+  const mission = (typeof GAME !== 'undefined') && GAME.mode === 'mission';
+  document.body.classList.remove('home');
+  document.body.classList.toggle('mission', mission);
+  if (!mission) document.body.classList.remove('tiltmode');
+}
+/* 판을 연다 — 지금 보이던 판을 기억해 두었다가, 닫으면 그 판으로 돌아간다.
+   (예전에는 실험실 설정·설정을 닫을 때의 단추가 show 만 지워서, 처음 화면도 아래 도구 띠도
+    없는 채로 놀이판 배경만 남는 먹통 화면이 되었다) */
+function openOv(id) {
+  const was = ovShown().filter(x => x !== id);
+  OV_STACK.length = 0;
+  was.forEach(x => OV_STACK.push(x));
+  if (!OV_STACK.length && ((typeof GAME === 'undefined') || GAME.mode === 'home')) OV_STACK.push('ovHome');
+  show(id);
+  OV_STACK.push(id);
+}
+/* 판을 닫는다 — 한 겹 아래에 남은 판이 있으면 그리로, 없으면 처음 화면이나 놀이판으로 돌아간다. */
 function closeOv(id) {
   hide(id);
-  const home = (typeof GAME === 'undefined') || GAME.mode === 'home';
-  if (home) {
-    document.body.classList.add('home');
-    document.body.classList.remove('mission', 'tiltmode');
-    hideAll();
-    try { renderHome(); } catch (e) {}
-    show('ovHome');
-  } else {
-    document.body.classList.remove('home');
-    if (typeof GAME !== 'undefined' && GAME.mode !== 'mission') document.body.classList.remove('mission');
-    try { resize(); } catch (e) {}
+  const i = OV_STACK.lastIndexOf(id);
+  if (i >= 0) OV_STACK.splice(i, 1);
+  while (OV_STACK.length && !ovShownCss(OV_STACK[OV_STACK.length - 1])) OV_STACK.pop();
+  const top = OV_STACK[OV_STACK.length - 1];
+  if (top) {
+    if (top === 'ovHome') { bodyHome(); try { renderHome(); } catch (e) {} }
+    else if (top === 'ovPause' || top === 'ovResult') { bodyPlay(); try { resize(); } catch (e) {} }
+    show(top);
+    return;
   }
+  if ((typeof GAME === 'undefined') || GAME.mode === 'home') { toHomeScreen(); return; }
+  /* 노는 중 — 위쪽 단추 · 센서 띠 · 아래 도구 띠가 그대로 보이게 되돌린다 */
+  bodyPlay();
+  try { resize(); } catch (e) {}
+  try { renderSensorBar(); } catch (e) {}
+}
+function toHomeScreen() {
+  bodyHome();
+  hideAll();
+  try { renderHome(); } catch (e) {}
+  show('ovHome');
 }
 function anyOv() { return !!document.querySelector('.ov.show'); }
 function toast(msg, ic) { try { note(msg, ic); } catch (e) {} }
@@ -4035,7 +4071,7 @@ function showResult(ok, st, score, el) {
   Q('rShareT').textContent = T('card.title');
   Q('rHome').textContent = T('final.menu');
   Q('ovResult').dataset.ok = ok ? '1' : '0';
-  show('ovResult');
+  openOv('ovResult');
 }
 
 /* ============================================================
@@ -4093,15 +4129,14 @@ window.PhysicsLabNative = {
   },
   onAdEvent: function () {},
   onBack: function () {
-    for (const id of ['ovAd', 'ovShare', 'ovLang', 'ovSet', 'ovLab', 'ovBoard', 'ovCodex', 'ovAch', 'ovHelp', 'ovStages', 'ovResult', 'ovPause']) {
-      const el = Q(id);
-      if (el && el.classList.contains('show')) {
-        if (id === 'ovPause') { hide(id); resumeGame(); return 'stay'; }
-        if (id === 'ovResult' || id === 'ovStages') { goHome(); return 'stay'; }
-        closeOv(id);
-        return 'stay';
-      }
-    }
+    /* 위에 떨어진 판부터 하나씩 닫는다 — 닫으면 그 판을 열었던 자리로 돌아간다 */
+    const shown = ovShown();
+    const id = shown.length ? shown[shown.length - 1] : '';
+    if (id === 'ovHome') return 'exit';
+    if (id === 'ovAd') { hide('ovAd'); return 'stay'; }
+    if (id === 'ovPause') { resumeGame(); return 'stay'; }
+    if (id === 'ovResult' || id === 'ovStages') { goHome(); return 'stay'; }
+    if (id) { closeOv(id); return 'stay'; }
     if (GAME.mode !== 'home') { pauseGame(); return 'stay'; }
     return 'exit';
   }
@@ -4166,11 +4201,11 @@ function pauseGame() {
   Q('pRestart').textContent = T('pause.restart');
   Q('pMenu').textContent = T('final.menu');
   renderPauseScenes();
-  show('ovPause');
+  openOv('ovPause');
 }
 function resumeGame() {
   if (pauseAt) { if (GAME.mode === 'mission') GAME.t0 += performance.now() - pauseAt; pauseAt = 0; }
-  hide('ovPause');
+  closeOv('ovPause');
 }
 function renderPauseScenes() {
   let box = Q('pScenes');
@@ -4184,7 +4219,7 @@ function renderPauseScenes() {
     [['1', 'scene.water'], ['2', 'scene.smith'], ['3', 'scene.silk'], ['0', 'scene.empty']].forEach(([n, k]) => {
       const b = document.createElement('button');
       b.textContent = T(k);
-      b.onclick = () => { scene(+n); hide('ovPause'); pauseAt = 0; };
+      b.onclick = () => { scene(+n); closeOv('ovPause'); pauseAt = 0; };
       box.appendChild(b);
     });
   } else {
@@ -4317,7 +4352,7 @@ function renderHome() {
 /* ---------- 실험실 120 고르기 ---------- */
 let stageTab = 'stages';
 let labCat = 'all';
-function openStages() { labCat = 'all'; Q('ovStages').querySelector('.card').innerHTML = STAGE_CARD_HTML; bindStagesCard(); renderStages(); hide('ovHome'); show('ovStages'); }
+function openStages() { labCat = 'all'; openOv('ovStages'); Q('ovStages').querySelector('.card').innerHTML = STAGE_CARD_HTML; bindStagesCard(); renderStages(); hide('ovHome'); }
 function renderStages() {
   if (!Q('stTitle') || !Q('stCats') || !Q('stGrid')) return;
   Q('stTitle').textContent = T('labs.title');
@@ -4375,7 +4410,7 @@ function renderSettings() {
   Q('seLangT').textContent = LANG_MAP[LANG].f + '  ' + LANG_MAP[LANG].n;
   Q('sePrivacyT').textContent = T('settings.privacy');
   Q('seResetT').textContent = T('settings.reset');
-  Q('seClose').onclick = () => hide('ovSet');
+  Q('seClose').onclick = () => closeOv('ovSet');
 }
 
 /* ---------- 언어 ---------- */
@@ -4389,14 +4424,15 @@ function openLang() {
     b.onclick = () => setLang(l.c);
     g.appendChild(b);
   });
-  show('ovLang');
+  Q('lgClose').onclick = () => closeOv('ovLang');
+  openOv('ovLang');
 }
 function setLang(c) {
   if (!LANG_MAP[c]) return;
   LANG = c; store.set('lang', c);
   document.documentElement.lang = c;
   document.documentElement.dir = RTL[c] ? 'rtl' : 'ltr';
-  hide('ovLang');
+  closeOv('ovLang');   /* 설정에서 열었으면 설정으로, 처음 화면에서 열었으면 그리로 */
   buildTools(); renderHome(); renderSettings(); renderStages();
   if (Q('ovBoard').classList.contains('show')) gbRender();
   if (Q('ovCodex').classList.contains('show')) renderCodex();
@@ -4474,7 +4510,7 @@ function openBoard() {
   Q('bdTabs').querySelectorAll('button').forEach(b => b.onclick = () => { GB.period = b.dataset.p; gbSync(); gbLoad(); });
   Q('bdScope').querySelectorAll('button').forEach(b => b.onclick = () => { GB.scope = b.dataset.s; gbSync(); gbLoad(); });
   gbSync(); gbLoad();
-  hide('ovHome'); show('ovBoard');
+  openOv('ovBoard'); hide('ovHome');
 }
 function gbSync() {
   Q('bdTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.p === GB.period));
@@ -4580,7 +4616,7 @@ function applyMarble() {
   if (id === 'ice' && !GLASS.includes('#bfe9ff')) GLASS.push('#bfe9ff');
   if (id === 'rainbow') { ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#b197fc'].forEach(c => { if (!GLASS.includes(c)) GLASS.push(c); }); }
 }
-function openCodex() { renderCodex(); hide('ovHome'); show('ovCodex'); }
+function openCodex() { openOv('ovCodex'); renderCodex(); hide('ovHome'); }
 
 /* ---------- 업적 ---------- */
 const ACH = [
@@ -4616,7 +4652,7 @@ function renderAch() {
     box.appendChild(el);
   });
 }
-function openAch() { renderAch(); hide('ovHome'); show('ovAch'); }
+function openAch() { openOv('ovAch'); renderAch(); hide('ovHome'); }
 
 /* ---------- 도움말 ---------- */
 function renderHelp() {
@@ -4632,7 +4668,7 @@ function renderHelp() {
   Q('hpAds').textContent = T('help.ads');
   Q('hpOk').textContent = T('help.ok');
 }
-function openHelp() { renderHelp(); hide('ovHome'); show('ovHelp'); }
+function openHelp() { openOv('ovHelp'); renderHelp(); hide('ovHome'); }
 
 /* ---------- 날짜 ---------- */
 function dayKey(d) {
@@ -4662,7 +4698,7 @@ function openDaily() {
     <button class="mbtn" id="dlClose">${T('common.close')}</button>`;
   const ov = Q('ovStages');
   ov.querySelector('.card').innerHTML = html;
-  show('ovStages');
+  openOv('ovStages');
   Q('dlGo').onclick = () => { ov.querySelector('.card').innerHTML = STAGE_CARD_HTML; bindStagesCard(); missionStage(i, true); };
   Q('dlClose').onclick = () => { goHome(); };
 }
@@ -4673,7 +4709,7 @@ function openShare() {
   Q('shCopyT').textContent = T('share.copy');
   Q('shHint').textContent = T('card.hint');
   drawShare();
-  show('ovShare');
+  openOv('ovShare');
   PROG.shared = 1; saveProg(); achCheck('share');
 }
 function drawShare() {
@@ -4805,9 +4841,9 @@ async function autoSensors() {
 }, { once: true, capture: true }));
 
 function openLab() {
+  openOv('ovLab');
   renderLab();
   hide('ovHome');
-  show('ovLab');
 }
 function syncBtns() { try { renderLab(); } catch (e) {} }
 
@@ -4886,7 +4922,7 @@ function renderLab() {
   Q('lbAdultH').textContent = T('lab.adultH');
   Q('lbAdult1').textContent = T('lab.adult1');
   Q('lbAdult2').textContent = T('lab.adult2');
-  Q('lbClose').onclick = () => hide('ovLab');
+  Q('lbClose').onclick = () => closeOv('ovLab');
 }
 
 /* 원본 화면 전환 함수 (코어와 같은 이름) */
@@ -4963,7 +4999,7 @@ window.__plEnsureUI = ensureUI;
   on('bAch', openAch);
   on('bHelp', openHelp);
   on('bLab', openLab);
-  on('bSet', () => { renderSettings(); show('ovSet'); });
+  on('bSet', () => { openOv('ovSet'); renderSettings(); hide('ovHome'); });
   on('pauseBtn', pauseGame);
   on('sndBtn', () => setSound(!ST.sound));
 
@@ -4979,8 +5015,8 @@ window.__plEnsureUI = ensureUI;
   on('rHome', goHome);
   on('rShare', openShare);
   on('pResume', resumeGame);
-  on('pRestart', () => { hide('ovPause'); pauseAt = 0; if (GAME.mode === 'mission') missionStage(GAME.idx, GAME.daily); else enterFree(); });
-  on('pMenu', () => { hide('ovPause'); pauseAt = 0; goHome(); });
+  on('pRestart', () => { closeOv('ovPause'); pauseAt = 0; if (GAME.mode === 'mission') missionStage(GAME.idx, GAME.daily); else enterFree(); });
+  on('pMenu', () => { closeOv('ovPause'); pauseAt = 0; goHome(); });
   on('seVib', () => setVib(!ST.vib));
   on('seFlow', () => { ST.flow = !ST.flow; store.set('flow', ST.flow); renderSettings(); });
   on('seLang', openLang);
@@ -5052,6 +5088,7 @@ window.__plEnsureUI = ensureUI;
     if (acc > 16.66) acc = 0;
     render();
     if (frame % 6 === 0) { try { hud(); } catch (e) {} }
+    if (frame % 60 === 0) { try { ensureUI(); } catch (e) {} }   /* 어떤 이유로든 먹통 화면이 되면 저절로 되살린다 */
     try { gameTick(); } catch (e) {}
     requestAnimationFrame(window.__loop);
   };
