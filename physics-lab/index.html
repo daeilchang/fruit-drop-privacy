@@ -138,6 +138,7 @@ body.mission #mbar{display:flex}
 #mbar .c{font-size:calc(13px*var(--k));background:#ffd75e;color:#3b2a20;border-radius:10px;padding:1px 8px;display:none}
 #mbar .c.on{display:inline-block}
 
+#mbar .n{flex:1 1 100%;text-align:center;font-size:calc(11.5px*var(--k));opacity:.66;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- 센서 띠 (놀이 화면에서 바로 켜고 끄는 몸짓 감각) ---------- */
 #sensors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:640px;margin:2px auto 1px;padding:0 2px}
@@ -153,7 +154,6 @@ body.mission #mbar{display:flex}
 @media (max-height:700px){.snb{height:38px}}
 @media (min-width:760px){#sensors{max-width:760px}.snb{height:44px}}
 
-#mbar .n{flex:1 1 100%;text-align:center;font-size:calc(11.5px*var(--k));opacity:.66;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- 아래 도구 띠 ---------- */
 #bar{position:absolute;left:0;right:0;bottom:0;background:rgba(36,30,26,.94);padding:4px 4px calc(max(env(safe-area-inset-bottom),var(--sab,0px)) + 4px);z-index:24;border-radius:22px 22px 0 0}
