@@ -17,13 +17,17 @@
 /* ---------- 글씨 크기 3단계 (작게·보통·크게) ----------
    html[data-fs] 값만 바꾸면 --fs(--fs-h는 큰 제목용 완만한 배수)를 통해
    화면 전체 글자가 함께 커지고 작아진다. 기본값 보통. */
-html { --fs: 1.18; --fs-h: 1.06; }
+html { --fs: 1.18; --fs-h: 1.06; --topbar-h: 55px; }
 html[data-fs="small"] { --fs: 1; --fs-h: 1; }
 html[data-fs="normal"] { --fs: 1.18; --fs-h: 1.06; }
 html[data-fs="large"] { --fs: 1.38; --fs-h: 1.14; }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; }
+/* 높이: html 은 화면 높이, body 는 내용만큼 늘어나게(min-height) 둔다.
+   body 에 height:100% 를 못박으면 내용이 화면보다 길 때 iOS WKWebView 에서
+   문서 스크롤이 잠기는 경우가 있어 터치 드래그 스크롤이 막힌다(1.0.1 빌드 2 증상). */
+html { margin: 0; height: 100%; }
+body { margin: 0; min-height: 100%; }
 body {
   -webkit-touch-callout: none;
   font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', 'Malgun Gothic', sans-serif;
@@ -112,7 +116,7 @@ h1, h2, h3, p { margin: 0; }
 .fs-seg button { letter-spacing: -.2px; }
 
 /* ---------- 홈 ---------- */
-#home { padding: 0 0 26px; }
+#home { padding: 0 0 calc(26px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
 .home-wrap { max-width: 540px; margin: 0 auto; padding: 4px 16px 0; }
 .hero { text-align: center; padding: 12px 0 12px; position: relative; }
 .hero-pals { display: flex; justify-content: center; align-items: flex-end; gap: 2px; height: 92px; margin-bottom: 2px; }
@@ -204,7 +208,8 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .home-footer { text-align: center; color: #a08b73; font-size: calc(10.5px * var(--fs)); margin-top: 13px; letter-spacing: .1px; word-break: keep-all; }
 
 /* ---------- 게임 ---------- */
-#game { display: flex; flex-direction: column; min-height: calc(100dvh - 55px); }
+/* --topbar-h 는 app.js 가 실제 상단바 높이(안전영역 포함)로 채운다 */
+#game { display: flex; flex-direction: column; min-height: calc(100dvh - var(--topbar-h, 55px)); }
 #stage { display: flex; flex-direction: column; justify-content: space-between; flex: 1; min-height: 0; padding: 9px 11px calc(7px + env(safe-area-inset-bottom)); gap: 3px; }
 #boardwrap { flex: 0 1 auto; min-height: 0; display: grid; place-items: center; padding: 2px 0; position: relative; }
 #boardwrap::before {
@@ -403,6 +408,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 .sheet {
   width: 100%; max-width: 560px; max-height: 92dvh; overflow: auto;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   background: #fffdf8; border-radius: 24px 24px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   box-shadow: var(--shadow-lg); animation: sheetUp .3s cubic-bezier(.2,.9,.3,1);
 }
@@ -490,7 +496,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .rank-tabs { display: flex; gap: 5px; padding: 4px; border-radius: 12px; background: #f4e8d5; border: 1px solid #e8d7bc; }
 .rank-tabs button { flex: 1; padding: 8px; border-radius: 9px; font-size: calc(12px * var(--fs)); font-weight: 800; color: #7d6a55; }
 .rank-tabs button.on { background: #fff; color: var(--ink); box-shadow: 0 3px 9px rgba(120,86,48,.16); }
-.rank-list { display: flex; flex-direction: column; gap: 5px; max-height: 46vh; overflow: auto; }
+.rank-list { display: flex; flex-direction: column; gap: 5px; max-height: 46vh; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 .rank-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 11px; background: #fff8ea; border: 1.4px solid #eedfc4; }
 .rank-row.me { background: #e9f6f0; border-color: #b9dccf; }
 .rank-row .rk { width: 26px; text-align: center; font-weight: 900; font-size: calc(12px * var(--fs)); color: #8a6a44; flex: none; }
@@ -505,7 +511,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .me-card { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 13px; background: #eef7f3; border: 1.5px solid #c8e3d7; font-size: calc(12px * var(--fs)); font-weight: 800; color: #1f6b5d; }
 .me-card .flagbig { font-size: calc(18px * var(--fs)); }
 .me-card .spacer { flex: 1; }
-.country-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-height: 56vh; overflow: auto; }
+.country-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-height: 56vh; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 .country-item { display: flex; align-items: center; gap: 5px; padding: 8px 7px; border-radius: 10px; background: #fff8ea; border: 1.4px solid #eedfc4; font-size: calc(11px * var(--fs)); font-weight: 700; text-align: left; }
 .country-item.on { background: #e9f6f0; border-color: #8fcdbd; }
 .country-item .flagbig { font-size: calc(16px * var(--fs)); flex: none; }
@@ -575,7 +581,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 /* ---------- 넓은 화면: 홈 2열 ---------- */
 @media (min-width: 760px) {
   .home-wrap {
-    max-width: 1080px; margin: 0 auto; padding: 14px 26px 26px; min-height: calc(100dvh - 58px); align-content: center;
+    max-width: 1080px; margin: 0 auto; padding: 14px 26px 26px; min-height: calc(100dvh - var(--topbar-h, 55px) - 3px); align-content: center;
     display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 33vw, 384px);
     column-gap: 28px; row-gap: 12px; align-items: start;
   }
@@ -631,7 +637,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 /* ---------- 태블릿·넓은 화면: 게임 대시보드 ---------- */
 #btnPanel { display: none; }
 @media (min-width: 720px), (orientation: landscape) and (min-width: 680px) and (min-height: 500px) {
-  #game { flex-direction: row; height: calc(100dvh - 54px); min-height: 0; overflow: hidden; }
+  #game { flex-direction: row; height: calc(100dvh - var(--topbar-h, 54px)); min-height: 0; overflow: hidden; }
   #btnPanel { display: grid; }
   #stage { flex: 1; min-width: 0; height: 100%; overflow: hidden; padding: 12px 8px 10px 14px; max-width: calc(100% - 312px); justify-content: flex-start; gap: 9px; }
   #boardwrap { flex: 0 0 auto; }
@@ -2768,6 +2774,15 @@ window.FencePuzzles = {"stages":[{"id":1,"target":6,"maxMoves":4,"par":2,"piece"
     setTimeout(fitBoard, 30);
   }
   /* 화면 위·아래 글자가 커져도 판이 넘치지 않게, 실제 남은 자리로 판 크기를 맞춘다 */
+  /* 상단바 실제 높이(아이폰 안전영역 포함)를 --topbar-h 에 넣는다.
+     #game 높이가 이 값으로 정해져 게임 화면이 화면보다 길어지지 않고,
+     그 덕에 게임판을 드래그해도 문서가 스크롤되지 않는다. */
+  function measureTopbar() {
+    var tb = $('#topbar');
+    if (!tb) return;
+    var h = Math.round(tb.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty('--topbar-h', h + 'px');
+  }
   function fitBoard() {
     var game = $('#game'), stage = $('#stage'), board = $('#board'), wrap = $('#boardwrap');
     if (!game || !stage || !board || !wrap || game.classList.contains('hidden')) return;
@@ -3168,6 +3183,7 @@ window.FencePuzzles = {"stages":[{"id":1,"target":6,"maxMoves":4,"par":2,"piece"
     $('#home').classList.toggle('hidden', name !== 'home');
     $('#game').classList.toggle('hidden', name !== 'game');
     $('#btnBack').classList.toggle('hidden', name === 'home');
+    if (name === 'home' || name === 'game') measureTopbar();
   }
 
   /* ---------- 게임 시작 ---------- */
@@ -5138,7 +5154,13 @@ window.FencePuzzles = {"stages":[{"id":1,"target":6,"maxMoves":4,"par":2,"piece"
         updateHome();
       }
     });
-    window.addEventListener('resize', function () { if (S.game) { renderBoard(); fitBoard(); } });
+    window.addEventListener('resize', function () {
+      measureTopbar();
+      if (S.game) { renderBoard(); fitBoard(); }
+    });
+    window.addEventListener('orientationchange', function () {
+      setTimeout(function () { measureTopbar(); if (S.game) { renderBoard(); fitBoard(); } }, 250);
+    });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) pauseClock();
       else resumeClock();
@@ -5158,6 +5180,7 @@ window.FencePuzzles = {"stages":[{"id":1,"target":6,"maxMoves":4,"par":2,"piece"
     renderHero();
     S.cfg.timer = store.settings.timer ? 90 : 0;
     updateHome();
+    measureTopbar();
     showScreen('home');
     fetchMyStats();
     if (!store.seenRules) setTimeout(showRules, 600);
