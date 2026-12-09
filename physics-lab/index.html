@@ -99,13 +99,18 @@ body{font:calc(15px*var(--k))/1.5 'Jua','Gowun Dodum','Apple SD Gothic Neo','Not
 /* 무대 — 화면에 실제로 보이는 넓이·높이에 맞춰 JS(fitApp)가 크기와 위치를 잡는다.
    아이폰 인앱 브라우저처럼 주소창·툴바가 덮거나 줄어들어도 이 상자 안에서
    위 HUD·아래 도구 띠가 늘 함께 보이게 하려는 것. 캔버스는 fixed가 아니라 이 상자 안 absolute. */
-#app{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;isolation:isolate;
-  background:var(--paper);transform:translateZ(0);-webkit-transform:translateZ(0)}
-#c{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;z-index:0}
+#app{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;isolation:isolate;background:var(--paper)}
+/* 캔버스는 반드시 UI '아래' — iOS 사파리·WKWebView 는 큰 캔버스를 따로 합성해
+   0 이상 z-index 를 준 DOM 위로 덮어 버린다(실기기에서만 나타나는 사파리 버그).
+   z-index:-1 이면 캔버스가 합성 레이어로 승격되지 않아 UI 가 늘 보인다. */
+#c{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;z-index:-1;background:var(--paper)}
 #vid{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0}
+#satProbe,#sabProbe{position:fixed;left:0;width:1px;height:0;visibility:hidden;pointer-events:none;z-index:-2}
+#satProbe{top:0;height:env(safe-area-inset-top)}
+#sabProbe{bottom:0;height:env(safe-area-inset-bottom)}
 
 /* ---------- 위쪽 HUD ---------- */
-#hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 4px) 6px 2px;display:flex;gap:6px;align-items:flex-start;justify-content:space-between;pointer-events:none;z-index:6;transform:translateZ(0);-webkit-transform:translateZ(0)}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(max(env(safe-area-inset-top),var(--sat,0px)) + 4px) 6px 2px;display:flex;gap:6px;align-items:flex-start;justify-content:space-between;pointer-events:none;z-index:6}
 .chips{display:flex;flex-wrap:wrap;gap:3px;max-width:calc(100% - 150px);opacity:.9}
 .chip{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;background:rgba(30,28,25,.14);opacity:.32;filter:grayscale(1);transition:opacity .15s,transform .15s,background .15s;position:relative}
 .chip svg{width:18px;height:18px}
@@ -117,12 +122,12 @@ body.night .chip{background:rgba(255,255,255,.12)}body.night .chip.on{background
 .sb{width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 3px 8px rgba(0,0,0,.18);display:grid;place-items:center;cursor:pointer;padding:0}
 .sb svg{width:27px;height:27px}
 .sb:active{transform:scale(.9)}
-#note{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 54px);transform:translateX(-50%);font-size:calc(15px*var(--k));padding:6px 14px;border-radius:20px;background:rgba(24,22,20,.88);color:#fff;opacity:0;transition:opacity .3s;pointer-events:none;z-index:8;white-space:nowrap;display:flex;gap:8px;align-items:center;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#note{position:absolute;left:50%;top:calc(max(env(safe-area-inset-top),var(--sat,0px)) + 54px);transform:translateX(-50%);font-size:calc(15px*var(--k));padding:6px 14px;border-radius:20px;background:rgba(24,22,20,.88);color:#fff;opacity:0;transition:opacity .3s;pointer-events:none;z-index:8;white-space:nowrap;display:flex;gap:8px;align-items:center;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #note svg{width:24px;height:24px}
 #note.show{opacity:1}
 
 /* ---------- 미션 띠 ---------- */
-#mbar{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 50px);z-index:5;display:none;
+#mbar{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(env(safe-area-inset-top),var(--sat,0px)) + 50px);z-index:5;display:none;
   flex-wrap:wrap;justify-content:center;gap:3px 8px;max-width:min(560px,calc(100vw - 16px));padding:5px 12px;border-radius:16px;
   background:rgba(255,248,232,.92);color:var(--ink);box-shadow:0 3px 12px rgba(40,25,10,.22);pointer-events:none}
 body.mission #mbar{display:flex}
@@ -136,7 +141,7 @@ body.mission #mbar{display:flex}
 #mbar .c.on{display:inline-block}
 
 /* ---------- 아래 도구 띠 ---------- */
-#bar{position:absolute;left:0;right:0;bottom:0;background:rgba(36,30,26,.9);padding:4px 4px calc(env(safe-area-inset-bottom) + 4px);z-index:7;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:22px 22px 0 0;transform:translateZ(0);-webkit-transform:translateZ(0)}
+#bar{position:absolute;left:0;right:0;bottom:0;background:rgba(36,30,26,.94);padding:4px 4px calc(max(env(safe-area-inset-bottom),var(--sab,0px)) + 4px);z-index:7;border-radius:22px 22px 0 0}
 #tools{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;padding:4px 3px 2px;max-width:1100px;margin:0 auto}
 @media (min-width:760px){#tools{grid-template-columns:repeat(16,minmax(0,1fr))}}
 .tb{min-width:0;height:56px;padding:2px 0 0;border:0;border-radius:14px;background:rgba(255,255,255,.1);color:#f3ead8;font:inherit;font-size:calc(10.5px*var(--k));line-height:1.15;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:0;transition:transform .15s,background .15s;white-space:nowrap;overflow:hidden}
@@ -150,14 +155,14 @@ body.mission #mbar{display:flex}
 @media (max-height:600px){.tb{height:42px}.tb svg{width:min(24px,6.8vw);height:min(24px,6.8vw)}}
 body.home #bar,body.home #hud,body.home #mbar{display:none}
 body.mission #hud .chips{display:none}
-body.mission #note{top:calc(env(safe-area-inset-top) + 128px)}
+body.mission #note{top:calc(max(env(safe-area-inset-top),var(--sat,0px)) + 128px)}
 #tiltpad{position:absolute;left:0;right:0;top:52%;z-index:5;display:none;justify-content:space-between;padding:0 10px;pointer-events:none}
 body.tiltmode #tiltpad{display:flex}
 #tiltpad button{pointer-events:auto;width:64px;height:64px;border-radius:50%;border:0;background:rgba(255,248,232,.92);color:#3b2a20;font-size:24px;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer}
 #tiltpad button:active{transform:scale(.92);background:#ffd75e}
 
 /* ---------- 판(오버레이) ---------- */
-.ov{position:absolute;left:0;top:0;right:0;bottom:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(10,9,8,.55);padding:10px;touch-action:pan-y;transform:translateZ(0);-webkit-transform:translateZ(0)}
+.ov{position:absolute;left:0;top:0;right:0;bottom:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(10,9,8,.55);padding:10px;touch-action:pan-y}
 .ov.show{display:flex}
 .ov .card{position:relative;width:min(520px,100%);max-height:92vh;padding-bottom:16px;overflow-y:auto;overscroll-behavior:contain;background:#fff8e8;color:var(--ink);border-radius:26px;padding:16px 16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.4);touch-action:pan-y;text-align:start}
 .card h1{font-size:calc(30px*var(--k));line-height:1.1;margin:2px 0 2px;font-weight:400;text-align:center}
@@ -258,6 +263,8 @@ html[dir=rtl] #note{flex-direction:row-reverse}
 <body class="home">
 <div id="app">
 <canvas id="c"></canvas>
+<!-- 안전 영역 값 재는 자 — env() 값이 0 이어도 JS 가 실제 여백을 얻는다 -->
+<span id="satProbe" aria-hidden="true"></span><span id="sabProbe" aria-hidden="true"></span>
 
 <div id="hud">
   <div class="chips">
@@ -563,6 +570,16 @@ const SN={mot:false,ori:false,mic:false,cam:false,gx:0,gy:1,tgx:0,tgy:1,ix:0,iy:
 function fitApp(){
   const a = document.getElementById('app');
   if (!a) return;
+  /* 안전 영역(노치·홈 인디케이터) 여백을 CSS env() 대신 재서 넣는다.
+     WKWebView·WebView 가 env() 를 0 으로 주는 경우에도 위 HUD·아래 띠가 안전한 자리에 온다. */
+  try {
+    const sp = document.getElementById('satProbe'), bp = document.getElementById('sabProbe');
+    const st = document.documentElement.style;
+    const sat = sp ? Math.max(0, Math.round(sp.getBoundingClientRect().height)) : 0;
+    const sab = bp ? Math.max(0, Math.round(bp.getBoundingClientRect().height)) : 0;
+    st.setProperty('--sat', sat + 'px'); st.setProperty('--sab', sab + 'px');
+    SN.sat = sat; SN.sab = sab;
+  } catch (e) {}
   let w = window.innerWidth, h = window.innerHeight, t = 0, l = 0;
   const vv = window.visualViewport;
   if (vv) {
@@ -1227,6 +1244,8 @@ function shakeBurst(dx,dy,s){
   for(let i=0;i<8;i++)gas(GT.DUST,rnd()*W,rnd()*B,(rnd()-.5)*3,(rnd()-.5)*3,9999,1+rnd()*1.5);
 }
 async function enableMotion(){
+  /* 앱에서는 네이티브 모션 브리지가 이미 돌고 있다 — 그쪽에 한 번 알려 주고 웹 경로도 함께 걸어 둔다 */
+  try { nativePost({ cmd: 'motion' }); } catch (e) {}
   try{if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission){await DeviceMotionEvent.requestPermission()}}catch(e){}
   try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){await DeviceOrientationEvent.requestPermission()}}catch(e){}
   addEventListener('devicemotion',onMot);addEventListener('deviceorientation',onOri);
@@ -1235,7 +1254,10 @@ async function enableMotion(){
 /* 마이크 */
 let AN=null,tbuf=null,fbuf=null,rmsAvg=0.02;
 async function startMic(){
-  if(SN.mic||!navigator.mediaDevices)return;initAudio();
+  if(SN.mic)return;
+  /* 앱: 네이티브가 마이크 레벨을 직접 잰다(웹 getUsermedia 가 막혀도 동작) */
+  if(nativePost({cmd:'mic'})){SN.mic=true;note(T('note.micOn'),'mic');syncBtns();return}
+  if(!navigator.mediaDevices)return;initAudio();
   try{
     const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     const src=AC.createMediaStreamSource(s);AN=AC.createAnalyser();AN.fftSize=2048;AN.smoothingTimeConstant=0.3;src.connect(AN);
@@ -1243,7 +1265,7 @@ async function startMic(){
   }catch(e){note(T('note.micOff'),'mic')}
   syncBtns();
 }
-function stopMic(){if(SN.micStream)SN.micStream.getTracks().forEach(t=>t.stop());SN.micStream=null;AN=null;SN.mic=false;SN.blow=0;SN.pitch=0;syncBtns()}
+function stopMic(){try{nativePost({cmd:'micOff'})}catch(e){};if(SN.micStream)SN.micStream.getTracks().forEach(t=>t.stop());SN.micStream=null;AN=null;SN.mic=false;SN.blow=0;SN.pitch=0;syncBtns()}
 function pitchDetect(){
   const sr=AC.sampleRate,N=1024,buf=tbuf,minL=Math.floor(sr/1000/2),maxL=Math.floor(sr/80/2);
   let e0=0;for(let i=0;i<N;i+=2)e0+=buf[i]*buf[i];if(e0<1e-4)return[0,0];
@@ -1290,7 +1312,9 @@ function singEvent(f){
 /* 카메라 빛 */
 const lc=document.createElement('canvas');lc.width=16;lc.height=12;const lx=lc.getContext('2d',{willReadFrequently:true});
 async function startCam(){
-  if(SN.cam||!navigator.mediaDevices)return;
+  if(SN.cam)return;
+  if(nativePost({cmd:'cam'})){note(T('note.camOn'),'cam');syncBtns();return}
+  if(!navigator.mediaDevices)return;
   try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:80},height:{ideal:60}}});const v=$('#vid');v.srcObject=s;await v.play();SN.cam=true;SN.camStream=s;note(T('note.camOn'),'cam')}
   catch(e){note(T('note.camOff'),'cam')}
   syncBtns();
@@ -1300,6 +1324,67 @@ function camStep(){
   if(!SN.cam||frame%10)return;const v=$('#vid');if(v.readyState<2)return;
   lx.drawImage(v,0,0,16,12);const d=lx.getImageData(0,0,16,12).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]*0.3+d[i+1]*0.59+d[i+2]*0.11;SN.lightRaw=s/(d.length/4)/255;
 }
+/* ---------- 네이티브 센서 (iOS 앱 · 안드로이드 앱) ----------
+   앱의 웹뷰(WKWebView·WebView)는 웹 센서 API(DeviceMotion 등)가 막히거나 조용히 0 으로
+   돌아오는 경우가 많다. 그래서 앱에서는 네이티브가 센서를 직접 읽어
+       window.__nativeSensorData({mot:1,gx,gy,gz,rotZ,acc,heading,mic,rms,pitch,conf,light,cam})
+   로 30분의 1초마다 밀어 넣는다. 여기서 받은 값이 웹 센서 값보다 우선한다. */
+window.__plNative = { on: false, t: 0, mic: false, cam: false, mot: false, comp: false, src: '' };
+function nativePost(msg) {
+  try {
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.sensors) {
+      window.webkit.messageHandlers.sensors.postMessage(msg); return true;
+    }
+  } catch (e) {}
+  try {
+    if (window.AndroidBridge && window.AndroidBridge.postSensors) {
+      window.AndroidBridge.postSensors(JSON.stringify(msg)); return true;
+    }
+  } catch (e) {}
+  return false;
+}
+function nativeAvailable() { return !!(window.__plNative && window.__plNative.on); }
+window.__nativeSensorData = function (o) {
+  if (!o) return;
+  try {
+    const N = window.__plNative; N.on = true; N.t = performance.now(); N.src = o.src || 'native';
+    /* 기울기·흔들기 — 네이티브 중력값(g 단위)을 화면 방향에 맞춰 돌린다 */
+    if (o.mot) {
+      let gx = +o.gx || 0, gy = +o.gy || 0, gz = +o.gz || 0;
+      /* iOS 는 g 단위, 안드로이드는 m/s² — 크기로 구분해 g 로 맞춘다 */
+      const gm = Math.hypot(gx, gy, gz);
+      if (gm > 2) { gx /= 9.80665; gy /= 9.80665; gz /= 9.80665; }
+      const r = rot(-gx, gy);
+      SN.tgx = r[0]; SN.tgy = r[1]; SN.tgz = gz; SN.mot = true; N.mot = true;
+      if (o.rotZ != null) SN.rotZ = SN.rotZ * 0.7 + (+o.rotZ) * 0.3;
+      const acc = +o.acc || 0;
+      if (acc > 9 && performance.now() - SN.shake > 250) {
+        SN.shake = performance.now();
+        const l = Math.hypot(r[0], r[1]) || 1;
+        shakeBurst(r[0] / l, r[1] / l, Math.min(2, acc / 13));
+      }
+    }
+    /* 나침반 */
+    if (o.heading != null && !isNaN(o.heading)) { SN.heading = +o.heading; N.comp = true; }
+    /* 소리 — 마이크 레벨·음고(네이티브 계산) */
+    if (o.mic != null) SN.mic = !!o.mic;
+    if (o.rms != null) {
+      N.mic = true; SN.mic = true;
+      const rms = +o.rms || 0, pitch = +o.pitch || 0, conf = +o.conf || 0;
+      SN.rms = rms; SN.pitch = pitch; SN.conf = conf;
+      if (rms > 0.2 && rms > rmsAvg * 5 && performance.now() - SN.clap > 350) { SN.clap = performance.now(); clapEvent(); }
+      rmsAvg = rmsAvg * 0.97 + rms * 0.03;
+      const voiced = pitch > 0 && conf > 0.7;
+      SN.blow = (!voiced && rms > 0.05) ? Math.min(1.5, (rms - 0.04) * 8) : SN.blow * 0.85;
+      if (SN.blow > 0.08) blowEvent(SN.blow);
+      if (voiced && rms > 0.02) singEvent(pitch);
+    }
+    /* 빛 — 네이티브가 잰 조도(0~1) */
+    if (o.light != null) { SN.lightRaw = Math.max(0, Math.min(1, +o.light)); SN.cam = true; N.cam = true; }
+    if (o.cam != null) { SN.cam = !!o.cam; N.cam = !!o.cam; }
+  } catch (e) {}
+};
+
 function sensorsStep(){
   const useTilt=ST.tilt&&(SN.mot||SN.ori);
   let tx=0,ty=1;
@@ -3480,6 +3565,7 @@ function setView(v) {
   note(v === '3d' ? T('note.view3d') : T('note.view2d'));
 }
 function stopCam() {
+  try { nativePost({ cmd: 'camOff' }); } catch (e) {}
   if (SN.camStream) SN.camStream.getTracks().forEach(t => t.stop());
   SN.camStream = null; SN.cam = false; SN.lightRaw = 1; syncBtns();
 }
@@ -3519,6 +3605,12 @@ window.__plEnsureUI = ensureUI;
   syncSndBtn();
   applyTheme();
   applyMarble();
+
+  /* 처음 화면은 무거운 작업보다 먼저 띄운다 — 뒤에서 뭐가 막혀도 빈 화면이 되지 않게 */
+  try { renderHome(); hideAll(); show('ovHome'); } catch (e) {}
+
+  /* 앱이면 센서(기울기·나침반·마이크·빛)를 첫 손길을 기다리지 않고 바로 켠다 */
+  try { if (typeof autoSensors === 'function' && nativePost({ cmd: 'boot' })) autoSensors(); } catch (e) {}
 
   /* 처음 화면 뒤에 보일 놀이판 */
   try { window.__plQuiet = true; resize(); scene(3); ST.night = 0; window.__plQuiet = false; } catch (e) { window.__plQuiet = false; }
@@ -3595,6 +3687,8 @@ window.__plEnsureUI = ensureUI;
 
   renderHome();
   hideAll(); show('ovHome');
+  /* 검사용(시뮬레이터 전용) — -plTestFree 로 띄우면 자유 실험실로 바로 들어간다 */
+  if (window.__plTestFree) { try { enterFree(); } catch (e) {} }
 
   /* 화면 크기·보이는 영역이 바뀌면 무대를 다시 맞춘다 (주소창 접힘/펼침·회전·키보드) */
   let fitT = 0;
