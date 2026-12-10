@@ -1281,19 +1281,26 @@ async function enableMotion(){
   addEventListener('devicemotion',onMot);addEventListener('deviceorientation',onOri);
   try{if(navigator.wakeLock)await navigator.wakeLock.request('screen')}catch(e){}
 }
-/* 마이크 */
-let AN=null,tbuf=null,fbuf=null,rmsAvg=0.02;
-async function startMic(){
-  if(SN.mic)return;
-  /* 앱: 네이티브가 마이크 레벨을 직접 잰다(웹 getUsermedia 가 막혀도 동작) */
-  if(nativePost({cmd:'mic'})){SN.mic=true;note(T('note.micOn'),'mic');syncBtns();return}
-  if(!navigator.mediaDevices)return;initAudio();
+/* 마이크 — 권한을 거부해도 절대 예외를 밖으로 던지지 않는다(게임은 소리 기능만 빼고 그대로 돈다).
+   userAsk=1 이면 아이가 마이크 단추를 직접 누른 것 — 앱이면 이때 한 번 더 여쭐 수 있다. */
+let AN=null,tbuf=null,fbuf=null,rmsAvg=0.02,micPending=false;
+async function startMic(userAsk){
+  if(SN.mic||micPending)return;
+  micPending=true;
   try{
-    const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const src=AC.createMediaStreamSource(s);AN=AC.createAnalyser();AN.fftSize=2048;AN.smoothingTimeConstant=0.3;src.connect(AN);
-    tbuf=new Float32Array(AN.fftSize);fbuf=new Uint8Array(AN.frequencyBinCount);SN.mic=true;SN.micStream=s;note(T('note.micOn'),'mic');
-  }catch(e){note(T('note.micOff'),'mic')}
-  syncBtns();
+    /* 앱: 네이티브가 마이크 레벨을 직접 잰다(웹 getUsermedia 가 막혀도 동작) */
+    if(nativePost({cmd:'mic',ask:userAsk?1:0})){SN.mic=true;note(T('note.micOn'),'mic');syncBtns();return}
+    if(!navigator.mediaDevices)return;initAudio();
+    try{
+      const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      const src=AC.createMediaStreamSource(s);AN=AC.createAnalyser();AN.fftSize=2048;AN.smoothingTimeConstant=0.3;src.connect(AN);
+      tbuf=new Float32Array(AN.fftSize);fbuf=new Uint8Array(AN.frequencyBinCount);SN.mic=true;SN.micStream=s;note(T('note.micOn'),'mic');
+    }catch(e){SN.mic=false;note(T('note.micOff'),'mic');
+      /* 저절로 켜려다 거부당했으면 저장된 상태도 꺼 둔다 — 다음에 열 때 또 묻지 않게 */
+      if(!userAsk&&typeof SENSOR_AUTO!=='undefined'){try{SENSOR_AUTO.mic=false;store.set('micOn',false)}catch(_){}}
+    }
+  }catch(e){SN.mic=false}
+  finally{micPending=false;try{syncBtns()}catch(e){}}
 }
 function stopMic(){try{nativePost({cmd:'micOff'})}catch(e){};if(SN.micStream)SN.micStream.getTracks().forEach(t=>t.stop());SN.micStream=null;AN=null;SN.mic=false;SN.blow=0;SN.pitch=0;syncBtns()}
 function pitchDetect(){
@@ -1341,13 +1348,20 @@ function singEvent(f){
 }
 /* 카메라 빛 */
 const lc=document.createElement('canvas');lc.width=16;lc.height=12;const lx=lc.getContext('2d',{willReadFrequently:true});
-async function startCam(){
-  if(SN.cam)return;
-  if(nativePost({cmd:'cam'})){note(T('note.camOn'),'cam');syncBtns();return}
-  if(!navigator.mediaDevices)return;
-  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:80},height:{ideal:60}}});const v=$('#vid');v.srcObject=s;await v.play();SN.cam=true;SN.camStream=s;note(T('note.camOn'),'cam')}
-  catch(e){note(T('note.camOff'),'cam')}
-  syncBtns();
+let camPending=false;
+async function startCam(userAsk){
+  if(SN.cam||camPending)return;
+  camPending=true;
+  try{
+    if(nativePost({cmd:'cam',ask:userAsk?1:0})){
+      /* 안드로이드는 카메라 대신 조도 센서 값을 보낸다 — 값이 오면 그때 SN.cam 이 켜진다 */
+      note(T('note.camOn'),'cam');syncBtns();return;
+    }
+    if(!navigator.mediaDevices)return;
+    try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:80},height:{ideal:60}}});const v=$('#vid');v.srcObject=s;await v.play();SN.cam=true;SN.camStream=s;note(T('note.camOn'),'cam')}
+    catch(e){note(T('note.camOff'),'cam')}
+  }catch(e){}
+  finally{camPending=false;try{syncBtns()}catch(e){}}
 }
 try{if('AmbientLightSensor' in window){const als=new AmbientLightSensor();als.addEventListener('reading',()=>{SN.lightRaw=Math.min(1,Math.log10(als.illuminance+1)/2.5);SN.als=true});als.start()}}catch(e){}
 function camStep(){
@@ -4794,11 +4808,18 @@ async function toggleSensor(id) {
     store.set('comp', ST.comp);
   } else if (id === 'mic') {
     SENSOR_AUTO.mic = !SENSOR_AUTO.mic; store.set('micOn', SENSOR_AUTO.mic);
-    if (SENSOR_AUTO.mic) { try { await startMic(); if (!SN.mic) { SENSOR_AUTO.mic = false; store.set('micOn', false); } } catch (e) { SENSOR_AUTO.mic = false; } }
+    if (SENSOR_AUTO.mic) {
+      try { await startMic(true); } catch (e) {}
+      if (hasNativeBridge()) await new Promise(r => setTimeout(r, 650));   /* 네이티브는 실제 상태를 30Hz 로 알려 온다 */
+      if (!SN.mic) {
+        SENSOR_AUTO.mic = false; store.set('micOn', false);
+        try { toast(T('note.micOff')); } catch (e) {}
+      }
+    }
     else stopMic();
   } else if (id === 'cam') {
     SENSOR_AUTO.cam = !SENSOR_AUTO.cam; store.set('camOn', SENSOR_AUTO.cam);
-    if (SENSOR_AUTO.cam) { try { await startCam(); } catch (e) { SENSOR_AUTO.cam = false; store.set('camOn', false); } }
+    if (SENSOR_AUTO.cam) { try { await startCam(true); } catch (e) { SENSOR_AUTO.cam = false; store.set('camOn', false); } }
     else stopCam();
   } else if (id === 'shake') {
     ST.shake = ST.shake === false;
@@ -4826,18 +4847,50 @@ function renderSensorBar() {
   });
 }
 
-/* 처음부터 켜 두는 몸짓 감각 — 첫 손길에 권한을 여쭙는다 */
+/* 처음부터 켜 두는 몸짓 감각 — 첫 손길에 권한을 여쭙는다.
+
+   ★ 1.0.6 수정: 권한을 여쭙는 일(마이크·카메라)은 <b>첫 화면이 다 그려진 뒤</b>로 미룬다.
+   앱을 켜자마자 권한 대화상자가 화면 위에 겹치면 첫 화면이 뜨지 못하고 흰 화면으로 남았다.
+   기울기·흔들기(권한 없음)는 예전처럼 바로 켠다. */
 const SENSOR_AUTO = { mic: store.get('micOn', true), cam: store.get('camOn', true) };
-let sensorAsked = false;
+let sensorAsked = false, softAsked = false;
+/** 앱(웹뷰) 안인지 — 네이티브 다리가 있으면 실제 상태를 네이티브가 알려 준다 */
+function hasNativeBridge() {
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.postSensors === 'function') return true;
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.sensors) return true;
+  } catch (e) {}
+  return false;
+}
+
+/* 권한이 필요 없는 몸짓 — 화면을 막지 않는다 */
 async function autoSensors() {
   try { await enableMotion(); } catch (e) {}
-  if (SENSOR_AUTO.mic && !SN.mic) { try { await startMic(); } catch (e) {} }
-  if (SENSOR_AUTO.cam && !SN.cam) { try { await startCam(); } catch (e) {} }
-  try { renderLab(); } catch (e) {}
 }
+
+/* 권한이 필요한 몸짓(마이크·카메라) — 첫 화면이 뜬 뒤에 한 번만 */
+async function autoSoftSensors() {
+  if (softAsked) return;
+  softAsked = true;
+  try {
+    if (SENSOR_AUTO.mic && !SN.mic) { try { await startMic(); } catch (e) {} }
+    if (SENSOR_AUTO.cam && !SN.cam) { try { await startCam(); } catch (e) {} }
+    try { renderLab(); } catch (e) {}
+  } catch (e) {}
+  /* 앱에서 마이크가 실제로 안 열렸으면(권한 거부·영구 거부) 조용히 꺼 두고 다음 실행에 다시 묻지 않는다 */
+  setTimeout(() => {
+    try {
+      if (nativeAvailable()) {
+        if (SENSOR_AUTO.mic && !window.__plNative.mic) { SENSOR_AUTO.mic = false; store.set('micOn', false); renderSensorBar(); }
+        if (SENSOR_AUTO.cam && !window.__plNative.cam) { SENSOR_AUTO.cam = false; store.set('camOn', false); renderSensorBar(); }
+      }
+    } catch (e) {}
+  }, 2600);
+}
+
 ['pointerdown', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, function once() {
   if (sensorAsked) return; sensorAsked = true;
-  setTimeout(autoSensors, 120);
+  setTimeout(() => { try { autoSensors(); } catch (e) {} try { autoSoftSensors(); } catch (e) {} }, 120);
 }, { once: true, capture: true }));
 
 function openLab() {
@@ -4968,6 +5021,10 @@ function ensureUI() {
 }
 window.__plEnsureUI = ensureUI;
 
+/* 어떤 오류·거부가 나도 화면이 사라진 채로 남지 않게 한다(권한 거부·저사양 기기 대비) */
+try { addEventListener('error', function () { try { ensureUI(); } catch (e) {} }); } catch (e) {}
+try { addEventListener('unhandledrejection', function () { try { ensureUI(); } catch (e) {} }); } catch (e) {}
+
 (function boot() {
   try {
   LANG = detectLang();
@@ -4984,8 +5041,9 @@ window.__plEnsureUI = ensureUI;
   /* 처음 화면은 무거운 작업보다 먼저 띄운다 — 뒤에서 뭐가 막혀도 빈 화면이 되지 않게 */
   try { renderHome(); hideAll(); show('ovHome'); } catch (e) {}
 
-  /* 앱이면 센서(기울기·나침반·마이크·빛)를 첫 손길을 기다리지 않고 바로 켠다 */
-  try { if (typeof autoSensors === 'function' && nativePost({ cmd: 'boot' })) autoSensors(); } catch (e) {}
+  /* 앱이면 기울기·나침반(권한 없음)은 바로 켜고, 마이크·빛(권한 필요)은 첫 화면이 뜬 뒤로 미룬다 */
+  const inApp = nativePost({ cmd: 'boot' });
+  try { if (inApp && typeof autoSensors === 'function') autoSensors(); } catch (e) {}
 
   /* 처음 화면 뒤에 보일 놀이판 */
   try { window.__plQuiet = true; resize(); scene(3); ST.night = 0; window.__plQuiet = false; } catch (e) { window.__plQuiet = false; }
@@ -5062,6 +5120,21 @@ window.__plEnsureUI = ensureUI;
 
   renderHome();
   hideAll(); show('ovHome');
+
+  /* 첫 화면이 실제로 그려진 뒤에 앱에 알리고(네이티브의 흰 화면 감시 해제) 권한이 필요한 센서를 켠다.
+     권한 대화상자가 첫 화면을 가로막지 않게 하는 핵심 순서다. */
+  (function afterFirstPaint() {
+    let done = false;
+    const fire = () => {
+      if (done) return;
+      done = true;
+      try { nativePost({ cmd: 'ready' }); } catch (e) {}
+      setTimeout(() => { try { if (typeof autoSoftSensors === 'function') autoSoftSensors(); } catch (e) {} }, 900);
+    };
+    try { requestAnimationFrame(() => requestAnimationFrame(fire)); } catch (e) {}
+    setTimeout(fire, 1500);   /* rAF 가 멈춘 환경에서도 신호는 반드시 보낸다 */
+  })();
+
   /* 검사용(시뮬레이터 전용) — -plTestFree 로 띄우면 자유 실험실로 바로 들어간다 */
   if (window.__plTestFree) { try { enterFree(); } catch (e) {} }
 
@@ -5100,6 +5173,7 @@ window.__plEnsureUI = ensureUI;
     try { window.__plBootErr = err; } catch (e) {}
     try { document.body.classList.remove('mission', 'tiltmode'); document.body.classList.add('home'); } catch (e) {}
     try { hideAll(); show('ovHome'); renderHome(); } catch (e) {}
+    try { nativePost({ cmd: 'ready' }); } catch (e) {}   /* 시작이 중간에 멈춰도 흰 화면 감시는 풀어 준다 */
     try { if (!window.__loop) { let last = performance.now(), acc = 0; window.__loop = function (t) { acc += Math.min(50, t - last); last = t; let n = 0; while (acc >= 16.66 && n < 2) { step(); acc -= 16.66; n++; } if (acc > 16.66) acc = 0; render(); requestAnimationFrame(window.__loop); }; requestAnimationFrame(window.__loop); } } catch (e) {}
   }
 })();
