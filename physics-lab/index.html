@@ -4156,7 +4156,14 @@ window.PhysicsLabNative = {
     try { const o = typeof json === 'string' ? JSON.parse(json) : json; ok = !!(o && o.ok); pl = (o && o.placement) || ''; } catch (e) {}
     if (ok) grantReward(pl); else { toast(T('ad.notready')); ADS.pending = null; }
   },
-  onAdEvent: function () {},
+  onAdEvent: function (json) {
+    /* 네이티브가 스스로 띄운 전면 광고(3분 넘게 앱을 떠났다 돌아왔을 때 등)도 같은 90초
+       쿨다운에 넣는다 — 돌아온 직후 실험을 시작해도 광고가 잇따라 뜨지 않는다. */
+    try {
+      const o = typeof json === 'string' ? JSON.parse(json) : json;
+      if (o && String(o.event) === 'interstitial_shown') ADS.last = now2();
+    } catch (e) {}
+  },
   onBack: function () {
     /* 위에 떨어진 판부터 하나씩 닫는다 — 닫으면 그 판을 열었던 자리로 돌아간다 */
     const shown = ovShown();
