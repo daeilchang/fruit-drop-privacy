@@ -2659,9 +2659,11 @@ window.FencePuzzles = {"stages":[{"id":1,"target":6,"maxMoves":4,"par":2,"piece"
       }
       return previewAd();
     },
+    /* 전면 광고 — 90초(1분 30초)에 한 번. ADS.last 가 0 이라 앱을 켠 뒤 처음 부르는 순간에
+       (기다리지 않고) 한 번은 바로 뜬다. 부르는 쪽은 판이 끝나거나 새 판을 시작하는 흐름에 둔다. */
     maybeInterstitial: function (placement, cooldownMs) {
       var now = Date.now();
-      if (now - ADS.last < (cooldownMs || 180000)) return Promise.resolve(false);
+      if (now - ADS.last < (cooldownMs || 90000)) return Promise.resolve(false);
       ADS.last = now;
       return this.interstitial(placement);
     }
@@ -3151,7 +3153,7 @@ window.FencePuzzles = {"stages":[{"id":1,"target":6,"maxMoves":4,"par":2,"piece"
     $('#homeVib').addEventListener('click', function () {
       store.settings.vibrate = !store.settings.vibrate; saveStore(); updateHome(); vibrate('light');
     });
-    $('#startBtn').addEventListener('click', function () { audio(); sfx('turn'); startFromHome(); });
+    $('#startBtn').addEventListener('click', function () { audio(); sfx('turn'); adsMaybe(); startFromHome(); });
     $('#homeRules').addEventListener('click', showRules);
     $('#homeOnline').addEventListener('click', openOnline);
     $('#homeRank').addEventListener('click', openRanking);
@@ -3992,7 +3994,7 @@ window.FencePuzzles = {"stages":[{"id":1,"target":6,"maxMoves":4,"par":2,"piece"
     });
   }
   function adsMaybe() {
-    try { if (window.FFAds) window.FFAds.maybeInterstitial('menu', 180000); } catch (e) {}
+    try { if (window.FFAds) window.FFAds.maybeInterstitial('menu', 90000); } catch (e) {}
   }
 
   /* ---------- 액션 ---------- */
