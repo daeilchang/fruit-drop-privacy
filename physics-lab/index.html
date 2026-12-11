@@ -921,8 +921,61 @@ function pluck(freq,vol,x){
 function applyVol(){if(MASTER&&AC)MASTER.gain.setTargetAtTime(ST.sound?ST.vol*1.1:0,AC.currentTime,0.03)}
 function bedSet(b,gain,f){if(!AC||!beds[b])return;const t=AC.currentTime;beds[b].g.gain.setTargetAtTime(ST.sound?gain:0,t,0.08);if(f)beds[b].fl.frequency.setTargetAtTime(f,t,0.1)}
 
-/* ---------- 진동 ---------- */
-function buzz(p){if(!ST.vib||!navigator.vibrate)return;const t=performance.now();if(t-SN.vibT<45&&typeof p==='number')return;SN.vibT=t;try{navigator.vibrate(p);chipFlash('s-vib')}catch(e){}}
+/* ---------- 진동(햅틱) ----------
+   손끝에 닿는 진동은 앱마다 가는 길이 다르다.
+     · iOS 앱       window.webkit.messageHandlers.haptics.postMessage({ kind, ms })
+                    → UIImpactFeedbackGenerator / UINotificationFeedbackGenerator
+                    (아이폰 사파리·WKWebView 에는 navigator.vibrate 가 없어서 이 다리가 없으면 늘 조용하다)
+     · Capacitor 앱  window.Capacitor.Plugins.PhysicsLabHaptics.vibrate({ kind })
+     · Android 앱    window.AndroidBridge.vibrate(kind) → VibrationEffect (파형·진폭)
+     · 브라우저      navigator.vibrate(ms) — 미리보기용
+   세기 이름은 네 길이 함께 알아듣는 한 가지 말로 맞춘다:
+     light · select · medium · heavy · goal · success · warning · error · splash · shock · boom */
+const VIB_MS = { tick: 12, light: 12, select: 16, medium: 20, build: 22, heavy: 28, shake: 22, splash: 14,
+                 goal: 30, success: 46, win: 46, warning: 32, lose: 32, error: 44, shock: 56, boom: 110 };
+let vibTickAt = 0, vibStrongAt = 0;
+function vibHandler() {
+  try { return (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.haptics) || null; } catch (e) { return null; }
+}
+function vibPlugin() {
+  try { const P = window.Capacitor && window.Capacitor.Plugins; return (P && (P.PhysicsLabHaptics || P.MagnetScaleHaptics)) || null; } catch (e) { return null; }
+}
+function vibAndroid() {
+  try { const B = window.AndroidBridge; return (B && !B.__plStub && typeof B.vibrate === 'function') ? B : null; } catch (e) { return null; }
+}
+/* 설정의 진동 토글과 놀이 화면의 진동 표시등이 함께 쓴다 — 이 기기에서 진동이 실제로 갈 수 있는지 */
+function vibAvailable() { return !!(vibHandler() || vibPlugin() || vibAndroid() || navigator.vibrate); }
+function vibSend(kind, ms) {
+  const k = String(kind || 'light'), d = Math.max(1, Math.round(ms || VIB_MS[k] || 14));
+  const h = vibHandler();
+  if (h) { try { h.postMessage({ kind: k, ms: d }); chipFlash('s-vib'); return; } catch (e) {} }
+  const P = vibPlugin();
+  if (P && typeof P.vibrate === 'function') { try { P.vibrate({ kind: k, ms: d }); chipFlash('s-vib'); return; } catch (e) {} }
+  const B = vibAndroid();
+  if (B) { try { B.vibrate(k); chipFlash('s-vib'); return; } catch (e) {} }
+  try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) { navigator.vibrate(d); chipFlash('s-vib'); } } catch (e) {}
+}
+/* 너무 자주 울리지 않게 — 잔진동은 45ms, 큰 소리(성공·폭발)는 120ms 간격 */
+function vibGo(kind, ms) {
+  if (!ST.vib) return false;
+  const k = String(kind || 'light'), t = performance.now();
+  if (k === 'boom' || k === 'shock' || k === 'success' || k === 'win' || k === 'error') {
+    if (t - vibStrongAt < 120) return false;
+    vibStrongAt = t;
+  } else {
+    if (t - vibTickAt < 45) return false;
+    vibTickAt = t;
+  }
+  vibSend(k, ms);
+  return true;
+}
+/* 물리 엔진이 부르는 진동 — 숫자는 길이(ms), 배열은 여러 번 울리는 세기 */
+function buzz(p) {
+  if (!ST.vib) return;
+  if (typeof p === 'number') { vibGo(p >= 26 ? 'heavy' : p >= 18 ? 'medium' : 'light', p); return; }
+  const total = Array.isArray(p) ? p.reduce((a, b) => a + b, 0) : 0;
+  vibGo(total >= 90 ? 'boom' : total >= 40 ? 'shock' : 'medium', Math.max(20, total));
+}
 
 /* ---------- 충돌 소리 ---------- */
 function impact(a,b,v,x,y){
@@ -930,7 +983,7 @@ function impact(a,b,v,x,y){
   const has=k=>ka===k||kb===k;
   if(has(K.ST)){if(v>2.5){SND.metal(vol,x);if(v>7)for(let i=0;i<6;i++)spark(x,y,5);buzz(v>6?28:12)}return}
   if(has(K.M)){
-    if(has(K.W)){if(v>3){SND.splash(vol*0.6,x);if(rnd()<0.5)gas(GT.BUB,x,y,0,0,500,2+rnd()*2)}if(v>6)FX.push({t:'ring',x,y,r:3,life:24,max:24});return}
+    if(has(K.W)){if(v>3){SND.splash(vol*0.6,x);if(v>5&&gate('splashvib',140))buzz(10);if(rnd()<0.5)gas(GT.BUB,x,y,0,0,500,2+rnd()*2)}if(v>6)FX.push({t:'ring',x,y,r:3,life:24,max:24});return}
     if(has(K.WD)){if(v>2)SND.wood(vol,x);return}
     if(has(K.J)){if(v>3)SND.boing(vol*0.5,x);return}
     if(v>1.5){SND.click(vol,x);if(v>5)buzz(10)}
@@ -2031,7 +2084,7 @@ function hud(){
   se.querySelector('b').textContent=voiced?noteName(SN.pitch):'';chip('s-sing',SN.mic,voiced);
   chip('s-clap',SN.mic,fl('s-clap'));chip('s-light',SN.cam||SN.als,ST.night>0.5);
   let pr=0;for(const f of fingers.values())pr=Math.max(pr,f.press);chip('s-touch',fingers.size>0,pr>0.6);
-  chip('s-vib',!!navigator.vibrate&&ST.vib,fl('s-vib'));
+  chip('s-vib',vibAvailable()&&ST.vib,fl('s-vib'));
 }
 const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 function noteName(f){const n=Math.round(12*Math.log2(f/261.63));return NN[((n%12)+12)%12]}
@@ -3404,14 +3457,8 @@ function setVolume(v) {
   store.set('vol', ST.vol); store.set('sound', ST.sound); applyVol(); syncSndBtn();
 }
 function setVib(on) { ST.vib = !!on; store.set('vib', ST.vib); if (ST.vib) buzz(30); renderSettings(); }
-const HAP_PAT = { tick: 8, build: 14, goal: 26, win: [0, 26, 40, 70], lose: 22, shake: 18 };
-function hap(kind) {
-  if (!ST.vib) return;
-  try {
-    if (window.AndroidBridge && window.AndroidBridge.vibrate) { window.AndroidBridge.vibrate(kind || 'tick'); return; }
-  } catch (e) {}
-  try { if (navigator.vibrate) navigator.vibrate(HAP_PAT[kind] || 8); } catch (e) {}
-}
+/* 게임의 단추·미션·업적이 부르는 진동 — core.js 의 vibGo 하나로 모인다(어느 길로 보낼지는 기기에서 고른다) */
+function hap(kind) { vibGo(kind || 'light'); }
 
 /* ---------- 화면 ---------- */
 function Q(id) { return typeof id === 'string' ? document.getElementById(id.replace(/^#/, '')) : id; }
@@ -3971,6 +4018,7 @@ function magnetTick() {
     if (d > m.r || d < 2) continue;
     const f = m.f * (0.35 + (1 - d / m.r));
     p.px -= dx / d * f; p.py -= dy / d * f;
+    if (d < 30 && gate('magvib', 200)) buzz(11);
     if (d < 26 && Math.random() < 0.04) gas(GT.SPARK, p.x, p.y, (rnd() - .5) * 1.6, (rnd() - .5) * 1.6, 16, 1.2, 'magnet');
   }
 }
@@ -4427,7 +4475,7 @@ function renderStages() {
     b.className = 'lcard' + (st ? ' done' : '');
     b.innerHTML = `<b>${d.n}</b><span class="nm">${T('lab.' + d.n + '.n')}</span>`
       + `<i>${st ? '★'.repeat(st) : '☆☆☆'}</i><em>${GOAL_EMOJI[d.type] || '🎯'}</em>`;
-    b.onclick = () => missionStage(d.n - 1, false);
+    b.onclick = () => { hap('tick'); missionStage(d.n - 1, false); };
     g.appendChild(b);
   });
 }
@@ -5099,17 +5147,18 @@ try { addEventListener('unhandledrejection', function () { try { ensureUI(); } c
 
   on('stClose', () => { goHome(); });
   on('rNext', () => {
+    hap('tick');
     const ok = Q('ovResult').dataset.ok === '1';
     hide('ovResult');
     if (!ok) { missionStage(GAME.idx, GAME.daily); return; }
     if (GAME.idx >= MISSIONS.length - 1) { goHome(); return; }
     missionStage(GAME.idx + 1, false);
   });
-  on('rAgain', () => { hide('ovResult'); missionStage(GAME.idx, GAME.daily); });
+  on('rAgain', () => { hap('tick'); hide('ovResult'); missionStage(GAME.idx, GAME.daily); });
   on('rHome', goHome);
   on('rShare', openShare);
   on('pResume', resumeGame);
-  on('pRestart', () => { closeOv('ovPause'); pauseAt = 0; if (GAME.mode === 'mission') missionStage(GAME.idx, GAME.daily); else enterFree(); });
+  on('pRestart', () => { hap('tick'); closeOv('ovPause'); pauseAt = 0; if (GAME.mode === 'mission') missionStage(GAME.idx, GAME.daily); else enterFree(); });
   on('pMenu', () => { closeOv('ovPause'); pauseAt = 0; goHome(); });
   on('seVib', () => setVib(!ST.vib));
   on('seFlow', () => { ST.flow = !ST.flow; store.set('flow', ST.flow); renderSettings(); });
