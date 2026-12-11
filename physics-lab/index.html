@@ -4475,7 +4475,7 @@ function renderStages() {
     b.className = 'lcard' + (st ? ' done' : '');
     b.innerHTML = `<b>${d.n}</b><span class="nm">${T('lab.' + d.n + '.n')}</span>`
       + `<i>${st ? '★'.repeat(st) : '☆☆☆'}</i><em>${GOAL_EMOJI[d.type] || '🎯'}</em>`;
-    b.onclick = () => missionStage(d.n - 1, false);
+    b.onclick = () => { hap('tick'); missionStage(d.n - 1, false); };
     g.appendChild(b);
   });
 }
@@ -5147,17 +5147,18 @@ try { addEventListener('unhandledrejection', function () { try { ensureUI(); } c
 
   on('stClose', () => { goHome(); });
   on('rNext', () => {
+    hap('tick');
     const ok = Q('ovResult').dataset.ok === '1';
     hide('ovResult');
     if (!ok) { missionStage(GAME.idx, GAME.daily); return; }
     if (GAME.idx >= MISSIONS.length - 1) { goHome(); return; }
     missionStage(GAME.idx + 1, false);
   });
-  on('rAgain', () => { hide('ovResult'); missionStage(GAME.idx, GAME.daily); });
+  on('rAgain', () => { hap('tick'); hide('ovResult'); missionStage(GAME.idx, GAME.daily); });
   on('rHome', goHome);
   on('rShare', openShare);
   on('pResume', resumeGame);
-  on('pRestart', () => { closeOv('ovPause'); pauseAt = 0; if (GAME.mode === 'mission') missionStage(GAME.idx, GAME.daily); else enterFree(); });
+  on('pRestart', () => { hap('tick'); closeOv('ovPause'); pauseAt = 0; if (GAME.mode === 'mission') missionStage(GAME.idx, GAME.daily); else enterFree(); });
   on('pMenu', () => { closeOv('ovPause'); pauseAt = 0; goHome(); });
   on('seVib', () => setVib(!ST.vib));
   on('seFlow', () => { ST.flow = !ST.flow; store.set('flow', ST.flow); renderSettings(); });
