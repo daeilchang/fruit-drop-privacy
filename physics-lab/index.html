@@ -3456,7 +3456,19 @@ function setVolume(v) {
   if (ST.vol > 0 && !ST.sound) { ST.sound = true; }
   store.set('vol', ST.vol); store.set('sound', ST.sound); applyVol(); syncSndBtn();
 }
-function setVib(on) { ST.vib = !!on; store.set('vib', ST.vib); if (ST.vib) buzz(30); renderSettings(); }
+function setVib(on) {
+  ST.vib = !!on; store.set('vib', ST.vib);
+  if (ST.vib) vibDemo();
+  renderSettings();
+}
+/* 진동을 켜면 그 자리에서 한 번 울려 본다 — 손에 닿는지 바로 확인할 수 있게.
+   (잔진동 게이트에 걸리지 않도록 vibGo 를 거치지 않고 vibSend 로 보낸다) */
+function vibDemo() {
+  if (typeof vibSend !== 'function') { try { buzz(30); } catch (e) {} return; }
+  try { vibSend('heavy', 40); } catch (e) {}
+  setTimeout(() => { try { vibSend('shock', 60); } catch (e) {} }, 170);
+  setTimeout(() => { try { vibSend('boom', 120); } catch (e) {} }, 430);
+}
 /* 게임의 단추·미션·업적이 부르는 진동 — core.js 의 vibGo 하나로 모인다(어느 길로 보낼지는 기기에서 고른다) */
 function hap(kind) { vibGo(kind || 'light'); }
 
