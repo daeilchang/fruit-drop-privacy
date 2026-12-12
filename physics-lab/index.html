@@ -234,11 +234,13 @@ body.tiltmode #tiltpad{display:flex}
 .sw button::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .15s}
 .sw button.on{background:#3fb27f}
 .sw button.on::after{left:31px}
-/* 진동 세기(약·중·강) — 진동 토글 바로 아래, 효과음 슬라이더와 같은 결의 줄 */
-.vstr{display:flex;align-items:center;gap:10px;margin:2px 0 10px;background:#f1e6cc;border-radius:14px;padding:6px 10px}
-.vstr>span{flex:none;font-size:calc(14px*var(--k));opacity:.85;max-width:46%;line-height:1.15}
-.vstr .seg{flex:1 1 auto;margin:0;flex-wrap:nowrap}
-.vstr .seg button{min-height:40px;font-size:calc(13px*var(--k));padding:2px 4px}
+/* 진동 세기(약·중·강) — 진동 토글 바로 아래, 효과음 슬라이더와 같은 결의 줄
+   이름은 한 줄 위에, 세 단추는 그 아래 꽉 차게 둔다 — 독일어·영어처럼 긴 낱말도
+   좁은 화면(360px)에서 잘리거나 줄바꿈되지 않는다. */
+.vstr{display:block;margin:2px 0 10px;background:#f1e6cc;border-radius:14px;padding:8px 10px}
+.vstr>span{display:block;font-size:calc(13.5px*var(--k));opacity:.8;margin:0 2px 6px;line-height:1.2}
+.vstr .seg{flex-wrap:nowrap;margin:0}
+.vstr .seg button{min-height:40px;font-size:calc(13px*var(--k));padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vstr.dis{opacity:.45}
 .vstr.dis .seg button{cursor:default}
 
