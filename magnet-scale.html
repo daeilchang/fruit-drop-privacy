@@ -120,9 +120,14 @@ table.fin tr.win td{color:#c9403a}
 .pgrid b{font-weight:400}.pgrid small{font:calc(12px*var(--k)) -apple-system,'Noto Sans KR',sans-serif;opacity:.8}
 .pgrid button.on{--tint:rgba(92,130,196,.45);--edge:rgba(40,64,112,.7);--ink:#142a52}
 
+/* ---------- 안전 영역(노치·다이내믹 아일랜드) ----------
+   아이폰 웹뷰는 상태 표시줄 뒤까지 그려지므로 위쪽 안전 영역만큼 내용을 내린다.
+   env(safe-area-inset-top) 이 0 으로 오는 경우에도 네이티브(SceneDelegate)가 넣어 주는
+   --sat-native 를 함께 써서 최소 그 높이만큼은 확실히 내려온다. */
+:root{--sat:max(env(safe-area-inset-top,0px),var(--sat-native,0px));
+  --sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
 /* ---------- 무대(스테이지) ---------- */
-#stage{position:fixed;left:0;top:0;right:0;bottom:0;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#stage{position:fixed;left:var(--sal);top:var(--sat);right:var(--sar);bottom:var(--sab)}
 #stage #cv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 #stage #hud{position:absolute;left:0;right:0;top:0;overflow:hidden}
 #stage #hud #hHint{line-height:1.25;max-height:2.6em;overflow:hidden;width:fit-content;max-width:100%;margin:0 auto;
@@ -143,19 +148,21 @@ table.fin tr.win td{color:#c9403a}
 #stage #hud #hOrder{background:rgba(30,23,15,.6)}
 body.tab #hint{font-size:calc(12px*var(--k))}
 #stage #stopBtn,#stage #homeBtn{position:absolute}
-/* 패널이 화면보다 길면 위가 잘리지 않게 위쪽을 기준으로 삼는다 */
-#overlay{align-items:safe center;z-index:5}
+/* 패널이 화면보다 길면 위가 잘리지 않게 위쪽을 기준으로 삼는다 — 안전 영역 안쪽으로 여백을 둔다 */
+#overlay{align-items:flex-start;justify-content:center;z-index:5;
+  padding:calc(8px + var(--sat)) calc(10px + var(--sar)) calc(8px + var(--sab)) calc(10px + var(--sal))}
+#overlay>.panel{margin-block:auto;max-height:100%}
 #homeBtn{left:12px;bottom:18px}
 body{background:#151a24}
 html,body{overflow:hidden}
 
 /* ---------- 소리 버튼 · 크기 팝오버 ---------- */
-#sndBtn{position:absolute;z-index:8;right:calc(16px + env(safe-area-inset-right));bottom:calc(142px + env(safe-area-inset-bottom));top:auto;
+#sndBtn{position:absolute;z-index:8;right:calc(16px + var(--sar));bottom:calc(142px + var(--sab));top:auto;
   width:46px;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.32);
   background:rgba(20,28,40,.62);color:#fff;font:20px 'Jua',sans-serif;line-height:1;cursor:pointer;
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 3px 10px rgba(0,0,0,.35)}
 #sndBtn.muted{background:rgba(90,100,116,.7);color:#dfe3ea}
-#pauseBtn{position:absolute;z-index:8;right:calc(74px + env(safe-area-inset-right));bottom:calc(142px + env(safe-area-inset-bottom));top:auto;
+#pauseBtn{position:absolute;z-index:8;right:calc(74px + var(--sar));bottom:calc(142px + var(--sab));top:auto;
   width:46px;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.32);
   background:rgba(20,28,40,.62);color:#fff;font:20px 'Jua',sans-serif;line-height:1;cursor:pointer;
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 3px 10px rgba(0,0,0,.35);display:none}
@@ -175,7 +182,7 @@ body.playing #pauseBtn{display:block}
 .cell small{font:calc(11.5px*var(--k)) -apple-system,'Noto Sans KR',sans-serif;color:#6b7180;text-align:center;line-height:1.2}
 #sndBack{position:fixed;inset:0;z-index:7;background:transparent}
 #sndBack[hidden],#sndPop[hidden]{display:none}
-#sndPop{position:absolute;z-index:9;right:calc(16px + env(safe-area-inset-right));bottom:calc(196px + env(safe-area-inset-bottom));top:auto;
+#sndPop{position:absolute;z-index:9;right:calc(16px + var(--sar));bottom:calc(196px + var(--sab));top:auto;
   width:min(78vw,262px);background:rgba(251,250,246,.96);color:#1f2430;border-radius:18px;padding:13px 14px 11px;
   text-align:start;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.8);
   border:1px solid rgba(160,175,195,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -187,15 +194,23 @@ body.playing #pauseBtn{display:block}
 #sndMute{display:block;width:100%;margin-top:2px;padding:9px 8px;border:none;border-radius:12px;font:inherit;font-size:15px;color:#fff;
   background:#c9403a;min-height:44px;line-height:1.15;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer}
 #sndMute.off{background:#8f97a6}
-/* ---------- 메뉴가 작은 화면에도 한 판에 들어가게 조금 조인다 ---------- */
-.panel{padding:16px 16px 14px}
-h1{font-size:calc(31px*var(--k));margin:2px 0 4px}
-.panel .big{margin:6px 0 8px;padding:11px;font-size:calc(20px*var(--k))}
-.panel .pbtn{margin:4px 0 10px!important;padding:7px 12px!important}
-.pbtn img{width:calc(46px*var(--k));height:calc(46px*var(--k))}
-.panel h3{margin:10px 0 4px}
-.fsz{margin:4px 0 8px}
-.rowb button{padding:8px 12px}
+/* ---------- 메뉴가 작은 화면에도 스크롤 없이 한 판에 들어가게 조인다 ----------
+   iPhone 390×844(안전 영역 59 + 하단 배너 90)에서 로비 카드 전체가 한눈에 들어오는 높이. */
+.panel{padding:13px 14px 11px}
+.panel h1{font-size:calc(27px*var(--k));line-height:1.05;margin:0 0 2px}
+.panel.uxMain>.sub{font-size:calc(12.5px*var(--k));line-height:1.3;margin:0 0 5px}
+.panel button.big{margin:4px 0 6px;padding:8px 12px;font-size:calc(19px*var(--k));min-height:42px;border-radius:13px}
+.panel button.pbtn{margin:3px 0 6px!important;padding:5px 10px!important;border-radius:14px}
+.pbtn img{width:calc(38px*var(--k));height:calc(38px*var(--k))}
+.pbtn b{font-size:calc(18px*var(--k))}
+.pbtn span{font-size:calc(12.5px*var(--k))}
+.pbtn small{font-size:calc(10.5px*var(--k));margin-top:1px}
+.panel h3{margin:5px 0 2px;font-size:calc(13.5px*var(--k))}
+.panel .rowb button{padding:6px 9px;font-size:calc(14.5px*var(--k));min-height:38px;margin:2px 3px;border-radius:12px}
+.fsz{margin:2px 0 3px;gap:5px}
+.fsz button{padding:5px 4px;min-height:36px;margin:0;font-size:calc(14.5px*var(--k))}
+.panel.uxMain>p.sub{margin:1px 0 0;font-size:calc(12px*var(--k));line-height:1.25}
+.panel.uxMain>#uxGamesBtn{margin:4px 0 1px;padding:7px 12px;font-size:calc(16px*var(--k));min-height:40px}
 
 #sndHap{display:block;width:100%;margin-top:6px;padding:9px 8px;border:1px solid rgba(160,175,195,.55);border-radius:12px;font:inherit;font-size:15px;color:#2b3550;
   background:rgba(255,255,255,.9);min-height:44px;line-height:1.15;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer}
@@ -203,7 +218,7 @@ h1{font-size:calc(31px*var(--k));margin:2px 0 4px}
 /* ---------- 모드 설정 모달(혼자 하기·NPC 대결·한 기기 대결·온라인 대전) ----------
    본문(.cfgBody)만 스크롤하고, 시작/뒤로가 있는 발(.cfgFoot)은 줄어들지 않게 붙여 둔다.
    아주 작은 화면(iPhone Safari 390×664 등)에서도 시작/뒤로는 스크롤 없이 늘 화면 안에 있다. */
-#overlay.cfgOn{padding:8px}
+#overlay.cfgOn{padding:calc(6px + var(--sat)) 6px calc(6px + var(--sab))}
 .panel.cfg{display:flex;flex-direction:column;padding:8px 14px 6px;overflow:hidden;max-height:100%}
 .panel.cfg .cfgTop{flex:0 0 auto}
 .panel.cfg .cfgTop h2{font-size:calc(21px*var(--k));margin:0 0 1px}
@@ -295,10 +310,11 @@ body.playing #hOrder{display:block}
 .momBtn{box-shadow:0 0 0 2px #f0a060 inset}
 
 /* ---------- 언어 · 순위 · 기록 카드 · 광고 (정적 오버레이) ---------- */
-.ov2{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,13,20,.55);z-index:10;
-  padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+.ov2{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;background:rgba(10,13,20,.55);z-index:10;
+  padding:calc(12px + var(--sat)) calc(12px + var(--sar)) calc(12px + var(--sab)) calc(12px + var(--sal));
   overflow:auto;touch-action:auto}
 .ov2.show{display:flex}
+.ov2>.panel{margin-block:auto}
 .ov2 .panel{max-width:min(100%,calc(430px*var(--k)));width:100%}
 .langGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
 .langBtn{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 10px;border-radius:12px;
@@ -338,7 +354,7 @@ body.tab #stage{left:var(--stg-x);top:var(--stg-y);right:auto;bottom:auto;width:
   border-radius:var(--rad);overflow:hidden;border:5px solid rgba(255,255,255,.9);
   box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 0 2px rgba(120,140,170,.35);background:#0f1012}
 body.tab #stage #hud{padding:10px 10px 0}
-body.tab #overlay{left:var(--stg-x);top:var(--stg-y);right:auto;bottom:auto;width:var(--stg-w);height:var(--stg-h);border-radius:var(--rad)}
+body.tab #overlay{left:var(--stg-x);top:var(--stg-y);right:auto;bottom:auto;width:var(--stg-w);height:var(--stg-h);border-radius:var(--rad);padding:8px}
 body.tab #overlay .panel{max-width:min(100%,calc(430px*var(--k)))}
 body.tab #dash{display:flex;position:fixed;left:var(--pnl-x);top:var(--pnl-y);width:var(--pnl-w);height:var(--pnl-h);
   flex-direction:column;gap:10px;overflow:auto;padding:2px 4px 14px;color:#eef2f8;touch-action:pan-y}
@@ -380,7 +396,7 @@ body.tab #dash > .dCard:last-of-type{margin-top:auto}
 @media (max-height:620px){.dCard{padding:9px 11px}}
 
 /* ---------- 대결 진행 띠 (온라인 · 한 기기) ---------- */
-#duelHud{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:4;display:none;
+#duelHud{position:absolute;left:8px;right:8px;bottom:calc(8px + var(--sab));z-index:4;display:none;
   align-items:center;gap:6px;background:rgba(16,22,32,.72);border:1px solid rgba(255,255,255,.18);border-radius:14px;
   padding:6px 8px;color:#eaf0f8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #duelHud.on{display:flex}
@@ -4270,6 +4286,8 @@ function planetBadge(k) {
   if (!progress || typeof progress !== 'object') progress = { unlocked: 1, stars: {} };
   if (!progress.stars) progress.stars = {};
   if (!progress.unlocked) progress.unlocked = 1;
+  /* iOS 앱: 네이티브가 잰 위쪽 안전 여백(다이내믹 아일랜드 높이)을 CSS --sat-native 로 받아 온다 */
+  try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.safeArea) window.webkit.messageHandlers.safeArea.postMessage('get'); } catch (e) {}
   achInit();
   gbProfile();
   syncSndBtn();
@@ -4390,8 +4408,8 @@ function planetBadge(k) {
     var s = document.createElement('style');
     s.id = 'uxkStyle';
     s.textContent = [
-      '.uxk-scrim{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(34,24,40,.44);z-index:9300;display:flex;align-items:center;justify-content:center;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));padding-top:calc(14px + env(safe-area-inset-top,0px));}',
-      '.uxk-card{width:100%;max-width:402px;max-height:calc(100vh - 44px);max-height:calc(100dvh - 44px);overflow:auto;-webkit-overflow-scrolling:touch;background:#fffdf8;color:#3f3128;border-radius:24px;box-shadow:0 18px 50px rgba(40,24,20,.28);padding:20px 18px 18px;box-sizing:border-box;font-family:inherit;line-height:1.45;}',
+      '.uxk-scrim{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(34,24,40,.44);z-index:9300;display:flex;align-items:center;justify-content:center;padding:calc(12px + var(--sat,0px)) 14px calc(12px + var(--sab,0px));}',
+      '.uxk-card{width:100%;max-width:402px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - var(--sat,0px) - var(--sab,0px));overflow:auto;-webkit-overflow-scrolling:touch;background:#fffdf8;color:#3f3128;border-radius:24px;box-shadow:0 18px 50px rgba(40,24,20,.28);padding:20px 18px 18px;box-sizing:border-box;font-family:inherit;line-height:1.45;}',
       '.uxk-title{font-weight:800;font-size:19px;margin:0 0 6px;text-align:center;letter-spacing:-.2px;}',
       '.uxk-sub{font-size:14.5px;color:#7b6a5f;margin:0 0 14px;text-align:center;}',
       '.uxk-btn{display:block;width:100%;border:0;border-radius:16px;padding:13px 14px;font:inherit;font-weight:800;font-size:16px;background:#ffd166;color:#5a3a00;margin-top:10px;cursor:pointer;}',
@@ -4418,7 +4436,7 @@ function planetBadge(k) {
       '.uxk-steps i.on{background:#ffc94d;}',
       '.uxk-emoji{font-size:40px;text-align:center;margin:4px 0 10px;}',
       '.uxk-note{font-size:12px;color:#a1907f;text-align:center;margin-top:12px;}',
-      '.uxk-toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(56,40,32,.94);color:#fff;padding:11px 16px;border-radius:14px;font-size:14px;z-index:9500;max-width:86vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2);}',
+      '.uxk-toast{position:fixed;left:50%;bottom:calc(28px + var(--sab,0px));transform:translateX(-50%);background:rgba(56,40,32,.94);color:#fff;padding:11px 16px;border-radius:14px;font-size:14px;z-index:9500;max-width:86vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2);}',
       '[dir="rtl"] .uxk-row,[dir="rtl"] .uxk-card{text-align:right;}'
     ].join('\n');
     document.head.appendChild(s);
@@ -4801,11 +4819,11 @@ window.UXSTR = {"af":{"ux.more.btn":"🎁 Kyk na ander speletjies","ux.more.titl
   function addMenuBtn() {
     var p = panel();
     if (!p || p.querySelector('#uxGamesBtn')) return;
+    p.classList.add('uxMain');   /* 로비(처음 화면) 카드 — 더 짧고 컴팩트한 전용 여백·크기 */
     var b = document.createElement('button');
     b.type = 'button';
     b.id = 'uxGamesBtn';
     b.className = 'big alt';
-    b.style.marginTop = '8px';
     b.textContent = T2('ux.more.btn');
     b.addEventListener('click', function () { beep(); try { UX.games(); } catch (e) {} });
     p.appendChild(b);
