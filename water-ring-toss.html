@@ -5330,6 +5330,8 @@ window.UXSTR = {"af":{"ux.more.btn":"🎁 Kyk na ander speletjies","ux.more.titl
     aiOpen = false;
     waitT = setInterval(function () {
       if (aiOpen) return;
+      var ov = $('ovOnline');
+      if (!ov || !ov.classList.contains('show')) { stopWait(); return; }   // 화면을 닫았으면 그만
       var ph = (typeof ONLINE !== 'undefined') ? ONLINE.phase : '';
       if (ph === 'idle') { stopWait(); return; }
       if (ph !== 'wait') { stopWait(); return; }
