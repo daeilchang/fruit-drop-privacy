@@ -4353,9 +4353,31 @@ function planetBadge(k) {
     if (p === 'android' && row.android) return row.android;
     return row.ios || row.android || '';
   }
+  function isNative() {
+    try {
+      if (window.Capacitor && typeof window.Capacitor.getPlatform === 'function') {
+        var p = window.Capacitor.getPlatform();
+        if (p === 'ios' || p === 'android') return true;
+      }
+    } catch (e) {}
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.isNative === 'function' && window.AndroidBridge.isNative()) return true;
+    } catch (e) {}
+    return false;
+  }
+  /* 안드로이드 앱의 웹뷰는 window.open 을 받아 주지 않는다(새 창 처리기가 없다).
+     그때는 같은 창에서 이동하면 앱의 shouldOverrideUrlLoading 이 밖의 링크로 넘겨 준다.
+     iOS(Capacitor)는 window.open·바깥 이동 둘 다 시스템 브라우저로 연다. */
   function openUrl(url) {
     if (!url) return;
-    try { window.open(url, '_blank', 'noopener'); } catch (e) {
+    var native = isNative();
+    if (native && platform() === 'android') {
+      try { location.href = url; return; } catch (e) {}
+    }
+    try {
+      var w = window.open(url, '_blank', 'noopener');
+      if (!w && !native) location.href = url;
+    } catch (e) {
       try { location.href = url; } catch (e2) {}
     }
   }
