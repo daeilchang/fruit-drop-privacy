@@ -681,7 +681,7 @@ const CAM={yaw:0.42,pitch:0.34,zoom:0.8,T:46};
 function loadPrefs(){try{const o=JSON.parse(localStorage.getItem('cjj-prefs')||'{}');for(const k of['vib','view','flow'])if(k in o)ST[k]=o[k]}catch(e){}}
 function savePrefs(){try{localStorage.setItem('cjj-prefs',JSON.stringify({sound:ST.sound,vol:ST.vol,vib:ST.vib,view:ST.view,ter:ST.ter,flow:ST.flow}))}catch(e){}}
 const ST={tool:'hand',view:'2d',ter:'flat',vol:0.1,sound:true,vib:true,tilt:true,comp:true,flow:true,nightForce:-1,night:0};
-const SN={mot:false,ori:false,cam:false,gx:0,gy:1,tgx:0,tgy:1,ix:0,iy:0,shake:0,rotZ:0,heading:null,light:1,lightRaw:1,press:0,vibT:0,sf:1,sfVotes:0,keyX:0,keyY:0,vX:0,vY:1,virt:false,hudH:40};
+const SN={mot:false,ori:false,cam:false,gx:0,gy:1,tgx:0,tgy:1,ix:0,iy:0,shake:0,rotZ:0,heading:null,compDir:null,light:1,lightRaw:1,press:0,vibT:0,sf:1,sfVotes:0,keyX:0,keyY:0,vX:0,vY:1,virt:false,hudH:40};
 
 /* ---------- 크기 ---------- */
 /* 무대 크기 — body 가 position:fixed;inset:0 이라 화면(보이는 영역)에 저절로 맞는다.
@@ -1575,6 +1575,7 @@ window.__nativeSensorData = function (o) {
   } catch (e) {}
 };
 
+const COMP_TURN=15;   /* 나침반 바람이 인는 최소 회전각(도) — 이보다 작은 방위 흔들림(지자기 잡음)은 바람으로 치지 않는다 */
 function sensorsStep(){
   const useTilt=ST.tilt&&(SN.mot||SN.ori);
   let tx=0,ty=1;
@@ -1585,7 +1586,25 @@ function sensorsStep(){
   SN.gx+=(tx-SN.gx)*0.25;SN.gy+=(ty-SN.gy)*0.25;SN.gz=(SN.gz||0)+(tz-(SN.gz||0))*0.25;
   SN.ix*=0.8;SN.iy*=0.8;SN.rotZ*=0.95;
   if(Math.abs(SN.rotZ)>60){const a=SN.rotZ*0.0006;const a2=AIR;for(let j=1;j<a2.ny-1;j++)for(let i=1;i<a2.nx-1;i++){const k=j*a2.nx+i,x=i*a2.cs-W/2,y=j*a2.cs-B/2;a2.u[k]+=-y*a*0.01;a2.v[k]+=x*a*0.01}}
-  if(ST.comp&&SN.heading!=null){const h=-SN.heading*D2R,wx=Math.sin(h),wy=-Math.cos(h);const a2=AIR;for(let k=0;k<a2.u.length;k++){a2.u[k]+=wx*0.025;a2.v[k]+=wy*0.025}}
+  /* 나침반 바람 — 폰을 실제로 '돌릴 때'만 분다(2026-12-20).
+     예전에는 가만히 들고 있어도 매 걸음 방위각 방향으로 0.025씩 공기장에 더했다. 앱의 센서 다리가
+     방위각을 1초에 30번 계속 밀어 넣으므로 공기장이 늘 차 있었고(AIR.avg≈0.8~2), 바람 배경음
+     (bedSet wind, 최대 0.13)이 홈 화면까지 끝없이 깔리는 '기본 소음'이 됐다.
+     이제는 마지막으로 바람을 넣은 방위에서 15° 넘게 돌아갔을 때만 그 방향으로 바람 한 줄기를 넣는다.
+     가만히 들고 있으면(방위가 1~3° 흔들려도) 공기장이 0으로 잦아들어 조용하다. */
+  if(ST.comp&&SN.heading!=null){
+    if(SN.compDir==null)SN.compDir=SN.heading;
+    let cd=SN.heading-SN.compDir;if(cd>180)cd-=360;else if(cd<-180)cd+=360;
+    /* 15° 넘게 돌아간 상태가 여섯 걸음(약 3회 업데이트, 0.1초) 이어져야 바람을 넣는다 — 한 번 튀는 방위 잡음은 걸러진다 */
+    if(Math.abs(cd)>=COMP_TURN){
+      SN.compHold=(SN.compHold||0)+1;
+      if(SN.compHold>=6){
+        const h=-SN.heading*D2R,wx=Math.sin(h),wy=-Math.cos(h),k=Math.min(0.1,0.012*Math.abs(cd));
+        const a2=AIR;for(let q=0;q<a2.u.length;q++){a2.u[q]+=wx*k;a2.v[q]+=wy*k}
+        SN.compDir=SN.heading;SN.compHold=0;
+      }
+    }else SN.compHold=0;
+  }else {SN.compDir=null;SN.compHold=0;}
   camStep();
   if(SN.cam||SN.als)SN.light+=(SN.lightRaw-SN.light)*0.08;
   let nt=ST.nightForce>=0?ST.nightForce:(SN.cam||SN.als)?Math.max(0,Math.min(1,(0.22-SN.light)/0.14)):0;
@@ -1786,7 +1805,9 @@ function audioBeds(){
   if(!AC)return;
   /* 배경 소리 상한 — 불길이 오르면 공기 흐름이 세어져 바람 소리까지 커지고, 불 소리와 겹쳐
      대장간 판이 끝없이 웅웅거렸다(2026-12-20). 바람·불 배경음을 낮게 누른다(물·모래는 그대로). */
-  bedSet('wind',Math.min(0.13,AIR.avg*0.5),250+AIR.avg*500);
+  /* 바람 배경음은 공기 흐름이 실제로 있을 때만 — 나침반 바람이 멈춘 뒤 남는 미세한 잔류는 소리로 내지 않는다 */
+  const wAvg=AIR.avg>0.012?AIR.avg:0;
+  bedSet('wind',Math.min(0.13,wAvg*0.5),250+wAvg*500);
   const fl=fireCount+burnCount*2;bedSet('fire',Math.min(0.15,fl/700),300+Math.min(600,fl));
   if(rnd()<Math.min(0.7,fl/250))SND.crackle();
   let we=0,se=0,wn=0,sn=0;
