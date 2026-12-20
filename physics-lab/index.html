@@ -992,15 +992,47 @@ function initAudio(){
 }
 const gates={};
 function gate(k,ms){const t=performance.now();if(t-(gates[k]||0)<ms)return false;gates[k]=t;return true}
+/* ---------- 정착 구간 — 판·실험실을 열자마자 쏟아지는 세팅 소리 다스리기 ----------
+   판을 열면 물·구슬·판·천이 바닥에 내려앉으며 충돌·부서짐·물줄기 소리가 한꺼번에 쏟아진다.
+   그건 플레이 소리가 아니라 세팅 잡음이므로, 처음 몇 초는 물리가 내는 소리를 조용히 두었다가
+   끝 무렵에 부드럽게 올린다(페이드인). 손으로 직접 넣고 만지는 소리(도구로 붓기·젤리 놓기·
+   줄 튕기기·판 긋기·턱 누르기 등)는 userSound()로 표시해 정착 구간에도 그대로 들린다.
+   또 물리 소리가 겹쳐 소음처럼 되지 않도록 동시에 울리는 물리 목소리 수도 제한한다. */
+let SETTLE_UNTIL=0,SETTLE_DUR=0,SETTLE_FADE=1400,USER_SND=0;
+function settleStart(ms){
+  SETTLE_DUR=ms==null?5000:ms;
+  SETTLE_FADE=Math.min(SETTLE_DUR,1400);
+  SETTLE_UNTIL=performance.now()+SETTLE_DUR;
+}
+function settleMul(){
+  if(USER_SND>0)return 1;
+  const left=SETTLE_UNTIL-performance.now();
+  if(left<=0)return 1;
+  if(left>=SETTLE_FADE)return 0;
+  const x=1-left/SETTLE_FADE;
+  return x*x*(3-2*x);
+}
+function userSound(fn){USER_SND++;try{return fn()}finally{USER_SND--}}
+const PHYS_VOICES={ends:[],max:18};
+function physVoice(dur){
+  if(!AC)return false;
+  const t=AC.currentTime,e=PHYS_VOICES.ends;
+  for(let i=e.length-1;i>=0;i--)if(e[i]<=t)e.splice(i,1);
+  if(USER_SND===0&&e.length>=PHYS_VOICES.max)return false;
+  e.push(t+dur);
+  return true;
+}
 function out(x){if(!AC)return null;const p=AC.createStereoPanner?AC.createStereoPanner():null;if(p){p.pan.value=Math.max(-0.8,Math.min(0.8,(x/W)*1.6-0.8));p.connect(MASTER);return p}return MASTER}
 function tone(f,dur,vol,x,type='sine',f2=null,att=0.003){
-  if(!AC||!ST.sound)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+  if(!AC||!ST.sound)return;const sm=settleMul();if(sm<0.02)return;vol*=sm;if(!physVoice(dur+0.02))return;
+  const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol),t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   o.connect(g);g.connect(out(x));o.start(t);o.stop(t+dur+0.02);
 }
 function noise(dur,type,f,q,vol,x,f2=null,delay=0){
-  if(!AC||!ST.sound)return;const t=AC.currentTime+delay,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();
+  if(!AC||!ST.sound)return;const sm=settleMul();if(sm<0.02)return;vol*=sm;if(!physVoice(dur+delay+0.02))return;
+  const t=AC.currentTime+delay,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();
   s.buffer=NOISE;fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);fl.Q.value=q;
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   s.connect(fl);fl.connect(g);g.connect(out(x));s.start(t,rnd()*1.5);s.stop(t+dur+0.02);
@@ -1011,7 +1043,8 @@ const SND={
   wood(v,x){if(!gate('wood',40))return;noise(0.07,'bandpass',420+rnd()*300,4,0.15+v*0.5,x);tone(150+rnd()*40,0.1,0.1+v*0.2,x,'sine')},
   crack(x){if(!gate('crack',60))return;for(let i=0;i<5;i++)noise(0.05,'bandpass',900+rnd()*1500,1.5,0.35,x,null,i*0.018);tone(90,0.2,0.3,x,'triangle',50)},
   boing(v,x){if(!gate('boing',90))return;tone(260+rnd()*60,0.35,0.15+v*0.25,x,'sine',110);tone(390,0.15,0.05,x,'triangle',180)},
-  splash(v,x){if(!gate('splash',45))return;noise(0.14,'bandpass',900+rnd()*1600,1.2,0.08+v*0.3,x,400)},
+  /* 물이 부딸릴 때의 첨벙 — 45ms는 구슬이 물에 빠질 때 한꺼번에 수십 번 울려 잡음처럼 들렸다(2026-12-20). 160ms로 띄엄띄엄 */
+  splash(v,x){if(!gate('splash',160))return;noise(0.14,'bandpass',900+rnd()*1600,1.2,0.08+v*0.3,x,400)},
   bloop(x){if(!gate('bloop',35))return;tone(320+rnd()*200,0.08,0.12,x,'sine',1100+rnd()*500)},
   pop(x){if(!gate('pop',40))return;noise(0.03,'highpass',2500,0.5,0.25,x);tone(1600,0.03,0.05,x)},
   tear(x){if(!gate('tear',90))return;for(let i=0;i<7;i++)noise(0.03,'bandpass',1500+rnd()*2500,3,0.22,x,null,i*0.02)},
@@ -1023,7 +1056,7 @@ const SND={
 };
 const ksCache=new Map();
 function pluck(freq,vol,x){
-  if(!AC||!ST.sound)return;const key=Math.round(freq);let buf=ksCache.get(key);
+  if(!AC||!ST.sound)return;const sm=settleMul();if(sm<0.02)return;vol*=sm;if(!physVoice(1.0))return;const key=Math.round(freq);let buf=ksCache.get(key);
   if(!buf){const sr=AC.sampleRate,len=(sr*2.6)|0,N=Math.max(2,Math.round(sr/freq));buf=AC.createBuffer(1,len,sr);const d=buf.getChannelData(0);
     for(let i=0;i<N;i++)d[i]=(rnd()*2-1)*0.6+Math.sin(i/N*Math.PI)*0.4;
     const fb=0.4985+Math.min(0.0012,freq/1e6);
@@ -1033,7 +1066,7 @@ function pluck(freq,vol,x){
   const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;g.gain.value=Math.min(0.6,vol);s.connect(g);g.connect(out(x));s.start();
 }
 function applyVol(){if(MASTER&&AC)MASTER.gain.setTargetAtTime(ST.sound?ST.vol*1.1:0,AC.currentTime,0.03)}
-function bedSet(b,gain,f){if(!AC||!beds[b])return;const t=AC.currentTime;beds[b].g.gain.setTargetAtTime(ST.sound?gain:0,t,0.08);if(f)beds[b].fl.frequency.setTargetAtTime(f,t,0.1)}
+function bedSet(b,gain,f){if(!AC||!beds[b])return;const t=AC.currentTime;beds[b].g.gain.setTargetAtTime(ST.sound?gain*settleMul():0,t,0.08);if(f)beds[b].fl.frequency.setTargetAtTime(f,t,0.1)}
 
 /* ---------- 진동(햅틱) ----------
    손끝에 닿는 진동은 앱마다 가는 길이 다르다.
@@ -1107,7 +1140,10 @@ function buzz(p) {
 function impact(a,b,v,x,y){
   const ka=a?a.kind:0,kb=b?b.kind:0,vol=Math.min(1,v/10);
   const has=k=>ka===k||kb===k;
-  if(has(K.ST)){if(v>2.5){SND.metal(vol,x);if(v>7)for(let i=0;i<6;i++)spark(x,y,5);buzz(v>6?28:12)}return}
+  /* 철근(쇠)은 바닥에 놓인 나무·모래와 맞닿아 미세하게 떨리며 맞붙는 일이 잦다.
+     기준을 2.5로 낮게 두면 그 미세한 떨림까지 '띵' 소리를 내 대장간 판이 끊임없이 울렸다(2026-12-20).
+     실제로 부딸리는 높이(구슬 낙하 등)만 울리도록 6 으로 올린다. */
+  if(has(K.ST)){if(v>6){SND.metal(vol,x);if(v>7)for(let i=0;i<6;i++)spark(x,y,5);buzz(v>9?28:12)}return}
   if(has(K.M)){
     if(has(K.W)){if(v>3){SND.splash(vol*0.6,x);if(v>5&&gate('splashvib',140))buzz(10);if(rnd()<0.5)gas(GT.BUB,x,y,0,0,500,2+rnd()*2)}if(v>6)FX.push({t:'ring',x,y,r:3,life:24,max:24});return}
     if(has(K.WD)){if(v>2)SND.wood(vol,x);return}
@@ -1211,9 +1247,12 @@ function pressure(){
     if(b.type!=='jelly')continue;const pts=b.pts,n=pts.length;
     if(b.pierce){b.pr=Math.max(0.28,b.pr-0.0012)}
     let ht=0;for(const p of pts)ht+=p.temp;ht/=pts.length;b.hot=ht;
-    const A=area(pts),tgt=b.A0*b.pr*(1+Math.min(0.55,ht*0.35));let per=0;
+    const A=area(pts),base=b.A0*b.pr,hw=Math.min(0.55,ht*0.35);let per=0;
     for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];per+=Math.hypot(q.x-p.x,q.y-p.y)}
-    const delta=(tgt-A)/per*0.6*Math.sign(b.A0);
+    /* 뜨거워진 젤리의 부풀기(tgt)를 0.6 세기로 밀면, 바닥에 닿은 젤리가 부풀려졌다 오므라들기를
+       끝없이 되풀이해 '보잉' 소리를 쏟았다(대장간 판, 2026-12-20). 열 팽창 몫만 0.08 세기로
+       천천히 밀어 조용히 부풀게 한다 — 식은 젤리의 면적 보정(0.6)은 그대로다. */
+    const delta=((base-A)*0.6+base*hw*0.08)/per*Math.sign(b.A0);
     /* 고친 값을 한 번에 모아 옮긴다 — 예전처럼 점을 i=0→15 차례로 고치면 그 순서가 늘 같은
        쪽으로 치우쳐, 바닥에 놓인 젤리가 저절로 오른쪽으로 흘러갔다(2026-12-20). */
     let fx=b._fx,fy=b._fy;if(!fx||fx.length!==n){fx=b._fx=new Float32Array(n);fy=b._fy=new Float32Array(n)}
@@ -1576,11 +1615,11 @@ cv.addEventListener('pointerdown',e=>{
     const others=[...fingers.values()].filter(o=>o!==f&&o.tool!=='level');
     if(others.length===1){for(const o of[f,...others]){if(o.tool!=='cam'){releaseFinger(o)}o.tool='cam'}camPinch=null;return}
   }
-  toolDown(f);
+  userSound(() => toolDown(f));
 });
 cv.addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f)return;const pt=cvPt(e),w=toWorld(pt[0],pt[1]);f.moved+=Math.hypot(pt[0]-f.cx,pt[1]-f.cy);f.cx=pt[0];f.cy=pt[1];f.x=w[0];f.y=w[1];if(e.pressure&&e.pointerType!=='mouse')f.press=e.pressure;const sz=Math.max(e.width||0,e.height||0);if(sz>2)f.size=sz});
 function releaseFinger(o){o.grab=null;o.peg=null;o.strCand=null;o.strMove=false}
-const up=e=>{const f=fingers.get(e.pointerId);if(!f)return;if(f.tool!=='cam'&&f.tool!=='level')toolUp(f);fingers.delete(e.pointerId);camPinch=null};
+const up=e=>{const f=fingers.get(e.pointerId);if(!f)return;if(f.tool!=='cam'&&f.tool!=='level')userSound(() => toolUp(f));fingers.delete(e.pointerId);camPinch=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 function gscale(f){return 0.6+f.press*0.8+Math.min(1,(f.size-20)/40)*0.6}
 function perpG(){const l=Math.hypot(SN.gx,SN.gy)||1;return[-SN.gy/l,SN.gx/l]}
@@ -1727,7 +1766,7 @@ function step(){
   frame++;camStep();
   sensorsStep();
   airStep();
-  for(const f of fingers.values())toolFrame(f);
+  for(const f of fingers.values())userSound(() => toolFrame(f));
   emitStep();
   integrate();
   buildHash();
@@ -1749,8 +1788,10 @@ function step(){
 }
 function audioBeds(){
   if(!AC)return;
-  bedSet('wind',Math.min(0.5,AIR.avg*0.5),250+AIR.avg*500);
-  const fl=fireCount+burnCount*2;bedSet('fire',Math.min(0.35,fl/700),300+Math.min(600,fl));
+  /* 배경 소리 상한 — 불길이 오르면 공기 흐름이 세어져 바람 소리까지 커지고, 불 소리와 겹쳐
+     대장간 판이 끝없이 웅웅거렸다(2026-12-20). 바람·불 배경음을 낮게 누른다(물·모래는 그대로). */
+  bedSet('wind',Math.min(0.13,AIR.avg*0.5),250+AIR.avg*500);
+  const fl=fireCount+burnCount*2;bedSet('fire',Math.min(0.15,fl/700),300+Math.min(600,fl));
   if(rnd()<Math.min(0.7,fl/250))SND.crackle();
   let we=0,se=0,wn=0,sn=0;
   for(const p of P){if(p.kind===K.W){we+=Math.hypot(p.x-p.px,p.y-p.py);wn++}else if(p.kind===K.S){se+=Math.hypot(p.x-p.px,p.y-p.py);sn++}}
@@ -2202,6 +2243,7 @@ function scene(n){
     for(let i=0;i<30;i++)gas(GT.SEED,rnd()*w,rnd()*b,0,0,9999,1.5);
   }
   note(T(['note.scene0','note.scene1','note.scene2','note.scene3'][n]));
+  settleStart();   /* 판을 여는 순간의 정착 소리는 조용히, 끝 무렵에 부드럽게 올린다 */
 }
 
 /* ---------- 미션용 도구 ---------- */
@@ -3544,7 +3586,7 @@ ST.shake = store.get('shakeOn', true);
 function applyVol() { if (typeof MASTER !== 'undefined' && MASTER && AC) MASTER.gain.setTargetAtTime(ST.sound ? ST.vol * 1.1 : 0, AC.currentTime, 0.03); }
 function setSound(on) {
   ST.sound = !!on; initAudio(); applyVol(); store.set('sound', ST.sound); syncSndBtn();
-  if (ST.sound) tone(880, 0.12, 0.15 * ST.vol * 4, W / 2);
+  if (ST.sound) userSound(() => tone(880, 0.12, 0.15 * ST.vol * 4, W / 2));
 }
 function setVolume(v) {
   ST.vol = Math.max(0, Math.min(1, v / 100));
@@ -3964,7 +4006,7 @@ function buildTools() {
       tb.querySelectorAll('.tb').forEach(x => x.classList.toggle('sel', x === b));
       initAudio();
       const ti = TOOLS.findIndex(t => t[0] === ST.tool);
-      tone(392 * Math.pow(2, [0, 2, 4, 7, 9][ti % 5] / 12 + Math.floor(ti / 5) * 0.5), 0.18, 0.18, W / 2, 'triangle');
+      userSound(() => tone(392 * Math.pow(2, [0, 2, 4, 7, 9][ti % 5] / 12 + Math.floor(ti / 5) * 0.5), 0.18, 0.18, W / 2, 'triangle'));
       hap('tick');
     });
   });
@@ -4105,6 +4147,7 @@ function layoutMission(d, idx) {
   GAME.zone = null; GAME.mag = null; GAME.drain0 = 0;
   const L = labKit(d);
   try { d.build(L); } catch (e) { console.warn('lab build', idx + 1, e); }
+  try { settleStart(); } catch (e) {}   /* 실험실을 열자마자 쏟아지는 세팅 소리도 같은 정착 구간으로 다스린다 */
   if (d.type === 'drain') {
     GAME.drain0 = GAME.zone ? kindInZone(GAME.zone, K.W, false) : 0;
     if (GAME.drain0 < 1) GAME.drain0 = 1;
@@ -5378,7 +5421,7 @@ function renderLab() {
   Q('lbVol').value = Math.round(ST.vol * 100);
   Q('lbVolOut').textContent = Math.round(ST.vol * 100) + '%';
   Q('lbVol').oninput = () => { setVolume(+Q('lbVol').value); Q('lbVolOut').textContent = Q('lbVol').value + '%'; };
-  Q('lbVol').onchange = () => { initAudio(); tone(660, 0.12, 0.2 * ST.vol * 4, W / 2); };
+  Q('lbVol').onchange = () => { initAudio(); userSound(() => tone(660, 0.12, 0.2 * ST.vol * 4, W / 2)); };
   Q('lbVibL').textContent = T('settings.vib');
   Q('lbVib').classList.toggle('on', ST.vib);
   Q('lbVib').onclick = () => { setVib(!ST.vib); renderLab(); };
@@ -5575,7 +5618,7 @@ try { addEventListener('unhandledrejection', function () { try { ensureUI(); } c
 
   const vol = Q('seVol');
   vol.addEventListener('input', () => { setVolume(+vol.value); Q('seVolOut').textContent = vol.value + '%'; });
-  vol.addEventListener('change', () => { initAudio(); tone(660, 0.12, 0.2 * ST.vol * 4, W / 2); });
+  vol.addEventListener('change', () => { initAudio(); userSound(() => tone(660, 0.12, 0.2 * ST.vol * 4, W / 2)); });
 
   ST.flow = store.get('flow', true);
   applyVol();
