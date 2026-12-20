@@ -640,15 +640,11 @@ const ICONS={
   gear:`<g fill="#8f9aa8" ${OL}>${[0,45,90,135,180,225,270,315].map(a=>`<rect x="21" y="3" width="6" height="9" rx="2" transform="rotate(${a} 24 24)"/>`).join('')}<circle cx="24" cy="24" r="13"/></g><circle cx="24" cy="24" r="5" fill="#fff" ${OL}/>`,
   x:`<path d="M14 14l20 20M34 14L14 34" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
   play:`<path d="M17 10l24 14-24 14z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`,
-  mic:`<rect x="17" y="5" width="14" height="24" rx="7" fill="#ff8a3d" ${OL}/><path d="M11 22a13 13 0 0 0 26 0M24 35v7M17 42h14" fill="none" ${OL}/><path d="M21 11v8" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>`,
   cam:`<rect x="5" y="14" width="38" height="26" rx="6" fill="#7b8cff" ${OL}/><rect x="15" y="8" width="13" height="8" rx="2" fill="#7b8cff" ${OL}/><circle cx="24" cy="27" r="8.5" fill="#dfe4ff" ${OL}/><circle cx="24" cy="27" r="4" fill="#3b2a20"/><circle cx="25.5" cy="25.5" r="1.4" fill="#fff"/><circle cx="37" cy="20" r="2" fill="#ffd75e"/>`,
   tilt:PH(-22,`<path d="M38 12a17 17 0 0 1 4 12" fill="none" stroke="#ff8a3d" stroke-width="2.8" stroke-linecap="round"/><path d="M40 22l2 3 2-4" fill="none" stroke="#ff8a3d" stroke-width="2.6" stroke-linecap="round"/>`),
   shake:PH(0,`<path d="M8 14l-4 5M9 24l-5 3M8 33l-4-3M40 14l4 5M39 24l5 3M40 33l4-3" stroke="#ff8a3d" stroke-width="2.6" stroke-linecap="round"/>`),
   spin:`<path d="M38 24a14 14 0 1 1-5-10.7" fill="none" stroke="#56b8f0" stroke-width="4" stroke-linecap="round"/><path d="M34 6l-1 8-8-1" fill="none" stroke="#56b8f0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="4" fill="#ffd75e" ${OL}/>`,
   compass:`<circle cx="24" cy="24" r="18" fill="#fff6dc" ${OL}/><path d="M24 9l5 15h-10z" fill="#e5484d"/><path d="M24 39l5-15h-10z" fill="#4a90e2"/><circle cx="24" cy="24" r="2.5" fill="#3b2a20"/>`,
-  blow:`<circle cx="16" cy="24" r="12" fill="#ffd2a6" ${OL}/><circle cx="12" cy="20" r="1.8" fill="#3b2a20"/><circle cx="19" cy="20" r="1.8" fill="#3b2a20"/><ellipse cx="22" cy="28" rx="3" ry="2.6" fill="#e5484d" ${OL}/><path d="M29 22h9M30 28h13M29 34h8" stroke="#56b8f0" stroke-width="2.8" stroke-linecap="round"/>`,
-  sing:`<path d="M18 36V10l20-4v26" fill="none" ${OL} stroke-width="3"/><ellipse cx="14" cy="36" rx="5.5" ry="4.5" fill="#a46be0" ${OL}/><ellipse cx="34" cy="32" rx="5.5" ry="4.5" fill="#a46be0" ${OL}/><path d="M18 14l20-4" stroke="#3b2a20" stroke-width="4"/>`,
-  clap:`<g transform="rotate(-20 18 26)"><rect x="9" y="12" width="12" height="26" rx="6" fill="#ffd2a6" ${OL}/></g><g transform="rotate(20 30 26)"><rect x="27" y="12" width="12" height="26" rx="6" fill="#ffd2a6" ${OL}/></g><path d="M24 4v6M14 6l3 5M34 6l-3 5" stroke="#ff8a3d" stroke-width="2.6" stroke-linecap="round"/>`,
   sun:`<circle cx="24" cy="24" r="10" fill="#ffd23d" ${OL}/>${[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return `<path d="M${24+Math.cos(r)*14} ${24+Math.sin(r)*14}L${24+Math.cos(r)*20} ${24+Math.sin(r)*20}" stroke="#ff9d3a" stroke-width="3" stroke-linecap="round"/>`}).join('')}${EY(20.5,27.5,23,0.8)}${SM(24,27,2.5)}`,
   press:`<circle cx="24" cy="38" r="8" fill="none" stroke="#ff8a3d" stroke-width="2" opacity=".6"/><circle cx="24" cy="38" r="3" fill="#ff8a3d" opacity=".6"/><path d="M20 36V12a4 4 0 0 1 8 0v14l7 2c3 1 4 3 3 6l-2 6H22z" fill="#ffd2a6" ${OL}/>`,
   vib:PH(0,`<path d="M9 12l-4 3 4 3-4 3 4 3M39 12l4 3-4 3 4 3-4 3" fill="none" stroke="#a46be0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`),
@@ -997,7 +993,7 @@ function gate(k,ms){const t=performance.now();if(t-(gates[k]||0)<ms)return false
    그건 플레이 소리가 아니라 세팅 잡음이므로, 처음 몇 초는 물리가 내는 소리를 조용히 두었다가
    끝 무렵에 부드럽게 올린다(페이드인). 손으로 직접 넣고 만지는 소리(도구로 붓기·젤리 놓기·
    줄 튕기기·판 긋기·턱 누르기 등)는 userSound()로 표시해 정착 구간에도 그대로 들린다.
-   또 물리 소리가 겹쳐 소음처럼 되지 않도록 동시에 울리는 물리 목소리 수도 제한한다. */
+   또 물리 소리가 겹쳐 소음처럼 되지 않도록 동시에 울리는 물리 효과음 수를 제한한다. */
 let SETTLE_UNTIL=0,SETTLE_DUR=0,SETTLE_FADE=1400,USER_SND=0;
 function settleStart(ms){
   SETTLE_DUR=ms==null?5000:ms;
@@ -5354,7 +5350,7 @@ function renderSensorBar() {
 
 /* 처음부터 켜 두는 몸짓 감각 — 첫 손길에 권한을 여쭙는다.
 
-   ★ 1.0.6 수정: 권한을 여쭙는 일(마이크·카메라)은 <b>첫 화면이 다 그려진 뒤</b>로 미룬다.
+   ★ 1.0.6 수정: 권한을 여쭙는 일(카메라)은 <b>첫 화면이 다 그려진 뒤</b>로 미룬다.
    앱을 켜자마자 권한 대화상자가 화면 위에 겹치면 첫 화면이 뜨지 못하고 흰 화면으로 남았다.
    기울기·흔들기(권한 없음)는 예전처럼 바로 켠다. */
 const SENSOR_AUTO = { cam: store.get('camOn', true) };
@@ -5545,7 +5541,7 @@ try { addEventListener('unhandledrejection', function () { try { ensureUI(); } c
   /* 처음 화면은 무거운 작업보다 먼저 띄운다 — 뒤에서 뭐가 막혀도 빈 화면이 되지 않게 */
   try { renderHome(); hideAll(); show('ovHome'); } catch (e) {}
 
-  /* 앱이면 기울기·나침반(권한 없음)은 바로 켜고, 마이크·빛(권한 필요)은 첫 화면이 뜬 뒤로 미룬다 */
+  /* 앱이면 기울기·나침반(권한 없음)은 바로 켜고, 빛(권한 필요)은 첫 화면이 뜬 뒤로 미룬다 */
   const inApp = nativePost({ cmd: 'boot' });
   try { if (inApp && typeof autoSensors === 'function') autoSensors(); } catch (e) {}
 
