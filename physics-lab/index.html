@@ -1214,8 +1214,13 @@ function pressure(){
     const A=area(pts),tgt=b.A0*b.pr*(1+Math.min(0.55,ht*0.35));let per=0;
     for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];per+=Math.hypot(q.x-p.x,q.y-p.y)}
     const delta=(tgt-A)/per*0.6*Math.sign(b.A0);
+    /* 고친 값을 한 번에 모아 옮긴다 — 예전처럼 점을 i=0→15 차례로 고치면 그 순서가 늘 같은
+       쪽으로 치우쳐, 바닥에 놓인 젤리가 저절로 오른쪽으로 흘러갔다(2026-12-20). */
+    let fx=b._fx,fy=b._fy;if(!fx||fx.length!==n){fx=b._fx=new Float32Array(n);fy=b._fy=new Float32Array(n)}
+    fx.fill(0);fy.fill(0);
     for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n],dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy)||1,nx=dy/l,ny=-dx/l;
-      p.x+=nx*delta*0.5*p.im;p.y+=ny*delta*0.5*p.im;q.x+=nx*delta*0.5*q.im;q.y+=ny*delta*0.5*q.im}
+      const ex=nx*delta*0.5,ey=ny*delta*0.5;fx[i]+=ex*p.im;fy[i]+=ey*p.im;fx[(i+1)%n]+=ex*q.im;fy[(i+1)%n]+=ey*q.im}
+    for(let i=0;i<n;i++){pts[i].x+=fx[i];pts[i].y+=fy[i]}
   }
 }
 function rotAbout(p,m,ang){if(!p.im)return;const c=Math.cos(ang),s=Math.sin(ang),dx=p.x-m.x,dy=p.y-m.y;p.x=m.x+dx*c-dy*s;p.y=m.y+dx*s+dy*c}
@@ -2184,9 +2189,15 @@ function scene(n){
     
     const fp=P.filter(p=>p.kind===K.WD).sort((a,c)=>c.y-a.y).slice(0,1);fp.forEach(p=>p.temp=1.5);
   }else if(n===3){
-    addCloth(w*0.25,SN.hudH+30,12,11,12,'#7b2f3a');addCloth(w*0.62,SN.hudH+30,12,13,12,'#2d4f86');addCloth(w*0.45,b*0.45,10,7,12,'#c79a3b');
-    for(let i=0;i<6;i++){const sx=w*0.15+i*w*0.14;addSpike(sx,groundY(sx)+3,0)}
-    addJelly(w*0.35,b*0.55,28);addJelly(w*0.7,b*0.5,24);
+    /* 바람 비단 — 자유 실험실의 기본 판.
+       2026-12-20: 예전에는 가운데 천(0.45w, 0.45b)이 젤리(0.35w, 0.55b)와 겹친 채로 시작하고
+       젤리 둘이 공중에서 떨어져 바닥의 가시에 꽂혔다. 겹친 천·젤리가 서로 밀려나며 '보잉'이
+       초당 열 번 넘게 쏟아지고, 가시에 찔린 젤리가 새는 물이 '첨벙' 소리를 내어
+       시작하자마자 잡음처럼 크게 들렸다. 가시는 바닥 양 끝에 세 개씩 모아 가운데를 비우고,
+       젤리 둘은 가시·천과 맞닿지 않는 가운데 바닥에 살며시 내려놓는다(폭 320px 이상 공통). */
+    addCloth(w*0.25,SN.hudH+30,12,11,12,'#7b2f3a');addCloth(w*0.62,SN.hudH+30,12,13,12,'#2d4f86');addCloth(w*0.45,Math.max(b*0.45,SN.hudH+200),10,7,12,'#c79a3b');
+    for(let i=0;i<6;i++){const sx=w*(i<3?0.06+i*0.085:0.94-(5-i)*0.085);addSpike(sx,groundY(sx)+3,0)}
+    addJelly(w*0.5-38,b-34,28);addJelly(w*0.5+38,b-30,24);
     for(let i=0;i<10;i++)gas(GT.SOAP,rnd()*w,b*0.4+rnd()*b*0.4,0,0,900+rnd()*900,10+rnd()*14);
     for(let i=0;i<30;i++)gas(GT.SEED,rnd()*w,rnd()*b,0,0,9999,1.5);
   }
